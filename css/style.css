@@ -1605,3 +1605,6 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 }
 
 .test-game .full-frame-ship { scale: 1.15; object-fit: contain; }
+
+.test-game .inventory-tile:has(.inventory-lock) { opacity: 1; cursor: default; }
+.test-game .inventory-lock { position: absolute; bottom: 3px; background: #122126ed; color: #ffdc86; padding: 2px 5px; border-radius: 4px; font-size: .7rem; }

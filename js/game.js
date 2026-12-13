@@ -135,7 +135,13 @@
       this.laserInput('off');
     }
 
+    isShipLocked(id) {
+      const ship = SHIPS[id];
+      return Boolean(AG.testGame && ship?.alien && ship.frame === 'ufo' && !this.isTestOwner?.());
+    }
+
     start(mode = this.profile.mode, shipId = this.profile.ship, beginFirst = true) {
+      if (this.isShipLocked(shipId)) return false;
       const ship = SHIPS[shipId];
       this.releaseInput();
       this.run = {
@@ -638,6 +644,7 @@
     }
 
     saveShipLoadout(ship, copy, mounts) {
+      if (this.isShipLocked(ship)) return false;
       if (!AG.siegeLive(this.now()) || copy === 1) this.profile.loadouts[ship] = mounts;
       else if (Object.keys(mounts).length) (this.profile.copyLoadouts[ship] ??= {})[copy] = mounts;
       else if (this.profile.copyLoadouts[ship]) delete this.profile.copyLoadouts[ship][copy];
@@ -691,7 +698,7 @@
     }
 
     mountUpgrade(ship, slot, type, copy = ship === this.profile.ship ? this.profile.shipCopy : 1) {
-      if (!this.profile.unlocked.includes(ship) || !Object.hasOwn(SLOTS, slot) || (type && !AG.itemAvailable(type, this.now()))) return false;
+      if (this.isShipLocked(ship) || !this.profile.unlocked.includes(ship) || !Object.hasOwn(SLOTS, slot) || (type && !AG.itemAvailable(type, this.now()))) return false;
       if (!AG.slotAvailable(SHIPS[ship], slot) || !this.canVisitBase()) return false;
       if (!Number.isSafeInteger(copy) || copy < 1 || copy > this.shipCount(ship)) return false;
       const mounts = { ...this.shipLoadout(ship, copy) };
@@ -725,6 +732,7 @@
     }
 
     addItem(type, amount) {
+      if (this.isShipLocked(type)) return false;
       if (!AG.canAwardItem(this.profile, type)) return false;
       const total = this.itemCount(type) + amount;
       const profile = this.profile;
@@ -961,7 +969,7 @@
     }
 
     setPreset(index, ship, save, copy = ship === this.profile.ship ? this.profile.shipCopy : 1) {
-      if (!this.canVisitBase() || !this.shipCount(ship) || ![0, 1].includes(index)) return false;
+      if (this.isShipLocked(ship) || !this.canVisitBase() || !this.shipCount(ship) || ![0, 1].includes(index)) return false;
       if (!Number.isSafeInteger(copy) || copy < 1 || copy > this.shipCount(ship)) return false;
       if (save) this.profile.presets[index] = { ...this.shipLoadout(ship, copy) };
       else {
@@ -1387,6 +1395,7 @@
     }
 
     equip(id, copy = 1) {
+      if (this.isShipLocked(id)) return false;
       if (!this.canVisitBase() || !this.profile.unlocked.includes(id) || !Number.isSafeInteger(copy) ||
           copy < 1 || copy > this.shipCount(id)) return false;
       this.profile.ship = id;

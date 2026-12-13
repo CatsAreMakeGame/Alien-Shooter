@@ -35,7 +35,21 @@
       viewBox: [0, 0, 512, 512], emitters, flame, core
     };
   }
+  function pairedArt(id, name, sideY, centreY, flame, core) {
+    const engines = nozzles([[186, sideY], [256, centreY], [326, sideY]], 32, 36, 45);
+    return {
+      [id]: shipArt(name, engines, flame, core),
+      [id + 'Alien']: shipArt('Alienated' + name, engines, '#8ae86c', '#cef5c1')
+    };
+  }
   const exhaustProfiles = {
+    ufo: shipArt('UFO', []),
+    ufoAlien: shipArt('AlienatedUFO', []),
+    ...pairedArt('singularity', 'Singularity', 388, 384, '#ff81bf', '#ffcae4'),
+    ...pairedArt('aurora', 'Aurora', 401, 384, '#83fff3', '#cbfffa'),
+    ...pairedArt('zenith', 'Zenith', 384, 409, '#f9c383', '#fce6cb'),
+    ...pairedArt('enemySmokeNinja', 'SmokeNinja', 387, 406, '#cbb4e5', '#e9e0f4'),
+    ...pairedArt('leviathan', 'Leviathan', 391, 391, '#ffbe68', '#ffe4c0'),
     supernova: shipArt('Supernova', supernovaEngines, '#B9ADF9', '#EEE9FF'),
     supernovaAlien: shipArt('AlienatedSupernova', supernovaEngines, '#8AE86C', '#BBFF94'),
     supernovaAlienV1: shipArt('AlienatedSupernova-v1', supernovaEngines, '#78CD64', '#D1F8A4', 'AlienatedSupernova'),
@@ -73,7 +87,7 @@
   function exhaustProfile(id, ship) {
     if (!ship.alien) return exhaustProfiles[id];
     if (ship.frame === 'supernova' && alternateAlienArt) return exhaustProfiles.supernovaAlienV1;
-    return exhaustProfiles[ship.frame + 'Alien'];
+    return exhaustProfiles[shipByFrame[ship.frame] + 'Alien'];
   }
 
   function shipGraphic(id, ship = AG.SHIPS[id], artwork = 'inventory') {

@@ -386,7 +386,7 @@
 
     canContinue() {
       const saved = this.profile.checkpoint;
-      return !this.testing && Boolean(saved && Object.hasOwn(MODES, saved.mode) && Number.isInteger(saved.wave) &&
+      return !this.testing && Boolean(saved && !this.isShipLocked(saved.shipId) && Object.hasOwn(MODES, saved.mode) && Number.isInteger(saved.wave) &&
         saved.wave >= 1 && (saved.wave < MODES[saved.mode] ||
           (saved.wave === MODES[saved.mode] && Number.isFinite(saved.breakTime))) && this.profile.unlocked.includes(saved.shipId) &&
         saved.player?.hp > 0 && saved.stats?.bossKills && Array.isArray(saved.drops) && Array.isArray(saved.allies));
@@ -496,18 +496,21 @@
     controlRecipeShip(grid) {
       const chosen = grid.filter(Boolean);
       const shipId = chosen.find(id => SHIPS[id]?.alien);
-      if (chosen.length !== 3 || !shipId || !this.shipCount(shipId) || SHIPS[shipId].mindControl ||
+      if (chosen.length !== 3 || !shipId || this.isShipLocked(shipId) || !this.shipCount(shipId) || SHIPS[shipId].mindControl ||
           !chosen.includes('alienSerum') || !chosen.includes('alienMind') ||
           !(this.profile.materials.alienSerum > 0) || !(this.profile.materials.alienMind > 0)) return '';
       return shipId;
     },
 
     addAlien(donor) {
-      if (!canAlienateShip(donor)) return '';
+      const ownerUfo = AG.testGame && donor === BASE_SHIPS.ufo && this.isTestOwner?.();
+      if (!ownerUfo && !canAlienateShip(donor)) return '';
       let nextId = 1;
       while (this.profile.alienShips['alien-' + nextId]) nextId++;
       const id = 'alien-' + nextId;
-      this.profile.alienShips[id] = createAlien(donor);
+      this.profile.alienShips[id] = ownerUfo
+        ? { ...donor, name: 'Alienated UFO', alien: true, donor: donor.name }
+        : createAlien(donor);
       syncShips(this.profile);
       return id;
     },
@@ -629,6 +632,9 @@
       const silentGrant = { showLoot: false };
       // Testing can grant the UFO before the Battle Pass opens.
       if (!this.shipCount('ufo')) this.addItem('ufo', 1);
+      if (AG.testGame && this.isTestOwner?.() && !Object.values(this.profile.alienShips).some(ship => ship.frame === 'ufo')) {
+        this.addItem(this.addAlien(BASE_SHIPS.ufo), 1);
+      }
       for (const id of Object.keys(BASE_SHIPS).filter(id => AG.itemAvailable(id, this.now()))) if (!this.shipCount(id)) this.grantItem(id, 1, false, silentGrant);
       for (const [id, ship] of Object.entries(BASE_SHIPS)) {
         if (!canAlienateShip(ship) || !AG.itemAvailable(id, this.now())) continue;
@@ -641,7 +647,9 @@
           if (AG.itemAvailable(id, this.now()) && AG.canAwardItem(this.profile, id)) this.profile[bucket][id] = 999;
         }
       }
-      for (const id of this.profile.unlocked) this.profile.copies[id] = 999;
+      for (const id of this.profile.unlocked) {
+        if (!this.isShipLocked(id)) this.profile.copies[id] = 999;
+      }
       this.profile.bestPilotLevel = 999;
       this.profile.pilotXp = 0;
       if (this.run) { this.run.level = 999; this.run.xp = 0; }
