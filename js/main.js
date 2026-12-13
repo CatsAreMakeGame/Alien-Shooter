@@ -206,7 +206,6 @@
   let panelRender = 0;
   let hoveredDrop = null;
   const sideNotices = [];
-  const grantNotices = [];
   let shopSeen = false;
   let merchantHintSent = false;
   let flightSeconds = 0;
@@ -287,7 +286,6 @@
       pickupSoundAt.set(type, now);
     }
     if (game.profile.sound) audio.play(type);
-    if (type === 'everything-granted') grantNotices.push(value);
     if (type === 'celebration') celebrate();
     if (type === 'token-reveal') revealAlienToken(value);
     if (type === 'hit') hitFlashUntil = now + 210;
@@ -500,10 +498,6 @@
     const snowmanClock = $('snowman-end-clock');
     if (snowmanClock) setText(snowmanClock, 'Ends in ' + snowmanTimeLeft(game.now()));
     while (sideNotices.length && sideNotices[0].until <= now) sideNotices.shift().node.remove();
-    if (!document.querySelector('dialog[open]')) {
-      if (!game.testing && !pendingRemoteSync && !isFlight(game.state)) grantNotices.push(...cloudAuth.takeGrantRewards());
-      if (grantNotices.length) AG.revealBundleRewards('everything', grantNotices.shift(), element, button);
-    }
     syncAccountButton();
     setText($('credits'), AG.formatCurrency(game.credits));
     $('credits').title = game.credits.toLocaleString() + ' Credits';
@@ -988,7 +982,6 @@
       return;
     }
     game.leaveTesting();
-    grantNotices.length = 0;
     $('loot-strip').replaceChildren();
     for (const { node } of sideNotices.splice(0)) node.remove();
     loot.clear();

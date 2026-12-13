@@ -213,12 +213,12 @@
 
   function revealBundleRewards(type, rewards, element, button) {
     const dialog = element('dialog', '', 'crate-reveal bundle-reveal');
-    const title = element('h2', type === 'everything' ? 'Grant everything results' : 'Rewards collected');
+    const title = element('h2', 'Rewards collected');
     title.id = 'bundle-reward-title';
     dialog.setAttribute('aria-labelledby', title.id);
     const grid = element('div', '', 'inventory-tiles');
     const rarityOrder = Object.keys(RARITIES);
-    const items = Object.keys(rewards).filter(id => id !== 'pilotXp' && ITEMS[id]).sort((a, b) =>
+    const items = Object.keys(rewards).filter(id => id !== 'pilotXp').sort((a, b) =>
       rarityOrder.indexOf(ITEMS[a].rarity ?? 'common') - rarityOrder.indexOf(ITEMS[b].rarity ?? 'common') ||
       AG.itemName(a).localeCompare(AG.itemName(b)));
     for (const id of items) {
@@ -228,11 +228,9 @@
       tile.tabIndex = 0;
       tile.setAttribute('aria-label', AG.itemName(id) + ', ' + amount.toLocaleString());
       tile.append(graphic(id), element('span', '×' + amount.toLocaleString(), 'inventory-count'));
-      if (type === 'everything') tile.append(element('small', AG.itemName(id)));
       grid.append(tile);
     }
-    if (type === 'everything' && !items.length) dialog.append(title, element('p', 'Inventory quantities were already at the grant amounts.'));
-    else dialog.append(title, grid);
+    dialog.append(title, grid);
     if (rewards.pilotXp) dialog.append(element('p', '+' + rewards.pilotXp.toLocaleString() + ' Pilot XP', 'panel-note'));
     dialog.append(button('Done', () => dialog.close(), { primary: true }));
     document.body.append(dialog);
@@ -2084,5 +2082,5 @@
       body.prepend(feedback);
     }
   }
-  Object.assign(AG, { revealBundleRewards, renderArmory, buildCrateReel, shopAccessCard, closeInventoryContext, itemGraphic: graphic, specialAbilityLabel, menuIcon, hideItemTooltip: hideTooltip, showItemTooltip });
+  Object.assign(AG, { renderArmory, buildCrateReel, shopAccessCard, closeInventoryContext, itemGraphic: graphic, specialAbilityLabel, menuIcon, hideItemTooltip: hideTooltip, showItemTooltip });
 })();
