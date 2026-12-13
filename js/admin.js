@@ -15,7 +15,7 @@
   }
   let adminTab = 'main';
 
-  function renderAdmin({ body, game, button, element, dismiss, resumeFlight, enterTesting, exitTesting, refresh, shop, inventory, clearPlayerData }) {
+  function renderAdmin({ body, game, button, element, dismiss, resumeFlight, enterTesting, exitTesting, refresh, shop, inventory, clearPlayerData, testGame, openTestGame }) {
     if (!game.testing) {
       const form = element('form', '', 'admin-group');
       const label = element('label', 'Access code');
@@ -61,7 +61,8 @@
       return;
     }
 
-    const intro = element('p', 'Changes in testing mode stay out of your saved game.', 'panel-note');
+    const intro = element('p', testGame ? 'Progress resets when you reload this tab.' :
+      'Changes in testing mode stay out of your saved game.', 'panel-note');
     const status = element('p', '', 'admin-status');
     status.setAttribute('role', 'status');
     const phase = game.state === 'paused' ? game.resumeState : game.state;
@@ -132,7 +133,7 @@
     function footer() {
       const leave = element('div', '', 'admin-actions');
       leave.append(button(flight ? 'Back to flight' : 'Back', dismiss, { primary: true }),
-        button('Exit testing', exitTesting));
+        button(testGame ? 'Close test game' : 'Exit testing', exitTesting));
       body.append(status, leave);
     }
 
@@ -144,6 +145,11 @@
       });
       tab.setAttribute('aria-pressed', String(adminTab === id));
       tabs.append(tab);
+    }
+    if (!testGame) {
+      const launch = element('div', '', 'admin-actions');
+      launch.append(button('Test game', openTestGame, { primary: true }));
+      body.append(launch);
     }
     body.append(intro, tabs);
 
