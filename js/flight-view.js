@@ -71,7 +71,7 @@
     if (!profile) image.src = shipPath(id, ship);
     else if (artwork === 'flight') image.src = profile.file;
     else {
-      image.src = shipDirectory + 'inventory/' + (ship.alien ? 'AlienatedSupernova.svg?v=matched-crop' : 'Supernova.svg');
+      image.src = shipDirectory + 'inventory/' + (ship.alien ? 'AlienatedSupernova.svg' : 'Supernova.svg') + '?v=22-5-degree-1';
       image.classList.add('test-supernova-icon');
     }
     return image;
