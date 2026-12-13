@@ -4,10 +4,11 @@
   const GATE_KEY = 'alien-shooter.update-gate';
   const GATE_CODE = 'Tester50';
   let gateUnlockedMem = false;
+  const params = new URLSearchParams(location.search);
+  const testGame = window.AG.testGame = params.get('test') === '1';
 
   try {
-    const params = new URLSearchParams(location.search);
-    if (params.get('code') === GATE_CODE) {
+    if (!testGame && params.get('code') === GATE_CODE) {
       gateUnlockedMem = true;
       try { localStorage.setItem(GATE_KEY, GATE_CODE); } catch {}
       params.delete('code');
@@ -21,17 +22,19 @@
   window.AG.UPDATE_ACCESS_CODE = GATE_CODE;
   window.AG.UPDATE_REOPEN_AT = '2026-12-08T18:00:00+11:00';
   window.AG.updateUnlocked = () => {
-    if (!window.AG.UPDATE_GATE_ENABLED || Date.now() >= Date.parse(window.AG.UPDATE_REOPEN_AT)) return true;
+    if (testGame || !window.AG.UPDATE_GATE_ENABLED || Date.now() >= Date.parse(window.AG.UPDATE_REOPEN_AT)) return true;
     if (gateUnlockedMem) return true;
     try { return localStorage.getItem(GATE_KEY) === GATE_CODE; } catch { return false; }
   };
   window.AG.unlockUpdateGate = code => {
+    if (testGame) return false;
     if (String(code ?? '').trim() !== GATE_CODE) return false;
     gateUnlockedMem = true;
     try { localStorage.setItem(GATE_KEY, GATE_CODE); } catch {}
     return true;
   };
   window.AG.lockUpdateGate = () => {
+    if (testGame) return;
     gateUnlockedMem = false;
     try { localStorage.removeItem(GATE_KEY); } catch {}
   };
@@ -56,10 +59,10 @@
     !window.AG.firebaseConfigured() && !window.AG.CLOUD_API_BASE && Boolean(window.AG.UPDATE_GATE_ENABLED);
 
   window.AG.cloudConfigured = () =>
-    window.AG.firebaseConfigured() || Boolean(window.AG.CLOUD_API_BASE) || window.AG.browserStoreFallback();
+    !testGame && (window.AG.firebaseConfigured() || Boolean(window.AG.CLOUD_API_BASE) || window.AG.browserStoreFallback());
 
   window.AG.cloudProviderKind = () =>
-    window.AG.firebaseConfigured() ? 'firebase' :
+    testGame ? 'none' : window.AG.firebaseConfigured() ? 'firebase' :
       window.AG.CLOUD_API_BASE ? 'http' :
         window.AG.browserStoreFallback() ? 'browser-test' : 'none';
 })();

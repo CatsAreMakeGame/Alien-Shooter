@@ -36,10 +36,11 @@
     return control;
   }
 
-  function graphic(id, hover = true) {
+  function graphic(id, hover = true, inventory = false) {
     const item = ITEMS[id];
     if (SHIPS[id]) {
       const ship = AG.shipGraphic(id);
+      if (inventory && id === 'supernova') ship.src = 'icons/game-icons/spaceships/inventory/Supernova.svg';
       if (hover) itemHover(ship, id);
       return ship;
     }
@@ -1314,7 +1315,7 @@
       decorateRarity(tile, item);
       itemHover(tile, id, false);
       tile.setAttribute('aria-label', AG.itemName(id) + ', ' + rarity + (copy && count === 1 ? ', copy ' + copy : ', quantity ' + (count || 1)));
-      tile.append(graphic(id));
+      tile.append(graphic(id, true, true));
       if (!copy || count > 1) tile.append(element('b', '×' + (count || 1).toLocaleString(), 'inventory-count'));
       if (copy && profile.ship === id && profile.shipCopy === copy) tile.classList.add('equipped-ship-copy');
       tile.draggable = true;

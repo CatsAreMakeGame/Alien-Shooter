@@ -2,6 +2,10 @@
   'use strict';
 
   const AG = window.AG;
+  const testGame = AG.testGame;
+  let adminUnlocked = false;
+  try { adminUnlocked = sessionStorage.getItem('alien-shooter.admin') === 'yes'; } catch {}
+  if (testGame) window.opener = null;
   async function readReleaseSchedule() {
     if (!/^https?:$/.test(location.protocol)) return null;
     try {
@@ -22,7 +26,7 @@
   const initialSchedule = await readReleaseSchedule();
   Object.assign(AG.releaseSchedule, initialSchedule);
   const initialUrl = new URL(location.href);
-  let pendingRelease = initialSchedule?.refreshOpenTabs && initialSchedule.revision !== builtRevision &&
+  let pendingRelease = !testGame && initialSchedule?.refreshOpenTabs && initialSchedule.revision !== builtRevision &&
     initialUrl.searchParams.get('build') !== initialSchedule.revision ? initialSchedule : null;
   let reloading = false;
   const isFlight = state => ['playing', 'intermission', 'paused'].includes(state);
@@ -45,7 +49,7 @@
   let loadedSchedule = JSON.stringify(AG.releaseSchedule);
   let releaseCheckPending = false;
   async function checkForRelease() {
-    if (releaseCheckPending) return;
+    if (testGame || releaseCheckPending) return;
     releaseCheckPending = true;
     const next = await readReleaseSchedule();
     releaseCheckPending = false;
@@ -66,6 +70,11 @@
   const $ = id => document.getElementById(id);
   const loading = $('game-loading');
   const loadingStatus = $('game-loading-status');
+  if (testGame && !adminUnlocked) {
+    loadingStatus.textContent = 'Open Test game from the unlocked Admin testing panel.';
+    $('game-loading-progress').hidden = true;
+    return;
+  }
   async function waitForSiteUnlock() {
     if (AG.updateUnlocked()) return;
     const lock = $('site-lock');
@@ -122,11 +131,23 @@
   const canvas = $('sky');
   const view = new AG.FlightView(canvas);
   const audio = new AG.FlightAudio(syncAudio);
-  const storage = await AG.openSaveStorage();
+  const storage = testGame ? {
+    getItem: () => null,
+    setItem() {},
+    flush: async () => true
+  } : await AG.openSaveStorage();
   const cloudAuth = AG.createCloudAuth(storage, { canReceiveGrants: () => AG.game?.canVisitBase() && !AG.game.testing });
-  loadingStatus.textContent = 'Loading saved progress…';
+  loadingStatus.textContent = testGame ? 'Starting a fresh test game…' : 'Loading saved progress…';
   await cloudAuth.init();
   const game = new AG.Game(storage, notify);
+  if (testGame) {
+    game.enterTesting();
+    document.title = 'Alien Shooter · Test game';
+    const brand = $('brand-ship').closest('a');
+    brand.href = '?test=1';
+    brand.setAttribute('aria-label', 'Alien Shooter test game home');
+    brand.querySelector('.brand-end').textContent = '/TEST GAME';
+  }
   let appliedUiScale;
   function syncUiScale() {
     const flying = isFlight(game.state);
@@ -190,8 +211,6 @@
   let nextMerchantCheck = 0;
   let nextQuestCheck = 0;
   const loot = new Map();
-  let adminUnlocked = false;
-  try { adminUnlocked = sessionStorage.getItem('alien-shooter.admin') === 'yes'; } catch {}
   let adminReturn = null;
   let normalReturn = null;
   let announcementUntil = 0;
@@ -849,7 +868,7 @@
     resetPanelDraft();
     if (kind === 'account') {
       accountError = accountNotice = '';
-      if (cloudAuth.getState().mode === 'guest') {
+      if (!testGame && cloudAuth.getState().mode === 'guest') {
         try { localStorage.setItem('alien-shooter.auth-choice', 'guest'); } catch {}
       }
       if (!game.profile.tutorialSeen) {
@@ -936,6 +955,10 @@
   }
 
   function exitTesting() {
+    if (testGame) {
+      window.close();
+      return;
+    }
     game.leaveTesting();
     $('loot-strip').replaceChildren();
     for (const { node } of sideNotices.splice(0)) node.remove();
@@ -1271,7 +1294,7 @@
       }));
     }
     const profileActions = element('div', '', 'home-actions');
-    if (AG.updateUnlocked()) {
+    if (!testGame && AG.updateUnlocked()) {
       profileActions.append(button('Account / Cloud Save', () => { accountError = accountNotice = ''; navigate('account'); }));
     }
     profileActions.append(button('Back', dismiss));
@@ -1281,7 +1304,7 @@
   function syncAccountButton(state = cloudAuth.getState()) {
     const btn = $('account-btn');
     if (!btn) return;
-    const unlocked = AG.updateUnlocked();
+    const unlocked = !testGame && AG.updateUnlocked();
     btn.hidden = !unlocked;
     if (!unlocked) return;
     const inFlight = typeof game !== 'undefined' && isFlight(game.state);
@@ -1820,7 +1843,7 @@
       const actions = element('div', '', 'home-actions');
       actions.append(AG.menuIcon(button('Keybinds', () => navigate('keybinds')), 'keybinds'),
         button('UI Settings', () => navigate('uiSettings')));
-      if (AG.updateUnlocked()) {
+      if (!testGame && AG.updateUnlocked()) {
         actions.append(button('Account / Cloud Save', () => { accountError = accountNotice = ''; navigate('account'); }));
       }
       actions.append(
@@ -1986,6 +2009,7 @@
     } else if (panelKind === 'admin') {
       setText(title, 'Admin testing');
       AG.renderAdmin({ body, game, button, element, dismiss, resumeFlight, enterTesting, exitTesting,
+        testGame, openTestGame: () => window.open('?test=1', '_blank'),
         clearPlayerData: cloudAuth.getState().owner ? () => navigate('ownerReset') : null,
         refresh: () => drawPanel(true), shop: () => navigate('shop'),
         inventory: () => { if (game.canVisitBase()) navigate('inventory'); } });
@@ -2068,7 +2092,7 @@
   }
 
   $('account-btn').addEventListener('click', () => {
-    if (!AG.updateUnlocked() || isFlight(game.state)) return;
+    if (testGame || !AG.updateUnlocked() || isFlight(game.state)) return;
     accountError = accountNotice = '';
     if (panelKind === 'account') dismiss();
     else if (panelKind) navigate('account');
@@ -2480,8 +2504,10 @@
   const guestBrandNew = cloudAuth.getState().mode === 'guest' &&
     game.profile.bestScore === 0 && game.profile.credits === 0 && game.profile.unlocked.length === 1;
   let authChoice = '';
-  try { authChoice = localStorage.getItem('alien-shooter.auth-choice') ?? ''; } catch {}
-  if (AG.updateUnlocked() && guestBrandNew && !authChoice) {
+  if (!testGame) {
+    try { authChoice = localStorage.getItem('alien-shooter.auth-choice') ?? ''; } catch {}
+  }
+  if (!testGame && AG.updateUnlocked() && guestBrandNew && !authChoice) {
     returnFocus = $('launch');
     open('account', false);
   } else if (!game.profile.tutorialSeen) {
