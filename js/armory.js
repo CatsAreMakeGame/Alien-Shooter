@@ -1335,7 +1335,8 @@
       decorateRarity(tile, item);
       itemHover(tile, id, false);
       tile.setAttribute('aria-label', AG.itemName(id) + ', ' + rarity + (copy && count === 1 ? ', copy ' + copy : ', quantity ' + (count || 1)));
-      tile.append(graphic(id));
+      const artwork = AG.testGame && kind === 'inventory' && SHIPS[id] ? 'flight' : 'inventory';
+      tile.append(graphic(id, true, artwork));
       if (game.isShipLocked(id)) {
         tile.append(element('b', 'Locked', 'inventory-lock'));
         tile.setAttribute('aria-label', AG.itemName(id) + ', locked, owner only');
