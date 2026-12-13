@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="100 92 705 705">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 900 900">
 <defs>
 <linearGradient id="h" x2=".8" y2="1"><stop stop-color="#aafa88"/><stop offset=".53" stop-color="#8ae86c"/><stop offset="1" stop-color="#58bc4e"/></linearGradient>
 <linearGradient id="b" x2=".8" y2="1"><stop stop-color="#467367"/><stop offset=".55" stop-color="#30495b"/><stop offset="1" stop-color="#14283c"/></linearGradient>
 <linearGradient id="p" x2=".7" y2="1"><stop stop-color="#64d24e"/><stop offset="1" stop-color="#367f43"/></linearGradient>
 <linearGradient id="f" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#bbff94"/><stop offset=".42" stop-color="#8ae86c"/><stop offset="1" stop-color="#67d34e"/></linearGradient>
 </defs>
+<g id="Right-facing-22-5" transform="rotate(-30.935 450 450)">
 <g id="Thrusters" stroke-linejoin="round">
 <path fill="url(#b)" stroke="#192d37" stroke-width="7" d="M303 440L319 480 257 518 225 467Z M333 528L353 565 283 605 248 560Z M401 574L421 618 362 656 324 607Z"/>
 <path fill="#325558" d="M224 459Q255 468 267 509L237 529 203 484Q207 469 224 459Z M261 543Q288 553 304 590L275 614 239 567Q246 551 261 543Z M341 594Q370 608 384 642L354 665 321 616Q328 602 341 594Z"/>
@@ -24,4 +25,5 @@
 <path id="Core" fill="#e0ff91" d="M379 425L389 402 420 387 449 398 463 424 453 449 433 461 408 458 391 444Z"/>
 <path fill="#f4ffd4" d="M389 402L420 387 449 398 442 414 412 420Z"/>
 <g fill="#ccf69f"><circle cx="389" cy="389" r="4"/><circle cx="372" cy="408" r="4"/><circle cx="368" cy="433" r="4"/><circle cx="380" cy="455" r="4"/><circle cx="400" cy="469" r="4"/><circle cx="428" cy="473" r="4"/><circle cx="453" cy="464" r="4"/><circle cx="471" cy="445" r="4"/></g>
-<g id="Alien-wing-nodes" fill="#34475c" stroke="#253c48" stroke-width="5"><ellipse cx="308" cy="403" rx="24" ry="19"/><ellipse cx="580" cy="504" rx="24" ry="19"/></g><g fill="#9bef72"><circle cx="308" cy="403" r="8"/><circle cx="580" cy="504" r="8"/></g></svg>
+<g id="Alien-wing-nodes" fill="#34475c" stroke="#253c48" stroke-width="5"><ellipse cx="308" cy="403" rx="24" ry="19"/><ellipse cx="580" cy="504" rx="24" ry="19"/></g><g fill="#9bef72"><circle cx="308" cy="403" r="8"/><circle cx="580" cy="504" r="8"/></g></g>
+</svg>
