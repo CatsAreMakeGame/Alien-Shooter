@@ -309,6 +309,15 @@
       return true;
     },
 
+    resetDailyQuests() {
+      const daily = this.questDay();
+      if (!AG.orbitLive() || this.state !== 'home' || this.run?.practice || daily.resetUsed || this.credits < 2000) return false;
+      this.profile.credits -= 2000;
+      Object.assign(daily, { completed: 0, progress: 0, claimed: [], resetUsed: true });
+      this.save();
+      return true;
+    },
+
     canClaimQuestSupernova() {
       return this.now() >= AG.SNOW_START && this.questDay().completed === 30 && this.itemCount('energyCore') >= 3 &&
         !this.run?.practice && this.now() - this.profile.questSupernovaTime >= 86400000 &&
@@ -341,7 +350,7 @@
     fireCoreWeapon() {
       if (!this.canFireCoreWeapon()) return false;
       const run = this.run;
-      run.tridentCooldown = 90;
+      run.tridentCooldown = AG.orbitLive() ? 60 : 90;
       const boss = this.coreBoss();
       if (run.wave === 50) {
         run.tridentWave50Used = true;

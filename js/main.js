@@ -438,7 +438,7 @@
     const unlocked = game.questLimit();
     const retirement = game.now() >= AG.SNOW_START;
     const available = game.canClaimQuestSupernova();
-    const key = [daily.day, unlocked, completed, daily.claimed.join(','), JSON.stringify(daily.progress), retirement, available, game.itemCount('energyCore'), game.profile.questSupernovaTime].join('|');
+    const key = [AG.orbitLive(), daily.resetUsed, game.credits >= 2000, daily.day, unlocked, completed, daily.claimed.join(','), JSON.stringify(daily.progress), retirement, available, game.itemCount('energyCore'), game.profile.questSupernovaTime].join('|');
     const now = game.now();
     const resetText = 'Resets in ' + AG.timeRemaining(AG.nextDailyReset(now) - now);
     if (key === questPanelSignature) {
@@ -466,6 +466,14 @@
     viewReward.append(' ', arrow);
     viewReward.setAttribute('aria-controls', 'quest-supernova-reward');
     actions.append(claimAll, viewReward);
+    if (AG.orbitLive()) {
+      actions.append(button(daily.resetUsed ? 'Reset used today' : 'Reset quests · 2,000 Credits', () => {
+        if (window.confirm('Spend 2,000 Credits to restart today’s quests? Unclaimed rewards will be lost. Supernova eligibility stays the same.')) {
+          game.resetDailyQuests();
+          renderQuestPanel();
+        }
+      }, { disabled: daily.resetUsed || game.credits < 2000 || (!completed && !daily.progress) }));
+    }
     drawer.append(actions);
     for (const quest of AG.QUESTS) {
       const locked = quest.id > unlocked;
@@ -627,6 +635,10 @@
     $('boss').hidden = !boss;
     renderActiveBoosts(active ? run : null);
     canvas.classList.toggle('ufo-targeting', active && Boolean(run.ufo?.targetMode));
+    const ability = $('ship-ability');
+    const compactUfo = active && run.ufo && hideTopMenu && AG.orbitLive();
+    if (compactUfo && ability.parentNode !== $('hud')) $('hud').append(ability);
+    else if (!compactUfo && ability.parentNode === $('hud')) $('boosts').after(ability);
     $('ship-ability').hidden = !active || !(run.ufo || run.ship.ability || run.ship.sleigh || run.ship.alien || ((game.testing || AG.contentActive()) && run.ship.barrage));
     if (!active) return;
     if (run.ufo) {
@@ -636,10 +648,13 @@
         ufo.shieldStored === 0 && ufo.shieldSinceFill < game.ufoShieldRefillSeconds() ?
           'Shield recharge ' + Math.ceil(game.ufoShieldRefillSeconds() - ufo.shieldSinceFill) + 's' :
           ufo.waveBeam ? 'Wave beam ' + Math.ceil(ufo.waveBeam.left) + 's' :
-          ufo.plasmaCooldown > 0 ? 'Plasma rearm ' + Math.ceil(ufo.plasmaCooldown) + 's' :
+          ufo.plasmaCooldown > 0 && !AG.orbitLive() ? 'Plasma rearm ' + Math.ceil(ufo.plasmaCooldown) + 's' :
           ufo.targetMode ? 'Select an enemy' : ufo.laserEnabled ? (ufo.beamVisible && ufo.beamCount > 1 ? ufo.beamCount + ' lasers' : 'Laser') : 'Projectiles';
-      setText($('ship-ability'), (factor === 1.6 ? 'Ultra Mode' : 'UFO') + ' · ' + status + ' · ' + factor + '× stats');
-      $('ship-ability').title = AG.showHints(game.profile) ? 'E: Laser · Right-click: Shield · 1: Tractor Beam · 2: Plasma Cannon · Hold E + 2 at 300% to clear wave' : '';
+      const cooldown = AG.orbitLive() && !game.skipShipCooldowns ?
+        (ufo.waveBeam ? ufo.waveBeam.left + 1 : ufo.plasmaCooldown) : 0;
+      const timer = cooldown > 0 ? ' · Cannon ' + (Math.ceil(cooldown * 10) / 10).toFixed(1) + 's' : '';
+      setText($('ship-ability'), (factor === 1.6 ? 'Ultra Mode' : 'UFO') + ' · ' + status + ' · ' + factor + '× stats' + timer);
+      $('ship-ability').title = AG.showHints(game.profile) ? 'E: Laser · Right-click: Shield · 1: Tractor Beam · 2: Plasma Cannon · Hold E + 2 ' + (AG.orbitLive() ? 'at 300%+ for 3,000 damage' : 'at 300% to clear wave') : '';
     }
     if (run.ship.ability && !run.ship.alien) {
       const state = !game.nativeUltimateEnabled() ? 'Disabled by fitted ultimate' : run.aegisShield > 0 ? Number(run.aegisShield.toFixed(1)) + ' shield' : run.aegisCooldown > 0 ? Math.ceil(run.aegisCooldown) + 's' : 'Ready';
@@ -1768,6 +1783,7 @@
             'Laser (E) · Requires 100% energy. One beam per projectile, including cannon and cache bonuses. Each beam deals half the current projectile damage every 0.1s before fire-rate boosts. Reduces passive energy gain by 0.5 percentage points per second.',
             'Energy shield · Right-click to toggle. Absorbs 3× current hull and locks energy and weapons. Starts hull regeneration immediately and rearms after 1s, keeping its remaining shield hull between uses. A full refill takes 30s, or 20s in Ultra Mode.',
             'Tractor beam (1) · Pick an enemy to pull in and stun for 3s. Costs 40% energy.',
+            AG.orbitLive() ? 'Plasma Cannon (2) · 100% energy for 600 base damage. Hold E and press 2 at 300% or more to spend 300% and deal 3,000 damage to each enemy. Movement locks for three seconds, followed by one second of cooldown.' :
             'Plasma Cannon (2) · 100% energy for a 600 base damage blast. At exactly 300%, hold E and press 2 to spend all energy on a three-second beam that clears the wave. Each ability has a one-second cooldown.',
             'At 100%, 200% and 300% energy, stats scale to 1.2×, 1.4× and 1.6×. The 1.6× bonus holds down to 285% after reaching 300%.');
           limits.push('The UFO uses its own abilities in place of boost slots.');
@@ -2602,6 +2618,14 @@
       }
     }
     updateFleetBanner();
+    function updateOrbitBanner() {
+      const remaining = AG.orbitLaunch - Date.now();
+      $('orbit-banner').hidden = remaining <= 0;
+      if (remaining <= 0) return;
+      setText($('orbit-clock'), 'In ' + AG.timeRemaining(remaining));
+      setTimeout(updateOrbitBanner, Math.min(1000, remaining));
+    }
+    updateOrbitBanner();
   }
   refreshRecord();
   syncAudio();

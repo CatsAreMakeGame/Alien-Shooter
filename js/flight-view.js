@@ -733,7 +733,7 @@
         this.exhaustRun = null;
         this.exhaustParticles.length = 0;
         const drift = Math.sin(this.time * 1.25) * 11;
-        this.ship(685, 321 + drift, '#d5fa74', 2.8, game.profile.ship);
+        this.ship(685, 321 + drift, '#d5fa74', 2.8, game.profile.ship, AG.orbitLive() ? this.flightExhaust(game.profile.ship) : null);
         return;
       }
       ctx.save();

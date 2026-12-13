@@ -238,6 +238,15 @@
     skipCooldowns.addEventListener('change', () => { game.skipItemCooldowns = skipCooldowns.checked; });
     cooldowns.append(skipCooldowns, element('span', ' Skip item cooldowns'));
     timeGroup.append(hours, clock, cooldowns);
+    if (AG.orbitLive()) {
+      const label = element('label');
+      const toggle = element('input');
+      toggle.type = 'checkbox';
+      toggle.checked = game.skipShipCooldowns;
+      toggle.addEventListener('change', () => { game.skipShipCooldowns = toggle.checked; });
+      label.append(toggle, element('span', ' Skip spaceship ability cooldowns'));
+      timeGroup.append(label);
+    }
     actions(timeGroup, button('Skip hours', () => {
       const milliseconds = Math.round(hours.valueAsNumber * 3600000);
       if (milliseconds > 0 && game.advanceTestClock(milliseconds)) showClock();
