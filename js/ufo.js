@@ -132,20 +132,22 @@
       return true;
     },
 
-    fireUfoPlasma(adminRepeat = false) {
+    fireUfoPlasma(adminRepeat = false, ultra = false) {
       if (!this.canUseUfo()) return false;
       const run = this.run;
       const { ufo, ship, player } = run;
       const spec = ship.ufo.plasma;
       if (ufo.waveBeam || ufo.plasmaCooldown > epsilon || ufo.shield > 0) return false;
-      if (this.keys.has('e')) {
+      if (AG.orbitLive() ? ultra : this.keys.has('e')) {
         if (this.state !== 'playing' || (AG.orbitLive() ? run.energy < spec.beamCost : run.energy !== spec.beamCost)) return false;
-        ufo.waveBeam = { wave: run.wave, left: spec.duration };
+        ufo.waveBeam = AG.orbitLive()
+          ? { wave: run.wave, left: 4.5, ultra: true }
+          : { wave: run.wave, left: spec.duration };
         ufo.targetMode = ufo.beamVisible = ufo.laserEnabled = false;
         ufo.plasmaCooldown = 1;
-        run.energy -= spec.beamCost;
+        run.energy = 0;
         this.syncUfoHull();
-        run.hostile.length = 0;
+        if (!ufo.waveBeam.ultra) run.hostile.length = 0;
         this.notify('fire');
         return true;
       }
@@ -192,15 +194,19 @@
         enemy.x = clamp(enemy.x, 90, WIDTH - 90);
         if (enemy.y < 75) enemy.y = 90 + (i * 73 % 170);
         enemy.y = Math.min(enemy.y, HEIGHT - 100);
-        if (AG.orbitLive()) this.hitEnemy(i, 3000, 'waveBeam');
-        else this.removeEnemy(i, true);
+        this.removeEnemy(i, true);
       }
       if (wave === this.waveLimit) {
         for (let i = firstDrop; i < run.drops.length; i++) run.drops[i].waveBeamLoot = true;
       }
     },
 
-    updateUfo(dt) {
+    ultraSlowMotion() {
+      const beam = this.run?.ufo?.waveBeam;
+      return Boolean(beam?.ultra && beam.left <= 4 + epsilon);
+    },
+
+    updateUfo(dt, beamDt = dt) {
       const run = this.run;
       if (!run.ufo) return;
       const { ufo } = run;
@@ -208,7 +214,7 @@
         ufo[key] = Math.max(0, ufo[key] - dt);
       }
       if (ufo.blasts.length) ufo.blasts = ufo.blasts.filter(blast => (blast.life -= dt) > 0);
-      if (ufo.waveBeam && (ufo.waveBeam.left -= dt) <= epsilon) this.resolveWaveBeam();
+      if (ufo.waveBeam && (ufo.waveBeam.left -= beamDt) <= epsilon) this.resolveWaveBeam();
       run.ufo.shieldRearm = Math.max(0, (run.ufo.shieldRearm ?? 0) - dt);
       run.ufo.shieldSinceFill = Math.min(30, (run.ufo.shieldSinceFill ?? 0) + dt);
       run.ufo.beamVisible = false;

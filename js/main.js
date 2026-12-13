@@ -644,7 +644,9 @@
     if (run.ufo) {
       const { ufo } = run;
       const factor = Number(game.ufoStatMultiplier().toFixed(1));
-      const status = ufo.shield ? 'Shield active' : ufo.shieldRearm > 0 ? 'Shield rearm ' + Math.ceil(ufo.shieldRearm) + 's' :
+      const beam = ufo.waveBeam;
+      const status = beam?.ultra ? (beam.left > 4 ? 'Primed' : beam.left > 2 ? 'Charging' :
+        'Ultra laser ' + Math.max(0, 2 - beam.left).toFixed(1) + 's') : ufo.shield ? 'Shield active' : ufo.shieldRearm > 0 ? 'Shield rearm ' + Math.ceil(ufo.shieldRearm) + 's' :
         ufo.shieldStored === 0 && ufo.shieldSinceFill < game.ufoShieldRefillSeconds() ?
           'Shield recharge ' + Math.ceil(game.ufoShieldRefillSeconds() - ufo.shieldSinceFill) + 's' :
           ufo.waveBeam ? 'Wave beam ' + Math.ceil(ufo.waveBeam.left) + 's' :
@@ -654,7 +656,8 @@
         (ufo.waveBeam ? ufo.waveBeam.left + 1 : ufo.plasmaCooldown) : 0;
       const timer = cooldown > 0 ? ' · Cannon ' + (Math.ceil(cooldown * 10) / 10).toFixed(1) + 's' : '';
       setText($('ship-ability'), (factor === 1.6 ? 'Ultra Mode' : 'UFO') + ' · ' + status + ' · ' + factor + '× stats' + timer);
-      $('ship-ability').title = AG.showHints(game.profile) ? 'E: Laser · Right-click: Shield · 1: Tractor Beam · 2: Plasma Cannon · Hold E + 2 ' + (AG.orbitLive() ? 'at 300%+ for 3,000 damage' : 'at 300% to clear wave') : '';
+      $('ship-ability').title = AG.showHints(game.profile) ? 'E: Laser · 1: Tractor Beam · 2: Plasma Cannon · ' +
+        (AG.orbitLive() ? 'Release right-click: Shield · Hold right-click + 2 at 300%+ to clear wave' : 'Right-click: Shield · Hold E + 2 at 300% to clear wave') : '';
     }
     if (run.ship.ability && !run.ship.alien) {
       const state = !game.nativeUltimateEnabled() ? 'Disabled by fitted ultimate' : run.aegisShield > 0 ? Number(run.aegisShield.toFixed(1)) + ' shield' : run.aegisCooldown > 0 ? Math.ceil(run.aegisCooldown) + 's' : 'Ready';
@@ -1781,9 +1784,9 @@
         if (sortable) {
           abilities.push('Projectiles · 4.5 damage every 0.25s before energy bonuses. Each bolt hits up to two enemies at 200% energy and up to three in Ultra Mode.',
             'Laser (E) · Requires 100% energy. One beam per projectile, including cannon and cache bonuses. Each beam deals half the current projectile damage every 0.1s before fire-rate boosts. Reduces passive energy gain by 0.5 percentage points per second.',
-            'Energy shield · Right-click to toggle. Absorbs 3× current hull and locks energy and weapons. Starts hull regeneration immediately and rearms after 1s, keeping its remaining shield hull between uses. A full refill takes 30s, or 20s in Ultra Mode.',
+            'Energy shield · ' + (AG.orbitLive() ? 'Release right-click to toggle. ' : 'Right-click to toggle. ') + 'Absorbs 3× current hull and locks energy and weapons. Starts hull regeneration immediately and rearms after 1s, keeping its remaining shield hull between uses. A full refill takes 30s, or 20s in Ultra Mode.',
             'Tractor beam (1) · Pick an enemy to pull in and stun for 3s. Costs 40% energy.',
-            AG.orbitLive() ? 'Plasma Cannon (2) · 100% energy for 600 base damage. Hold E and press 2 at 300% or more to spend 300% and deal 3,000 damage to each enemy. Movement locks for three seconds, followed by one second of cooldown.' :
+            AG.orbitLive() ? 'Plasma Cannon (2) · 100% energy for 600 base damage. At 300% or more, hold right-click and press 2 to drain all energy. After 0.5s, time slows by half. Charge for 2s, then fire for 2s to clear the wave. Movement locks until the blast. Cooldown: 1s.' :
             'Plasma Cannon (2) · 100% energy for a 600 base damage blast. At exactly 300%, hold E and press 2 to spend all energy on a three-second beam that clears the wave. Each ability has a one-second cooldown.',
             'At 100%, 200% and 300% energy, stats scale to 1.2×, 1.4× and 1.6×. The 1.6× bonus holds down to 285% after reaching 300%.');
           limits.push('The UFO uses its own abilities in place of boost slots.');
@@ -2351,9 +2354,25 @@
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 2 || panelKind) return;
     trackAim(event);
-    if (game.run?.ufo) game.toggleUfoShield();
-    else game.laserInput('toggle');
+    if (!game.run?.ufo) game.laserInput('toggle');
+    else if (!AG.orbitLive()) game.toggleUfoShield();
   });
+  // Mouse events also report a second button while the player holds left to steer.
+  let shieldPress = null;
+  canvas.addEventListener('mousedown', event => {
+    if (event.button === 2 && AG.orbitLive() && !panelKind && game.canUseUfo()) {
+      shieldPress = { run: game.run, used: false };
+    }
+  });
+  window.addEventListener('mouseup', event => {
+    if (event.button !== 2) return;
+    const press = shieldPress;
+    shieldPress = null;
+    if (press && !press.used && press.run === game.run && !panelKind && game.canUseUfo()) {
+      game.toggleUfoShield();
+    }
+  });
+  window.addEventListener('pointercancel', () => { shieldPress = null; });
   canvas.addEventListener('pointerleave', () => {
     if (hoveredDrop) AG.hideItemTooltip();
     hoveredDrop = null;
@@ -2395,8 +2414,13 @@
         if (key === 'e') { game.keys.add('e'); game.toggleUfoMode(); }
         else if (key === '1') game.toggleUfoTractor();
         else if (key === '2') {
-          game.fireUfoPlasma();
-          startAdminRepeat(key, () => game.fireUfoPlasma(true));
+          if (shieldPress?.run === game.run) {
+            shieldPress.used = true;
+            game.fireUfoPlasma(false, true);
+          } else {
+            game.fireUfoPlasma();
+            startAdminRepeat(key, () => game.fireUfoPlasma(true));
+          }
         }
       }
     } else if (AG.combatLive(game.now()) && !panelKind && /^[1-3]$/.test(key) && ['playing', 'intermission'].includes(game.state)) {
@@ -2446,6 +2470,7 @@
     if (document.visibilityState === 'hidden') { game.save(); game.storage.flush(); }
   });
   window.addEventListener('blur', () => {
+    shieldPress = null;
     for (const key of adminRepeats.keys()) stopAdminRepeat(key);
     game.releaseInput();
     pointerId = null;
@@ -2546,7 +2571,8 @@
     }
     if (pendingRelease) applyPendingRelease();
     if (!panelKind && ['gameover', 'victory'].includes(game.state)) open('result');
-    view.draw(game, panelKind && game.run ? 0 : game.run ? (game.simulationSpeed > 10 ? steps * tick : gameDt) : dt);
+    const drawDt = game.run ? (game.simulationSpeed > 10 ? steps * tick : gameDt) : dt;
+    view.draw(game, panelKind && game.run ? 0 : drawDt * (game.ultraSlowMotion() ? .5 : 1));
     if (hoveredDrop && !game.run?.drops.includes(hoveredDrop)) {
       AG.hideItemTooltip();
       hoveredDrop = null;
@@ -2618,14 +2644,45 @@
       }
     }
     updateFleetBanner();
-    function updateOrbitBanner() {
+    const banner = $('orbit-banner');
+    const clock = $('orbit-clock');
+    const seenKey = 'alien-shooter.orbit-20261213-2020.' + (cloudAuth.getState().uid || 'guest');
+    let seen = false;
+    try { seen = localStorage.getItem(seenKey) === 'yes'; } catch {}
+    let elapsed = 0;
+    let previousFrame;
+    function updateOrbitBanner(now) {
       const remaining = AG.orbitLaunch - Date.now();
-      $('orbit-banner').hidden = remaining <= 0;
+      banner.hidden = remaining <= 0;
       if (remaining <= 0) return;
-      setText($('orbit-clock'), 'In ' + AG.timeRemaining(remaining));
+      if (!seen && elapsed < 2000) {
+        if (document.hidden || !atMainMenu() || !banner.getClientRects().length) {
+          previousFrame = undefined;
+          setTimeout(() => requestAnimationFrame(updateOrbitBanner), 150);
+          return;
+        }
+        elapsed += previousFrame == null ? 0 : Math.min(100, now - previousFrame);
+        previousFrame = now;
+        banner.classList.add('time-change');
+        const minute = 30 - Math.floor(elapsed / 200);
+        const label = '8:' + minute + ' pm';
+        if (clock.textContent !== label) {
+          setText(clock, label);
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            clock.animate([{ transform: 'translateY(-5px)', opacity: .45 }, { transform: 'translateY(0)', opacity: 1 }], 150);
+          }
+        }
+        if (elapsed < 2000) return requestAnimationFrame(updateOrbitBanner);
+        try { localStorage.setItem(seenKey, 'yes'); } catch {}
+        banner.classList.add('time-set');
+        setTimeout(updateOrbitBanner, Math.min(950, remaining));
+        return;
+      }
+      banner.classList.remove('time-change', 'time-set');
+      setText(clock, '8:20 pm · ' + AG.timeRemaining(remaining));
       setTimeout(updateOrbitBanner, Math.min(1000, remaining));
     }
-    updateOrbitBanner();
+    requestAnimationFrame(updateOrbitBanner);
   }
   refreshRecord();
   syncAudio();

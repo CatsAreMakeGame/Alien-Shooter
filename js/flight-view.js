@@ -675,10 +675,43 @@
       const { waveBeam, blasts } = run.ufo;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      if (waveBeam) {
+      if (waveBeam?.ultra && waveBeam.left <= 4) {
+        const charge = Math.min(1, (4 - waveBeam.left) / 2);
+        ctx.save();
+        ctx.globalAlpha = .35 + .55 * charge;
+        for (const [x, y, dx, dy] of [[0, 0, 72, 0], [WIDTH, 0, -72, 0], [0, 0, 0, 72], [0, HEIGHT, 0, -72]]) {
+          const edge = ctx.createLinearGradient(x, y, x + dx, y + dy);
+          edge.addColorStop(0, '#38ff91c0');
+          edge.addColorStop(.28, '#16e97752');
+          edge.addColorStop(1, '#00ac5800');
+          ctx.fillStyle = edge;
+          ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        }
+        ctx.restore();
+        if (waveBeam.left > 2) {
+          const x = run.player.x, y = run.player.y - 18;
+          const radius = 16 + 37 * charge;
+          const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
+          glow.addColorStop(0, '#e5ffed');
+          glow.addColorStop(.22, '#55ff99cc');
+          glow.addColorStop(1, '#10ed7500');
+          disc(ctx, x, y, radius, glow);
+          if (!reduced) for (let i = 0; i < 94; i++) {
+            const phase = (i * .618 + charge * (2 + i % 4 * .25)) % 1;
+            const distance = (1 - phase ** 2) * (60 + i * 37 % 160);
+            const angle = i * 2.4 + phase * .85;
+            const px = x + Math.cos(angle) * distance;
+            const py = y - (1.15 + Math.sin(angle)) * distance * .65;
+            ctx.globalAlpha = Math.min(1, phase * 5);
+            disc(ctx, px, py, 1 + phase * 2, i % 3 ? '#3aff83' : '#c6ffdc');
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+      if (waveBeam && (!waveBeam.ultra || waveBeam.left <= 2)) {
         const { x, y } = run.player;
         const t = reduced ? 0 : time;
-        const width = 95 + (3 - waveBeam.left) * 14 + 6 * Math.sin(t * 24);
+        const width = 95 + ((waveBeam.ultra ? 2 : 3) - waveBeam.left) * 14 + 6 * Math.sin(t * 24);
         const beam = ctx.createLinearGradient(x - width, 0, x + width, 0);
         for (const [offset, color] of [[0, '#12ff7200'], [.18, '#00cd5a99'], [.28, '#41ff7b'],
           [.43, '#e1ffdf'], [.57, '#e1ffdf'], [.72, '#41ff7b'], [.82, '#00cd5a99'], [1, '#12ff7200']]) {
@@ -738,7 +771,7 @@
       }
       ctx.save();
       const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (dt > 0 && !reduced && (run.ufo?.waveBeam || run.ufo?.blasts.some(b => b.wave))) {
+      if (dt > 0 && !reduced && ((run.ufo?.waveBeam && (!run.ufo.waveBeam.ultra || run.ufo.waveBeam.left <= 2)) || run.ufo?.blasts.some(b => b.wave))) {
         ctx.translate(Math.sin(this.time * 95) * 6, Math.cos(this.time * 123) * 4);
       } else if (dt > 0 && game.laserActive() && !reduced) {
         ctx.translate(Math.sin(this.time * 43) * 1.65, Math.cos(this.time * 37) * 1.25);
