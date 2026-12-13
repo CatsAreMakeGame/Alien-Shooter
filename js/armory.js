@@ -539,11 +539,12 @@
       tile.setAttribute('aria-label', 'Slot ' + (index + 1) + ' · ' + name);
     }
 
+    const maxCraftQuantity = 2_147_483_647;
     function readRecipe(slots) {
       const ids = slots.map(stack => stack?.id ?? '');
       const { recipe: key, output, limit } = game.craftPlan(ids, scope);
       const donor = key === 'control' ? game.controlRecipeShip(ids) : ids[4];
-      return { ids, key, output: output ?? donor, limit };
+      return { ids, key, output: output ?? donor, limit: AG.testGame ? limit : Math.min(limit, maxCraftQuantity) };
     }
 
     function craft() {
@@ -606,7 +607,7 @@
         timer = setInterval(() => {
           if (control.disabled || !control.isConnected || document.hidden) return stop();
           repeated = true;
-          const step = 2 ** Math.min(3, Math.floor(ticks / 10));
+          const step = Math.min(maxCraftQuantity, 2 ** Math.floor(ticks / 10));
           changeQuantity(direction * step);
           ticks++;
           if (control.disabled) stop();
