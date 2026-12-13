@@ -101,6 +101,19 @@
     ITEMS[id].icon = 'icons/game-icons/vector-icons/' + icon;
     ITEMS[id].glyph ??= '◆';
   }
+  if (AG.testGame) {
+    const testIcons = {
+      vipPassVoucher: 'VIPPassVoucher',
+      energyCore: 'AlienEnergyCore',
+      alienSerum: 'AlienMindSerum',
+      alienMind: 'AlienBrain',
+      alienCell: 'AlienCell',
+      alienPermit: 'AlienCrafter'
+    };
+    for (const [id, filename] of Object.entries(testIcons)) {
+      ITEMS[id].icon = 'icons/game-icons/items/test/' + filename + '.svg';
+    }
+  }
   ITEMS.coreRegen.icon = ITEMS.energyCore.icon;
   ITEMS.alienToken.icon = 'icons/game-icons/items/alien_token.svg';
   ITEMS.alienEgg.icon = 'icons/game-icons/items/alien_egg.svg?v=classic-restored';

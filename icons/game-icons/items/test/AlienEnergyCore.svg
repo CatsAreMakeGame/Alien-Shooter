@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="jade" x1="15%" y1="0%" x2="48%" y2="100%"><stop offset="0" stop-color="#67f9c8"/><stop offset="0.5" stop-color="#1c918c"/><stop offset="1" stop-color="#164765"/></linearGradient><linearGradient id="lime" x1="15%" y1="0%" x2="48%" y2="100%"><stop offset="0" stop-color="#f2ffad"/><stop offset="0.5" stop-color="#a4f554"/><stop offset="1" stop-color="#3fc474"/></linearGradient></defs>
+<path d="M64 5 L114 34 L114 94 L64 123 L14 94 L14 34 Z" fill="url(#jade)" stroke="#111b36" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 16 L104 40 L104 88 L64 112 L24 88 L24 40 Z" fill="#143b46" stroke="#a5f679" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 23 L97 43 L97 84 L64 105 L31 84 L31 43 Z" fill="#21594f" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 37 L30 44 M110 37 L98 44 M18 91 L30 84 M110 91 L98 84 M64 9 L64 19 M64 109 L64 119" fill="none" stroke="#1c354b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70 28 L39 71 L61 71 L55 101 L90 54 L68 54 Z" fill="url(#lime)" stroke="#e3ff94" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 33 L44 68 L50 68 L67 46 Z" fill="#f5ffff" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="34" cy="63" r="3" fill="#aaff75" stroke="none" stroke-width="0"/>
+<circle cx="94" cy="63" r="3" fill="#aaff75" stroke="none" stroke-width="0"/>
+</svg>
