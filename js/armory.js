@@ -1678,7 +1678,7 @@
     } else if (kind === 'inventory') {
       const tab = state.alienEventView ? 'items' : state.inventoryTab;
       if (!state.alienEventView) {
-        const tabs = element('div', '', 'inventory-tabs');
+        const tabs = element('div', '', 'inventory-tabs inventory-category-tabs');
         for (const [id, label] of [['ships', 'Spaceships'], ['upgrades', 'Upgrades'], ['boosts', 'Boosts'], ['items', 'Items'], ['crates', 'Crates'], ...(AG.trailsActive(game.now()) ? [['trails', 'Trails']] : [])]) {
           const control = menuIcon(button(label, () => { state.inventoryTab = id; state.selectedItem = ''; refresh(); }), id);
           control.setAttribute('aria-pressed', String(tab === id));

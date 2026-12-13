@@ -626,13 +626,14 @@
 
     grantEverything() {
       if (!this.testing) return false;
+      const silentGrant = { showLoot: false };
       // Testing can grant the UFO before the Battle Pass opens.
       if (!this.shipCount('ufo')) this.addItem('ufo', 1);
-      for (const id of Object.keys(BASE_SHIPS).filter(id => AG.itemAvailable(id, this.now()))) if (!this.shipCount(id)) this.grantItem(id, 1, false);
+      for (const id of Object.keys(BASE_SHIPS).filter(id => AG.itemAvailable(id, this.now()))) if (!this.shipCount(id)) this.grantItem(id, 1, false, silentGrant);
       for (const [id, ship] of Object.entries(BASE_SHIPS)) {
         if (!canAlienateShip(ship) || !AG.itemAvailable(id, this.now())) continue;
         if (!Object.values(this.profile.alienShips).some(alien => alien.donor === ship.name)) {
-          this.grantItem(this.addAlien(ship), 1, false);
+          this.grantItem(this.addAlien(ship), 1, false, silentGrant);
         }
       }
       for (const [bucket, specs] of [['materials', MATERIALS], ['upgrades', AG.UPGRADES], ['boosts', BOOSTS], ['crates', AG.CRATES], ['trails', AG.TRAILS]]) {
