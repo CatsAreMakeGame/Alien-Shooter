@@ -737,7 +737,7 @@
       return true;
     }
 
-    grantItem(type, amount = 1, announceDiscovery) {
+    grantItem(type, amount = 1, announceDiscovery, { showLoot = true } = {}) {
       if (type === 'fieldChest' || (type === 'alienChest' && !(this.testing && AG.rewardsLive(this.now()))) || !Object.hasOwn(AG.ITEMS, type) || !AG.itemAvailable(type, this.now()) || !Number.isSafeInteger(amount) || amount < 1 ||
           !Number.isSafeInteger(this.itemCount(type) + amount) || this.run?.practice) return false;
       if (!this.addItem(type, amount)) return false;
@@ -745,7 +745,7 @@
       if (type === 'alienCore') this.recordAlienQuest('alienCore');
       this.discoverItem(type, announceDiscovery);
       this.save();
-      this.notify('loot', { type, amount });
+      if (showLoot) this.notify('loot', { type, amount });
       return true;
     }
 

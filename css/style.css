@@ -1591,3 +1591,6 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .test-favourites-heading img { width: 16px; height: 16px; object-fit: contain; }
 
 .stage:has(#panel:not([hidden])) #side-notices { position: fixed; z-index: 15; top: 60px; right: 10px; bottom: auto; }
+
+.inventory-category-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.inventory-category-tabs button { min-width: 0; overflow-wrap: anywhere; }
