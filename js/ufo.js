@@ -139,11 +139,11 @@
       const spec = ship.ufo.plasma;
       if (ufo.waveBeam || ufo.plasmaCooldown > epsilon || ufo.shield > 0) return false;
       if (this.keys.has('e')) {
-        if (this.state !== 'playing' || run.energy !== spec.beamCost) return false;
+        if (this.state !== 'playing' || (AG.orbitLive() ? run.energy < spec.beamCost : run.energy !== spec.beamCost)) return false;
         ufo.waveBeam = { wave: run.wave, left: spec.duration };
         ufo.targetMode = ufo.beamVisible = ufo.laserEnabled = false;
         ufo.plasmaCooldown = 1;
-        run.energy = 0;
+        run.energy -= spec.beamCost;
         this.syncUfoHull();
         run.hostile.length = 0;
         this.notify('fire');
@@ -177,6 +177,7 @@
       const { ufo, player } = run;
       const wave = ufo.waveBeam.wave;
       ufo.waveBeam = null;
+      if (AG.orbitLive() && !(this.testing && this.skipShipCooldowns)) ufo.plasmaCooldown = 1;
       if (wave !== run.wave || this.state !== 'playing') return;
       ufo.blasts.push({ x: player.x, y: player.y * .5, radius: Math.hypot(WIDTH, HEIGHT), life: .72, wave: true });
       // Use the regular spawning and kill paths for bosses, quest credit and loot rolls.
@@ -191,7 +192,8 @@
         enemy.x = clamp(enemy.x, 90, WIDTH - 90);
         if (enemy.y < 75) enemy.y = 90 + (i * 73 % 170);
         enemy.y = Math.min(enemy.y, HEIGHT - 100);
-        this.removeEnemy(i, true);
+        if (AG.orbitLive()) this.hitEnemy(i, 3000, 'waveBeam');
+        else this.removeEnemy(i, true);
       }
       if (wave === this.waveLimit) {
         for (let i = firstDrop; i < run.drops.length; i++) run.drops[i].waveBeamLoot = true;

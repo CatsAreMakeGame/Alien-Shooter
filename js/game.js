@@ -33,6 +33,7 @@
       this.testingInvulnerable = false;
       this.adminInputs = {};
       this.skipItemCooldowns = false;
+      this.skipShipCooldowns = false;
     }
 
     now() { return Date.now() + (this.testing ? this.testTimeOffset : 0); }
@@ -123,6 +124,7 @@
       this.testSpeed = 1;
       this.testTimeOffset = 0;
       this.skipItemCooldowns = false;
+      this.skipShipCooldowns = false;
       this.run = null;
       this.state = 'home';
       this.releaseInput();
@@ -187,7 +189,7 @@
       }
       this.state = 'playing';
       if (run.mode === 'endless' && !run.unlimitedTest) this.recordAlienQuest('endlessWave', number);
-      if (!run.practice && AG.contentActive(this.now()) && number >= 5 && !run.asteroidField && run.asteroidDelay == null && this.random() < .05) {
+      if (!run.practice && AG.contentActive(this.now()) && number >= (AG.orbitLive() ? 30 : 5) && !run.asteroidField && run.asteroidDelay == null && this.random() < (AG.orbitLive() ? .01 : .05)) {
         run.asteroidDelay = 3 + this.random() * 5;
       }
       this.notify('wave', diff.boss ? (BOSSES[lead].name + ' incoming') : 'Wave ' + number.toLocaleString());
@@ -757,9 +759,34 @@
       return true;
     }
 
+    merchantLevel(slot) {
+      return AG.orbitLive() ? [0, 3, 6, 0][slot] : 0;
+    }
+
+    merchantPrice(id) {
+      if (AG.orbitLive() && UPGRADES[id]?.rarity === 'godly') return 10000;
+      return AG.merchantCatalog(this.now())[id];
+    }
+
     merchantStock(now = this.now()) {
       const saved = this.profile.merchant;
       const ids = Object.keys(AG.merchantCatalog(now));
+      if (AG.orbitLive()) {
+        const godly = Object.keys(UPGRADES).filter(id => UPGRADES[id].rarity === 'godly');
+        if (saved?.until > now && Array.isArray(saved.ids) && Array.isArray(saved.sold) &&
+            [3, 4].includes(saved.ids.length) && new Set(saved.ids).size === saved.ids.length &&
+            saved.ids.every((id, i) => (i === 3 ? godly : ids).includes(id))) return saved;
+        const offers = [];
+        while (offers.length < 3 && ids.length) {
+          offers.push(ids.splice(Math.floor(this.random() * ids.length), 1)[0]);
+        }
+        const tiers = Object.keys(AG.RARITIES);
+        offers.sort((a, b) => tiers.indexOf(UPGRADES[a].rarity) - tiers.indexOf(UPGRADES[b].rarity));
+        if (godly.length && this.random() < .0025) offers.push(godly[Math.floor(this.random() * godly.length)]);
+        this.profile.merchant = { ids: offers, until: now + 300000, sold: [] };
+        this.save();
+        return this.profile.merchant;
+      }
       if (saved?.until > now && Array.isArray(saved.ids) && saved.ids.length === 2 && new Set(saved.ids).size === 2 &&
           saved.ids.every(id => ids.includes(id))) {
         if (!Array.isArray(saved.sold)) saved.sold = [];
@@ -952,7 +979,7 @@
 
     buyMerchant(id) {
       const isRocketTrail = id === 'rocketTrail';
-      const price = isRocketTrail ? AG.TRAILS[id].creditPrice : AG.merchantCatalog(this.now())[id];
+      const price = isRocketTrail ? AG.TRAILS[id].creditPrice : this.merchantPrice(id);
       if (!this.canVisitBase() || this.run?.practice || !Number.isInteger(price) || this.credits < price ||
           !Number.isSafeInteger(this.itemCount(id) + 1)) return false;
       if (isRocketTrail) {
@@ -962,7 +989,7 @@
         return this.recordTrailPurchase(id);
       }
       const stock = this.merchantStock();
-      if (!stock.ids.includes(id) || stock.sold.includes(id)) return false;
+      if (!stock.ids.includes(id) || this.profile.bestPilotLevel < this.merchantLevel(stock.ids.indexOf(id)) || stock.sold.includes(id)) return false;
       stock.sold.push(id);
       this.profile.credits -= price;
       return this.grantItem(id);
@@ -1470,7 +1497,14 @@
       if (run.coreBeam) run.coreBeam.life = Math.max(0, run.coreBeam.life - dt);
       run.aegisCooldown = Math.max(0, run.aegisCooldown - dt);
       const { x, y } = run.player;
-      this.movePlayer(dt);
+      if (this.testing && this.skipShipCooldowns && AG.orbitLive()) {
+        run.aegisCooldown = run.mindCooldown = 0;
+        if (run.ufo) Object.assign(run.ufo, {
+          plasmaCooldown: 0, laserCooldown: 0, shieldCooldown: 0,
+          tractorCooldown: 0, shieldRearm: 0, shieldSinceFill: 30
+        });
+      }
+      if (!run.ufo?.waveBeam || !AG.orbitLive()) this.movePlayer(dt);
       if (!(run.ufo?.shield > 0)) this.updateSmoke(dt, x, y);
       this.updateEnergy(dt);
       const barrageWasFiring = Boolean(run.barrage);
@@ -1864,7 +1898,15 @@
       const multiplier = rock.green ? 3 : 1;
       this.dropItem('credit', rock.x - 15, rock.y, 30 * multiplier);
       this.dropItem('gem', rock.x + 12, rock.y, multiplier);
-      if (rock.green) this.dropItem('uranium', rock.x + 40, rock.y, 2 + Math.floor(this.random() * 3));
+      if (rock.green) {
+        const field = this.run.asteroidField;
+        if (!AG.orbitLive()) this.dropItem('uranium', rock.x + 40, rock.y, 2 + Math.floor(this.random() * 3));
+        else if (field && !field.oreRolled) {
+          field.oreRolled = true;
+          const ore = Math.floor(this.random() * 3);
+          if (ore) this.dropItem('uranium', rock.x + 40, rock.y, ore);
+        }
+      }
       this.notify('blast', { x: rock.x, y: rock.y, radius: rock.size + 9, color: rock.green ? '#b5ff62' : '#ffc185' });
     }
 
@@ -2047,7 +2089,7 @@
     hitEnemy(index, damage, source = 'shot', impactX = null) {
       const enemy = this.run.enemies[index];
       if (!enemy) return;
-      if (source !== 'asteroid' && source !== 'trident' && this.boostCount('hotChocolate')) damage *= 1.5;
+      if (source !== 'waveBeam' && source !== 'asteroid' && source !== 'trident' && this.boostCount('hotChocolate')) damage *= 1.5;
       if (this.run.ship.alien && ['shot', 'slime', 'missile', 'laser'].includes(source)) enemy.hitByAlienShip = true;
       if (enemy.formation === 'pair' && source === 'shot' && !enemy.shieldBroken && impactX != null && Math.abs(impactX - enemy.x) < enemy.size * .65) {
         enemy.shieldBroken = true;

@@ -135,7 +135,9 @@
         header.append(graphic(id, false), label);
         tooltip.append(header, rarity);
       } else tooltip.append(label, rarity);
-      if (['alienCell', 'alienMind', 'alienSerum'].includes(id)) {
+      if (['alienCell', 'alienMind', 'alienSerum'].includes(id) ||
+          AG.orbitLive() && (id.startsWith('alien') && !SHIPS[id] ||
+            ['snowball', 'snowflake', 'stocking', 'jollyGiftBag', 'christmasTrail'].includes(id))) {
         const eventTag = document.createElement('span');
         eventTag.className = 'event-tag';
         eventTag.textContent = 'Event';
@@ -1493,12 +1495,14 @@
         if (!updateStockClock()) { clearInterval(timer); refresh(); }
       }, 1000);
       for (const id of stock.ids) {
-        const price = AG.merchantCatalog(game.now())[id];
+        const price = game.merchantPrice(id);
+        const required = game.merchantLevel(stock.ids.indexOf(id));
+        const locked = profile.bestPilotLevel < required;
         const sold = stock.sold.includes(id);
-        card(id, ITEMS[id].description, button(sold ? 'Out of stock' : AG.formatCurrency(price) + ' Credits', () => {
+        card(id, ITEMS[id].description, button(locked ? 'Pilot level ' + required : sold ? 'Out of stock' : AG.formatCurrency(price) + ' Credits', () => {
           if (game.buyMerchant(id)) state.result = ITEMS[id].name + ' purchased.';
           refresh();
-        }, { disabled: sold || !base || game.credits < price }));
+        }, { disabled: locked || sold || !base || game.credits < price }));
       }
       if (AG.trailsActive(game.now())) {
         const id = 'rocketTrail';
