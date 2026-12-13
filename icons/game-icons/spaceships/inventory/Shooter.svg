@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="armor" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#e8d6ff"/><stop offset="0.5" stop-color="#c99dff"/><stop offset="1" stop-color="#796fb7"/></linearGradient>
+<linearGradient id="rim" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#6997b0"/><stop offset="0.5" stop-color="#30495b"/><stop offset="1" stop-color="#14283c"/></linearGradient>
+<linearGradient id="ice" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e2f2f6"/><stop offset="1" stop-color="#9ebbd0"/></linearGradient>
+<linearGradient id="glass" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#6fa5c9"/><stop offset="0.5" stop-color="#294867"/><stop offset="1" stop-color="#11253b"/></linearGradient>
+<linearGradient id="flame" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e8d6ff"/><stop offset="1" stop-color="#c99dff"/></linearGradient></defs>
+<g transform="translate(250.27 242.72) rotate(22.5) scale(0.9301)">
+<path d="M12.24 -146.09L149.56 -153.72L195.41 -15.93L102.13 112.8L-74.91 157.7L-159.9 80.52L-118.78 -73.99Z" fill="#14283c" stroke="#14283c" stroke-width="5" stroke-linejoin="round"/>
+<path d="M0 -159.59L137.32 -167.22L149.56 -153.72L12.24 -146.09Z" fill="#14283c"/>
+<path d="M2.04 -157.34L139.36 -164.97L145.48 -158.22L8.16 -150.59Z" fill="#30495b"/>
+<path d="M137.32 -167.22L183.17 -29.43L195.41 -15.93L149.56 -153.72Z" fill="#14283c"/>
+<path d="M139.36 -164.97L185.21 -27.18L191.33 -20.43L145.48 -158.22Z" fill="#30495b"/>
+<path d="M183.17 -29.43L89.89 99.3L102.13 112.8L195.41 -15.93Z" fill="#14283c"/>
+<path d="M185.21 -27.18L91.93 101.55L98.05 108.3L191.33 -20.43Z" fill="#30495b"/>
+<path d="M89.89 99.3L-87.15 144.2L-74.91 157.7L102.13 112.8Z" fill="#14283c"/>
+<path d="M91.93 101.55L-85.11 146.45L-78.99 153.2L98.05 108.3Z" fill="#30495b"/>
+<path d="M-87.15 144.2L-172.14 67.02L-159.9 80.52L-74.91 157.7Z" fill="#14283c"/>
+<path d="M-85.11 146.45L-170.1 69.27L-163.98 76.02L-78.99 153.2Z" fill="#30495b"/>
+<path d="M-172.14 67.02L-131.02 -87.49L-118.78 -73.99L-159.9 80.52Z" fill="#14283c"/>
+<path d="M-170.1 69.27L-128.98 -85.24L-122.86 -78.49L-163.98 76.02Z" fill="#30495b"/>
+<path d="M-131.02 -87.49L0 -159.59L12.24 -146.09L-118.78 -73.99Z" fill="#14283c"/>
+<path d="M-128.98 -85.24L2.04 -157.34L8.16 -150.59L-122.86 -78.49Z" fill="#30495b"/>
+<path d="M-39.27 162.34L-12.83 155.71L-26.44 192.5Z" fill="url(#flame)"/>
+<path d="M-43.22 103.78L-7.53 94.47L-11.18 157.92L-40.96 165.36Z" fill="#14283c"/>
+<path d="M-41.51 148.22L-10.25 140.32L-12.82 154.84L-39.26 161.47Z" fill="url(#rim)"/>
+<path d="M-39.23 159.73L-12.81 153.1L-13.68 158.54L-38.49 164.74Z" fill="#e8d6ff"/>
+<path d="M30.67 144.82L57.77 138.04L44.56 175.14Z" fill="url(#flame)"/>
+<path d="M25.31 85.9L61.87 76.36L59.52 140.25L29 147.88Z" fill="#14283c"/>
+<path d="M28.06 130.62L60.09 122.52L57.76 137.16L30.67 143.95Z" fill="url(#rim)"/>
+<path d="M30.66 142.19L57.73 135.4L56.96 140.89L31.53 147.24Z" fill="#e8d6ff"/>
+<path d="M0 -159.59L137.32 -167.22L183.17 -29.43L89.89 99.3L-87.15 144.2L-172.14 67.02L-131.02 -87.49Z" fill="url(#rim)" stroke="#14283c" stroke-width="6" stroke-linejoin="round"/>
+<path d="M0 -147.96L113.8 -152.58L150.62 -32.62L73.8 77.04L-71.94 114.66L-143.08 47.7L-109.44 -86.54Z" fill="url(#armor)" stroke="#e8d6ff" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M-57.93 -98.1L-103.63 -79.07L-136.58 39.44L-73.96 102.41L-60.79 49.03Z" fill="#796fb7"/>
+<path d="M-57.93 -98.1L-103.63 -79.07L-136.58 39.44Z" fill="#c99dff"/>
+<path d="M-66.2 -94.66L-93.62 -83.24L-86.99 -79.17L-59.45 -90.61Z" fill="#e8d6ff"/>
+<path d="M59.13 -132.65L107.53 -141.19L143.44 -37.48L75.93 63.37L62.11 15.94Z" fill="#796fb7"/>
+<path d="M59.13 -132.65L107.53 -141.19L143.44 -37.48Z" fill="#c99dff"/>
+<path d="M67.77 -134.18L96.8 -139.29L89.72 -131L60.71 -125.93Z" fill="#e8d6ff"/>
+<path d="M-2.04 -161.84L46.47 -50.06L41.83 56.6L-2.04 100.25L-45.24 79.47L-49.74 -23.02Z" fill="url(#ice)" stroke="#a8c4d4" stroke-width="3" stroke-linejoin="round"/>
+<path d="M-3.4 -118.95L26.7 -58.29L-3.4 -7.9L-33.19 -41.34Z" fill="url(#glass)" stroke="#14283c" stroke-width="4" stroke-linejoin="round"/>
+<path d="M-3.4 -113.31L-27.85 -42.85L-20.15 -39.14L-5.76 -89.83Z" fill="#a6d6eb"/>
+</g></svg>

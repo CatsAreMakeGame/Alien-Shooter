@@ -20,10 +20,10 @@
   }
 
   const shipDirectory = 'icons/game-icons/spaceships/';
-  const artRevision = '?v=2026-12-13-festive-art-1';
+  const artRevision = '?v=2026-12-13-test-full-fleet-1';
   function nozzles(points, width, sideLength, centreLength) {
-    return points.map(([x, y], index) =>
-      ({ x, y, dx: 0, dy: 1, width, length: index === 1 ? centreLength : sideLength }));
+    return points.map(([x, y]) =>
+      ({ x, y, dx: 0, dy: 1, width, length: x === 256 ? centreLength : sideLength }));
   }
   const supernovaEngines = nozzles([[182, 406], [256, 426], [330, 406]], 36, 60, 66);
   const santaEngines = nozzles([[205, 433], [256, 443], [307, 433]], 28, 33, 43);
@@ -35,21 +35,33 @@
       viewBox: [0, 0, 512, 512], emitters, flame, core
     };
   }
-  function pairedArt(id, name, sideY, centreY, flame, core) {
-    const engines = nozzles([[186, sideY], [256, centreY], [326, sideY]], 32, 36, 45);
+  function pairedArt(id, name, points, flame, core) {
+    const engines = nozzles(points, 32, 36, 45);
     return {
       [id]: shipArt(name, engines, flame, core),
       [id + 'Alien']: shipArt('Alienated' + name, engines, '#8ae86c', '#cef5c1')
     };
   }
   const exhaustProfiles = {
+    ...pairedArt('scout', 'Scout', [[256, 444]], '#d5fa74', '#edfdc5'),
+    ...pairedArt('falcon', 'Falcon', [[218, 404], [295, 404]], '#7ed6fb', '#c9eefd'),
+    ...pairedArt('bastion', 'Bastion', [[213, 406], [299, 406]], '#ffd080', '#ffebca'),
+    ...pairedArt('wraith', 'Wraith', [[256, 417]], '#bb8cff', '#e2cfff'),
+    ...pairedArt('tempest', 'Tempest', [[219, 402], [293, 402]], '#73f2b0', '#c4fade'),
+    ...pairedArt('solaris', 'Solaris', [[176, 414], [256, 421], [336, 414]], '#ff9474', '#ffd2c5'),
+    ...pairedArt('comet', 'Comet', [[220, 403], [292, 403]], '#6edaff', '#c2efff'),
+    ...pairedArt('eclipse', 'Eclipse', [[218, 393], [294, 393]], '#e0a1ff', '#f2d8ff'),
+    ...pairedArt('enemyGrunt', 'Grunt', [[256, 415]], '#a4e991', '#d9f6d1'),
+    ...pairedArt('enemyShooter', 'Shooter', [[214, 420], [298, 420]], '#c99dff', '#e8d6ff'),
+    ...pairedArt('enemyDiver', 'Diver', [[217, 397], [295, 397]], '#ff927c', '#ffd1c8'),
+    ...pairedArt('enemyTank', 'Tank', [[177, 417], [256, 417], [335, 417]], '#fbd575', '#fdedc5'),
     ufo: shipArt('UFO', []),
     ufoAlien: shipArt('AlienatedUFO', []),
-    ...pairedArt('singularity', 'Singularity', 388, 384, '#ff81bf', '#ffcae4'),
-    ...pairedArt('aurora', 'Aurora', 401, 384, '#83fff3', '#cbfffa'),
-    ...pairedArt('zenith', 'Zenith', 384, 409, '#f9c383', '#fce6cb'),
-    ...pairedArt('enemySmokeNinja', 'SmokeNinja', 387, 406, '#cbb4e5', '#e9e0f4'),
-    ...pairedArt('leviathan', 'Leviathan', 391, 391, '#ffbe68', '#ffe4c0'),
+    ...pairedArt('singularity', 'Singularity', [[186, 388], [256, 384], [326, 388]], '#ff81bf', '#ffcae4'),
+    ...pairedArt('aurora', 'Aurora', [[186, 401], [256, 384], [326, 401]], '#83fff3', '#cbfffa'),
+    ...pairedArt('zenith', 'Zenith', [[186, 384], [256, 409], [326, 384]], '#f9c383', '#fce6cb'),
+    ...pairedArt('enemySmokeNinja', 'SmokeNinja', [[186, 387], [256, 406], [326, 387]], '#cbb4e5', '#e9e0f4'),
+    ...pairedArt('leviathan', 'Leviathan', [[186, 391], [256, 391], [326, 391]], '#ffbe68', '#ffe4c0'),
     supernova: shipArt('Supernova', supernovaEngines, '#B9ADF9', '#EEE9FF'),
     supernovaAlien: shipArt('AlienatedSupernova', supernovaEngines, '#8AE86C', '#BBFF94'),
     supernovaAlienV1: shipArt('AlienatedSupernova-v1', supernovaEngines, '#78CD64', '#D1F8A4', 'AlienatedSupernova'),
@@ -1129,7 +1141,8 @@
           // Both weather events use the same square vector-pack sprite and hitbox.
           this.sprite('snowball', drop.size);
         } else if (AG.SHIPS[drop.type]) {
-          if (!this.drawSprite(loadSprite(shipPath(drop.type)), 17)) disc(ctx, 0, 0, 8, AG.SHIPS[drop.type].color);
+          const art = this.flightExhaust(drop.type);
+          if (!this.drawSprite(art?.image ?? loadSprite(shipPath(drop.type)), 17)) disc(ctx, 0, 0, 8, AG.SHIPS[drop.type].color);
         } else if (!this.sprite(drop.type, 16)) {
           const shape = item.slot ? [[-10, -15], [10, -15], [17, 0], [10, 15], [-10, 15], [-17, 0]] :
             [[0, -15], [15, 0], [0, 15], [-15, 0]];
