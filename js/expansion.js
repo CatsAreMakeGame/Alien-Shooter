@@ -626,13 +626,14 @@
 
     grantEverything() {
       if (!this.testing) return false;
+      const before = grantStock(this.profile);
       // Testing can grant the UFO before the Battle Pass opens.
       if (!this.shipCount('ufo')) this.addItem('ufo', 1);
-      for (const id of Object.keys(BASE_SHIPS).filter(id => AG.itemAvailable(id, this.now()))) if (!this.shipCount(id)) this.grantItem(id);
+      for (const id of Object.keys(BASE_SHIPS).filter(id => AG.itemAvailable(id, this.now()))) if (!this.shipCount(id)) this.grantItem(id, 1, false);
       for (const [id, ship] of Object.entries(BASE_SHIPS)) {
         if (!canAlienateShip(ship) || !AG.itemAvailable(id, this.now())) continue;
         if (!Object.values(this.profile.alienShips).some(alien => alien.donor === ship.name)) {
-          this.grantItem(this.addAlien(ship));
+          this.grantItem(this.addAlien(ship), 1, false);
         }
       }
       for (const [bucket, specs] of [['materials', MATERIALS], ['upgrades', AG.UPGRADES], ['boosts', BOOSTS], ['crates', AG.CRATES], ['trails', AG.TRAILS]]) {
@@ -646,6 +647,7 @@
       if (this.run) { this.run.level = 999; this.run.xp = 0; }
       this.profile.credits = 999999999999;
       this.profile.gems = 999999999999;
+      this.notify('everything-granted', grantIncreases(before, this.profile));
       return true;
     },
 
@@ -974,5 +976,19 @@
     }
   });
 
-  Object.assign(AG, { createAlien, canAlienateShip, MODES, ADMIN_PRESET_SHIPS, EVENT_END, MATERIALS, BASE_SHIPS, RECIPES, craftRecipeAvailable, recipeCost, eventActive, siegeModeAvailable, mainBoss, crateRoll, crateTotals, pickBoost, bundleTotals, jollyGiftTotals, stockingTotals, alienEggTotals, fieldChestRewards, sealedAlienChestTotals, syncShips });
+  function grantStock(profile) {
+    return {
+      ...Object.fromEntries((profile.unlocked ?? []).map(id => [id, profile.copies?.[id] ?? 1])),
+      ...profile.materials, ...profile.upgrades, ...profile.boosts, ...profile.crates, ...profile.trails,
+      credit: profile.credits ?? 0, gem: profile.gems ?? 0
+    };
+  }
+
+  function grantIncreases(before, profile) {
+    return Object.fromEntries(Object.entries(grantStock(profile))
+      .map(([id, count]) => [id, count - (before[id] ?? 0)])
+      .filter(([, amount]) => amount > 0));
+  }
+
+  Object.assign(AG, { grantStock, grantIncreases, createAlien, canAlienateShip, MODES, ADMIN_PRESET_SHIPS, EVENT_END, MATERIALS, BASE_SHIPS, RECIPES, craftRecipeAvailable, recipeCost, eventActive, siegeModeAvailable, mainBoss, crateRoll, crateTotals, pickBoost, bundleTotals, jollyGiftTotals, stockingTotals, alienEggTotals, fieldChestRewards, sealedAlienChestTotals, syncShips });
 })();

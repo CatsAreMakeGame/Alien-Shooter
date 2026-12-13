@@ -248,10 +248,15 @@
           const pending = await Promise.all(grants.docs.map(grant => tx.get(grant.ref)));
           const profile = JSON.parse(existing.profileJson);
           const applied = [];
+          const everythingRewards = [];
           pending.sort((a, b) => (a.data()?.createdAt?.toMillis?.() ?? 0) - (b.data()?.createdAt?.toMillis?.() ?? 0));
           for (const grant of pending) {
             if (grant.data()?.state !== 'pending') continue;
-            applied.push({ ref: grant.ref, state: applyOwnerGrant(profile, grant.data()) ? 'applied' : 'skipped' });
+            const request = grant.data();
+            const before = request.kind === 'set' && request.item === ownerCommands.everything ? AG.grantStock(profile) : null;
+            const success = applyOwnerGrant(profile, request);
+            if (success && before) everythingRewards.push(AG.grantIncreases(before, profile));
+            applied.push({ ref: grant.ref, state: success ? 'applied' : 'skipped' });
           }
           if (!applied.length) return null;
           const saveTimestamp = Math.max(Date.now(), existing.saveTimestamp + 1);
@@ -259,7 +264,7 @@
             sessionToken: token, updatedAt: fsApi.serverTimestamp() };
           tx.set(ref, next);
           for (const grant of applied) tx.update(grant.ref, { state: grant.state });
-          return next;
+          return { ...next, everythingRewards };
         });
       },
       watchSession(uid, onReplaced) {
@@ -711,6 +716,7 @@
     let provider = null;
     const listeners = new Set();
     const remoteListeners = new Set();
+    const grantRewards = [];
     let syncInFlight = null;
     let stopAutoSyncFn = null;
     let connection = null;
@@ -805,6 +811,7 @@
         timestamp: cloudTs
       });
       setState({ syncStatus: 'synced', lastSyncedAt: Date.now() });
+      grantRewards.push(...(cloudDoc.everythingRewards ?? []));
       emitRemote({ uid: state.uid, timestamp: cloudTs });
       return true;
     }
@@ -831,6 +838,7 @@
             timestamp: cloudTs
           });
           setState({ syncStatus: 'synced', lastSyncedAt: Date.now() });
+          grantRewards.push(...(cloudDoc.everythingRewards ?? []));
           emitRemote({ uid: state.uid, timestamp: cloudTs });
           return { ok: true, pulled: true };
         }
@@ -982,6 +990,7 @@
         listeners.add(fn);
         return () => listeners.delete(fn);
       },
+      takeGrantRewards() { return grantRewards.splice(0); },
       onRemoteProfile(fn) {
         remoteListeners.add(fn);
         return () => remoteListeners.delete(fn);

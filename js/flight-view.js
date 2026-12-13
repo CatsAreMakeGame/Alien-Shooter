@@ -20,6 +20,16 @@
   }
 
   const shipDirectory = 'icons/game-icons/spaceships/';
+  const supernovaEmitters = [[182, 406], [256, 426], [330, 406]].map(([x, y], index) =>
+    ({ x, y, dx: 0, dy: 1, width: 36, length: index === 1 ? 66 : 60 }));
+  const supernovaExhaust = (file, flame, core) =>
+    ({ file: shipDirectory + 'in-game/' + file, viewBox: [0, 0, 512, 512], flame, core, emitters: supernovaEmitters });
+  const exhaustProfiles = {
+    supernova: supernovaExhaust('Supernova.svg', '#B9ADF9', '#EEE9FF'),
+    supernovaAlien: supernovaExhaust('AlienatedSupernova.svg', '#8AE86C', '#BBFF94'),
+    supernovaAlienV1: supernovaExhaust('AlienatedSupernova-v1.svg', '#78CD64', '#D1F8A4')
+  };
+  const alternateAlienArt = AG.testGame && new URLSearchParams(location.search).get('alienSupernova') === '1';
   const shipByFrame = Object.fromEntries(Object.entries(AG.BASE_SHIPS).map(([id, ship]) => [ship.frame, id]));
   const spriteCache = new Map();
   const assetName = id => id.replace(/[A-Z]/g, letter => '_' + letter.toLowerCase());
@@ -60,6 +70,10 @@
       this.ctx = canvas.getContext('2d');
       this.effects = [];
       this.trailParticles = [];
+      this.exhaustParticles = [];
+      this.exhaustRun = null;
+      this.exhaustTimer = 0;
+      this.exhaustThrust = 1;
       this.trailTimer = 0;
       this.damageNumbers = [];
       this.damageOffset = 0;
@@ -71,6 +85,7 @@
         depth: index % 3 + 1
       }));
       for (const id of Object.keys(AG.BASE_SHIPS)) loadSprite(shipPath(id));
+      if (AG.testGame) for (const profile of Object.values(exhaustProfiles)) loadSprite(profile.file);
       for (const type of Object.keys(ENEMIES)) {
         if (type === 'alienKing') continue;
         this.images['enemies/' + type] = loadSprite(enemyPath(type));
@@ -147,21 +162,97 @@
       return this.drawSprite(image, size);
     }
 
-    ship(x, y, color, scale, id, playerFlight = false) {
+    flightExhaust(id) {
+      if (!AG.testGame) return null;
+      const ship = AG.SHIPS[id];
+      const key = ship.alien && ship.frame === 'supernova'
+        ? (alternateAlienArt ? 'supernovaAlienV1' : 'supernovaAlien') : id;
+      const profile = exhaustProfiles[key];
+      if (!profile) return null;
+      const image = loadSprite(profile.file);
+      if (!image.complete || !image.naturalWidth) return null;
+      const [minX, minY, width, height] = profile.viewBox;
+      const imageScale = 76 / Math.max(image.naturalWidth, image.naturalHeight);
+      const unit = Math.min(image.naturalWidth * imageScale / width, image.naturalHeight * imageScale / height);
+      return { profile, image, unit, left: -width * unit / 2 - minX * unit, top: -height * unit / 2 - minY * unit };
+    }
+
+    drawExhaustTrail(run, art, scale, dt, boosted) {
+      if (this.exhaustRun !== run) {
+        this.exhaustRun = run;
+        this.exhaustParticles.length = 0;
+        this.exhaustTimer = 0;
+        this.exhaustThrust = 1;
+      }
+      this.exhaustThrust += ((boosted ? 1.3 : 1) - this.exhaustThrust) * (1 - Math.exp(-10 * dt));
+      const { player } = run;
+      this.exhaustTimer += dt;
+      if (art && player.hp > 0 && this.exhaustTimer >= .035) {
+        this.exhaustTimer %= .035;
+        for (const nozzle of art.profile.emitters) {
+          this.exhaustParticles.push({
+            x: player.x + (art.left + nozzle.x * art.unit) * scale,
+            y: player.y + (art.top + nozzle.y * art.unit) * scale,
+            vx: nozzle.dx * 48, vy: nozzle.dy * 48,
+            radius: nozzle.width * art.unit * scale * .25,
+            colour: art.profile.flame, life: .2
+          });
+        }
+        if (this.exhaustParticles.length > 72) this.exhaustParticles.splice(0, this.exhaustParticles.length - 72);
+      }
+      const ctx = this.ctx;
+      ctx.save();
+      this.exhaustParticles = this.exhaustParticles.filter(particle => {
+        particle.life -= dt;
+        if (particle.life <= 0) return false;
+        particle.x += particle.vx * dt;
+        particle.y += particle.vy * dt;
+        ctx.globalAlpha = particle.life / .2 * .38;
+        disc(ctx, particle.x, particle.y, particle.radius, particle.colour);
+        return true;
+      });
+      ctx.restore();
+    }
+
+    drawAttachedExhaust(art) {
+      const ctx = this.ctx;
+      const { profile, unit, left, top } = art;
+      profile.emitters.forEach((nozzle, index) => {
+        const width = nozzle.width * unit / 2;
+        const length = nozzle.length * unit * this.exhaustThrust * (1 + .1 * Math.sin(this.time * 23 + index * 2));
+        ctx.save();
+        ctx.translate(left + nozzle.x * unit, top + nozzle.y * unit);
+        ctx.rotate(Math.atan2(-nozzle.dx, nozzle.dy));
+        for (const [spread, lift, colour] of [[1, 1, profile.flame], [.46, .72, profile.core]]) {
+          const half = width * spread;
+          const tip = length * lift;
+          ctx.fillStyle = colour;
+          ctx.beginPath();
+          ctx.moveTo(-half, -1);
+          ctx.quadraticCurveTo(-half, tip * .43, 0, tip);
+          ctx.quadraticCurveTo(half, tip * .43, half, -1);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    ship(x, y, color, scale, id, exhaust = null) {
       const ctx = this.ctx;
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
       const ship = AG.SHIPS[id];
-      if (ship.frame !== 'ufo') {
+      if (exhaust) this.drawAttachedExhaust(exhaust);
+      else if (ship.frame !== 'ufo') {
         const flame = 29 + Math.sin(this.time * 23) * 4;
         for (let i = 0; i < ship.engines; i++) {
           const engineX = (i - (ship.engines - 1) / 2) * 11;
           polygon(ctx, [[engineX - 4, 12], [engineX, flame], [engineX + 4, 12]], ship.color);
         }
       }
-      const path = AG.testGame && playerFlight && id === 'supernova' ? shipDirectory + 'in-game/Supernova.svg' : shipPath(id);
-      if (!this.drawSprite(loadSprite(path), 38)) disc(ctx, 0, 0, 10, ship.color);
+      if (!this.drawSprite(exhaust?.image ?? loadSprite(shipPath(id)), 38)) disc(ctx, 0, 0, 10, ship.color);
       ctx.restore();
     }
 
@@ -580,6 +671,8 @@
       }
       const run = game.run;
       if (!run || game.state === 'home') {
+        this.exhaustRun = null;
+        this.exhaustParticles.length = 0;
         const drift = Math.sin(this.time * 1.25) * 11;
         this.ship(685, 321 + drift, '#d5fa74', 2.8, game.profile.ship);
         return;
@@ -1065,8 +1158,10 @@
       }
       for (const sleigh of run.sleighs) this.drawSantaSleigh(sleigh);
       this.drawTrail(run, AG.trailsActive(game.now()) ? game.profile.trail : '', dt);
+      const exhaust = this.flightExhaust(run.shipId);
+      if (AG.testGame) this.drawExhaustTrail(run, exhaust, .84, dt, game.overdriveStacks() > 0);
       if (player.hp > 0 && (player.invulnerable <= 0 || Math.floor(player.invulnerable * 12) % 2 === 0)) {
-        this.ship(player.x, player.y, run.ship.color, 0.84, run.shipId, true);
+        this.ship(player.x, player.y, run.ship.color, .84, run.shipId, exhaust);
       }
       this.effects = this.effects.filter(particle => {
         particle.life -= dt;
