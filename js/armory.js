@@ -45,7 +45,7 @@
         ship.classList.add('test-supernova-icon');
       }
       if (AG.testGame && inventory && SHIPS[id].alien && SHIPS[id].frame === 'supernova') {
-        ship.src = 'icons/game-icons/spaceships/inventory/AlienatedSupernova.svg';
+        ship.src = 'icons/game-icons/spaceships/inventory/AlienatedSupernova.svg?v=matched-crop';
         ship.classList.add('test-supernova-icon');
       }
       if (hover) itemHover(ship, id);
