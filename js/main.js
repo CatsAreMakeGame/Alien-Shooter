@@ -143,6 +143,7 @@
   if (testGame) {
     game.enterTesting();
     $('skip').firstElementChild.textContent = '»';
+    document.body.classList.add('test-game');
     document.title = 'Alien Shooter · Test game';
     const brand = $('brand-ship').closest('a');
     brand.href = '?test=1';
