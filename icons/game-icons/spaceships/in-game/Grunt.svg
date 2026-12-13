@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="armor" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#d9f6d1"/><stop offset="0.5" stop-color="#a4e991"/><stop offset="1" stop-color="#65987b"/></linearGradient>
+<linearGradient id="rim" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#6997b0"/><stop offset="0.5" stop-color="#30495b"/><stop offset="1" stop-color="#14283c"/></linearGradient>
+<linearGradient id="ice" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e2f2f6"/><stop offset="1" stop-color="#9ebbd0"/></linearGradient>
+<linearGradient id="glass" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#6fa5c9"/><stop offset="0.5" stop-color="#294867"/><stop offset="1" stop-color="#11253b"/></linearGradient></defs>
+<g>
+<path d="M234 343L278 343L274 416L238 416Z" fill="#14283c"/>
+<path d="M237 396L275 396L272 412L240 412Z" fill="url(#rim)"/>
+<path d="M240 410L272 410L271 416L241 416Z" fill="#d9f6d1"/>
+<path d="M256 70.7L409 139.55L477.85 300.2L386.05 392L125.95 392L34.15 300.2L103 139.55Z" fill="url(#rim)" stroke="#14283c" stroke-width="6" stroke-linejoin="round"/>
+<path d="M256 84.93L382.99 144.83L440.14 284.59L363.94 364.46L148.06 364.46L71.86 284.59L129.01 144.83Z" fill="url(#armor)" stroke="#d9f6d1" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M179.5 139.55L133.6 154.85L80.05 277.25L156.55 353.75L179.5 315.5Z" fill="#65987b"/>
+<path d="M179.5 139.55L133.6 154.85L80.05 277.25Z" fill="#a4e991"/>
+<path d="M171.24 142.3L143.7 151.48L152.88 159.75L180.42 150.57Z" fill="#d9f6d1"/>
+<path d="M332.5 139.55L378.4 154.85L431.95 277.25L355.45 353.75L332.5 315.5Z" fill="#65987b"/>
+<path d="M332.5 139.55L378.4 154.85L431.95 277.25Z" fill="#a4e991"/>
+<path d="M340.76 142.3L368.3 151.48L359.12 159.75L331.58 150.57Z" fill="#d9f6d1"/>
+<path d="M256 55.4L317.2 223.7L309.55 353.75L256 392L202.45 353.75L194.8 223.7Z" fill="url(#ice)" stroke="#a8c4d4" stroke-width="3" stroke-linejoin="round"/>
+<path d="M256 116.6L294.25 208.4L256 261.95L217.75 208.4Z" fill="url(#glass)" stroke="#14283c" stroke-width="4" stroke-linejoin="round"/>
+<path d="M256 124.25L224.63 208.4L234.58 216.05L252.94 154.85Z" fill="#a6d6eb"/>
+</g></svg>
