@@ -55,13 +55,25 @@
     return spriteCache.get(path);
   }
 
-  function shipGraphic(id, ship = AG.SHIPS[id]) {
+  function exhaustProfile(id, ship) {
+    const key = ship.alien && ship.frame === 'supernova'
+      ? (alternateAlienArt ? 'supernovaAlienV1' : 'supernovaAlien') : id;
+    return exhaustProfiles[key];
+  }
+
+  function shipGraphic(id, ship = AG.SHIPS[id], artwork = 'inventory') {
     const image = document.createElement('img');
     image.className = 'ship-graphic';
     image.setAttribute('aria-hidden', 'true');
     image.alt = '';
     image.draggable = false;
-    image.src = shipPath(id, ship);
+    const profile = AG.testGame ? exhaustProfile(id, ship) : null;
+    if (!profile) image.src = shipPath(id, ship);
+    else if (artwork === 'flight') image.src = profile.file;
+    else {
+      image.src = shipDirectory + 'inventory/' + (ship.alien ? 'AlienatedSupernova.svg?v=matched-crop' : 'Supernova.svg');
+      image.classList.add('test-supernova-icon');
+    }
     return image;
   }
 
@@ -165,9 +177,7 @@
     flightExhaust(id) {
       if (!AG.testGame) return null;
       const ship = AG.SHIPS[id];
-      const key = ship.alien && ship.frame === 'supernova'
-        ? (alternateAlienArt ? 'supernovaAlienV1' : 'supernovaAlien') : id;
-      const profile = exhaustProfiles[key];
+      const profile = exhaustProfile(id, ship);
       if (!profile) return null;
       const image = loadSprite(profile.file);
       if (!image.complete || !image.naturalWidth) return null;
