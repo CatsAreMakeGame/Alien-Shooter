@@ -40,9 +40,9 @@
     const item = ITEMS[id];
     if (SHIPS[id]) {
       const ship = AG.shipGraphic(id);
-      if (inventory && id === 'supernova') {
+      if (AG.testGame && inventory && id === 'supernova') {
         ship.src = 'icons/game-icons/spaceships/inventory/Supernova.svg';
-        if (AG.testGame) ship.classList.add('test-supernova-icon');
+        ship.classList.add('test-supernova-icon');
       }
       if (hover) itemHover(ship, id);
       return ship;
