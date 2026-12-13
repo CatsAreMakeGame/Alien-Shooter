@@ -128,7 +128,12 @@
       tooltip.className = 'item-tooltip';
       tooltip.setAttribute('role', 'tooltip');
       tooltip.style.setProperty('--rarity', RARITIES[tier]);
-      tooltip.append(label, rarity);
+      if (item.icon?.startsWith('icons/game-icons/items/test/')) {
+        const header = document.createElement('div');
+        header.className = 'updated-item-tooltip-heading';
+        header.append(graphic(id, false), label);
+        tooltip.append(header, rarity);
+      } else tooltip.append(label, rarity);
       if (['alienCell', 'alienMind', 'alienSerum'].includes(id)) {
         const eventTag = document.createElement('span');
         eventTag.className = 'event-tag';
@@ -1190,7 +1195,7 @@
     const header = element('header', '', 'shop-access-head');
     const title = element('h3', name);
     const badge = element('img');
-    badge.src = vip ? 'icons/game-icons/items/vip_pass_voucher.svg' : 'icons/game-icons/vector-icons/' + MENU_ICONS.shop;
+    badge.src = vip ? ITEMS.vipPassVoucher.icon : 'icons/game-icons/vector-icons/' + MENU_ICONS.shop;
     badge.alt = '';
     const decor = element('span', '', 'shop-access-decor');
     for (const icon of vip ? ['vip-crown', 'shop-gift'] : ['gold-star', 'shop-gift']) {
