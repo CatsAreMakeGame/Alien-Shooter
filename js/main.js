@@ -5,7 +5,18 @@
   const testGame = AG.testGame;
   let adminUnlocked = false;
   try { adminUnlocked = sessionStorage.getItem('alien-shooter.admin') === 'yes'; } catch {}
+  // The test tab has no Firebase session of its own.
+  const sourceTab = testGame ? window.opener : null;
   if (testGame) window.opener = null;
+  function signedInOwner() {
+    try {
+      if (!sourceTab || sourceTab.closed || sourceTab.AG?.testGame) return false;
+      const state = sourceTab.AG?.cloudAuth?.getState();
+      return state?.mode === 'account' && state.owner === true && state.syncStatus !== 'replaced';
+    } catch {
+      return false;
+    }
+  }
   async function readReleaseSchedule() {
     if (!/^https?:$/.test(location.protocol)) return null;
     try {
@@ -141,6 +152,7 @@
   await cloudAuth.init();
   const game = new AG.Game(storage, notify);
   if (testGame) {
+    game.isTestOwner = signedInOwner;
     game.enterTesting();
     $('skip').firstElementChild.textContent = '»';
     document.body.classList.add('test-game');
@@ -1612,6 +1624,10 @@
       const owned = Object.values(game.profile.alienShips).find(variant => variant.frame === ship.frame);
       return [id + '-alien', owned ?? AG.createAlien(ship)];
     });
+    if (testGame) {
+      const ufo = Object.values(game.profile.alienShips).find(ship => ship.frame === 'ufo');
+      if (ufo) alienated.push(['ufo-alien', ufo]);
+    }
     const entries = [...available, ...alienated];
     const sortable = AG.ufoUpdateActive(now);
     const primary = ship => sortable && ship.ufo ? ship.ufo.shooter : { damage: ship.damage, interval: ship.delay };
@@ -2397,7 +2413,17 @@
   ].join('|');
   let cosmeticState = cosmeticShopState(game.now());
   let nextCosmeticCheck = 0;
+  let hadOwnerAccess = testGame && signedInOwner();
   function frame(now) {
+    if (testGame && hadOwnerAccess !== signedInOwner()) {
+      hadOwnerAccess = !hadOwnerAccess;
+      if (panelKind && !game.isShipLocked(game.profile.ship)) drawPanel(true);
+    }
+    if (testGame && (game.isShipLocked(game.profile.ship) || game.isShipLocked(game.run?.shipId))) {
+      game.profile.ship = game.profile.unlocked.find(id => !game.isShipLocked(id)) ?? 'scout';
+      game.profile.shipCopy = 1;
+      showHome();
+    }
     const dt = Math.min(0.05, (now - previous) / 1000);
     previous = now;
     const wallTime = Date.now();

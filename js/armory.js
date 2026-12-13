@@ -418,7 +418,7 @@
     const donors = AG.alienRevampActive(game.now()) && scope === 'normal' ? [] : game.profile.unlocked;
     const products = recipes.map(([key, recipe]) => recipe.output ?? ({ mind: 'alienMind', serum: 'alienSerum' })[key]);
     const catalog = [...new Set([...donors, ...parts, ...products])].filter(id => ITEMS[id] &&
-      (!SHIPS[id] || SHIPS[id].alien || AG.canAlienateShip(SHIPS[id])));
+      !game.isShipLocked(id) && (!SHIPS[id] || SHIPS[id].alien || AG.canAlienateShip(SHIPS[id])));
     if (state.craftScope !== scope) {
       state.recipeQuery = '';
       state.craftableOnly = false;
@@ -1330,6 +1330,14 @@
       itemHover(tile, id, false);
       tile.setAttribute('aria-label', AG.itemName(id) + ', ' + rarity + (copy && count === 1 ? ', copy ' + copy : ', quantity ' + (count || 1)));
       tile.append(graphic(id));
+      if (game.isShipLocked(id)) {
+        tile.append(element('b', 'Locked', 'inventory-lock'));
+        tile.setAttribute('aria-label', AG.itemName(id) + ', locked, owner only');
+        tile.disabled = true;
+        tiles.append(tile);
+        tileChoices.set(key, { tile, action: null });
+        return;
+      }
       if (!copy || count > 1) tile.append(element('b', '×' + (count || 1).toLocaleString(), 'inventory-count'));
       if (copy && profile.ship === id && profile.shipCopy === copy) tile.classList.add('equipped-ship-copy');
       tile.draggable = true;
@@ -1398,6 +1406,7 @@
       const list = element('div', '', 'ship-picker');
       for (const id of [...profile.unlocked].sort((a, b) => rarityRank(b) - rarityRank(a) || shipRank(a) - shipRank(b))) {
         const ship = SHIPS[id];
+        if (game.isShipLocked(id)) continue;
         const pick = button('', () => open('outfit', { ship: id, copy: profile.ship === id ? profile.shipCopy : 1, part: state.part }));
         pick.append(graphic(id), element('strong', AG.itemName(id)),
           element('small', (ship.alien ? 'Alienated · ' : '') + titleCase(ship.rarity) + ' · ' + AG.formatFireRate(ship.delay)));
@@ -1945,6 +1954,11 @@
       footer();
     } else {
       const ship = base ? (profile.unlocked.includes(state.ship) ? state.ship : profile.ship) : game.run.shipId;
+      if (game.isShipLocked(ship)) {
+        body.append(element('p', 'Locked · Owner only', 'panel-note'));
+        footer();
+        return;
+      }
       const copy = base ? state.copy ?? (profile.ship === ship ? profile.shipCopy : 1) : undefined;
       const crafts = base ? game.shipLoadout(ship, copy) : game.run.loadout;
       const layout = element('div', '', 'outfit-layout');
