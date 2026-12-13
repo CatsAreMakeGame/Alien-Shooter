@@ -1,6 +1,7 @@
 window.AG = (() => {
   'use strict';
 
+  const testGame = new URLSearchParams(location.search).get('test') === '1';
   const WIDTH = 900;
   const HEIGHT = 600;
   const LAST_WAVE = 50;
@@ -84,7 +85,7 @@ window.AG = (() => {
     smokeNinja: { name: 'Smoke Ninja', hp: 24, size: 24, unlock: 30, speed: .67, color: '#cbb4e5', score: 170 },
     ...BOSSES
   };
-  const releaseSchedule = {"revision":"2026-12-13-test-favorite-1","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z"};
+  const releaseSchedule = {"revision":"2026-12-13-test-art-1","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z"};
   function releaseAt(key) {
     const value = releaseSchedule[key];
     return value === null ? null : Date.parse(value);
@@ -135,11 +136,11 @@ window.AG = (() => {
       description: 'Increases the speed of your projectiles by 30% for 35 seconds.' },
     goldenTrident: { name: 'Golden Trident', rarity: 'legendary', duration: 0, coreWeapon: true, glyph: '♆',
       description: 'Halves current enemy health (90-second cooldown). Use once at any time on wave 50, even during cooldown. If the Nexus Overlord has yet to appear, the Trident arms for its arrival. It destroys the other enemies and exposes the lead Nexus Overlord’s Energy Core, empowering it into a 5×-health raid boss.' },
-    hotChocolate: { name: 'Hot Chocolate', rarity: 'mythical', glyph: '☕', duration: 15, storePickup: true,
+    hotChocolate: { name: 'Hot Chocolate', rarity: 'mythical', glyph: testGame ? '■' : '☕', duration: 15, storePickup: true,
       icon: 'icons/game-icons/vector-icons/source-pack/Holiday/Hot%20Chocolate/Hot%20Chocolate%2064.png',
       description: 'For 15 seconds, enemies and their projectiles move 50% slower, you take 50% less damage, and you deal 50% more damage.' },
     snowCrystal: { name: 'Snow Crystal', rarity: 'epic', duration: 0, snowfall: true,
-      glyph: '❄', description: 'Summons snowfall from a boost slot. 60-second cooldown.' },
+      glyph: testGame ? '✦' : '❄', description: 'Summons snowfall from a boost slot. 60-second cooldown.' },
     quickload: { name: 'Quickload Cache', rarity: 'epic', duration: 10, barrels: 2, pickupChance: .0045,
       glyph: 'Ⅱ', description: 'Fires two projectiles per volley for 10 seconds. Stacks with cannon upgrades and Salvo Cache. Also used to craft Twin Cannon.' },
     salvoAmmo: { name: 'Salvo Cache', rarity: 'legendary', duration: 12, barrels: 3, pickupChance: .0018,
@@ -150,7 +151,7 @@ window.AG = (() => {
     shield: { name: 'Shield', description: 'Absorbs up to 120 damage for 12 seconds. Can be activated every 3 seconds.', shieldHp: 120, cooldown: 3, file: 'shield', color: '#87def9', glyph: '◇', duration: 12 }
   };
   Object.assign(BOOSTS, {
-    overdrive: { name: 'Overdrive', description: 'Boosts speed by 40% and firing rate for 14 seconds.', color: '#c597ff', glyph: '⚡', duration: 14, rarity: 'epic' },
+    overdrive: { name: 'Overdrive', description: 'Boosts speed by 40% and firing rate for 14 seconds.', color: '#c597ff', glyph: testGame ? 'ϟ' : '⚡', duration: 14, rarity: 'epic' },
     fortress: { name: 'Fortress Shield', description: 'Absorbs up to 260 damage for 20 seconds. Can be activated every 5 seconds.', shieldHp: 260, cooldown: 5, color: '#ffce70', glyph: '⬡', duration: 20, rarity: 'legendary' },
     nanites: { name: 'Nanite Repair', description: 'Restores up to 90 hull.', color: '#c597ff', glyph: '✚', duration: 0, repair: 90, rarity: 'epic' }
   });
@@ -160,13 +161,13 @@ window.AG = (() => {
 
   const UPGRADES = {
     vector: { name: 'Vector Engine', description: 'Unlocks vertical and horizontal steering.',
-      slot: 'Engine', rarity: 'legendary', color: '#87def9', glyph: '↕', vertical: true },
+      slot: 'Engine', rarity: 'legendary', color: '#87def9', glyph: testGame ? '↑↓' : '↕', vertical: true },
     wings: { name: 'Swift Wings', description: 'Increases movement speed by 20%.',
       slot: 'Wings', rarity: 'rare', chance: 0.035, color: '#d5fa74', glyph: '»', speed: .2 },
     cannon: { name: 'Pulse Cannon', description: 'Adds 1.5 damage to every shot.',
       slot: 'Weapon', rarity: 'rare', chance: 0.03, killDropChance: .02, color: '#ffad83', glyph: '✦', damage: 1.5 },
     booster: { name: 'Auxiliary Booster', slot: 'Engine', rarity: 'rare', chance: .03, color: '#70c9ff', glyph: '▲', speed: .14, description: 'Adds 14% movement speed.' },
-    carbon: { name: 'Carbon Wing', slot: 'Wings', rarity: 'epic', chance: .015, color: '#c597ff', glyph: '◀', speed: .32, description: 'Adds 32% movement speed.' },
+    carbon: { name: 'Carbon Wing', slot: 'Wings', rarity: 'epic', chance: .015, color: '#c597ff', glyph: testGame ? '◂' : '◀', speed: .32, description: 'Adds 32% movement speed.' },
     rail: { name: 'Rail Lance', slot: 'Weapon', rarity: 'epic', chance: .02, color: '#c597ff', glyph: '↑', damage: 3, description: 'Adds 3 damage to every shot.' },
     fusion: { name: 'Fusion Drive', slot: 'Engine', rarity: 'epic', chance: .012, color: '#c597ff', glyph: '☼', speed: .26, description: 'Adds 26% movement speed.' },
     nova: { name: 'Nova Emitter', slot: 'Weapon', rarity: 'mythical', chance: .002, color: '#ff7ba7', glyph: '✹', damage: 5.5, description: 'Adds 5.5 damage to every shot.' },
@@ -174,9 +175,9 @@ window.AG = (() => {
       description: 'Launches toward a target’s current position every 1.5s for 2.5× shot damage in an area blast.' },
     seeker: { name: 'Heat-Seeking Missile', slot: 'Weapon', rarity: 'legendary', glyph: '➶', missile: 'homing',
       description: 'Steers after its target every 1.05s for 4× shot damage with a small blast, retargeting if destroyed.' },
-    smokeBomb: { name: 'Smoke Bomb', slot: 'Engine', rarity: 'rare', glyph: '☁', smoke: 8,
+    smokeBomb: { name: 'Smoke Bomb', slot: 'Engine', rarity: 'rare', glyph: testGame ? '◌' : '☁', smoke: 8,
       description: 'Leaves a five-second smoke trail with range 8. Deals 6 damage every half second.' },
-    radioactiveSmoke: { name: 'Radioactive Smoke Bomb', slot: 'Engine', rarity: 'mythical', glyph: '☢', smoke: 7, radioactive: true,
+    radioactiveSmoke: { name: 'Radioactive Smoke Bomb', slot: 'Engine', rarity: 'mythical', glyph: testGame ? '⊙' : '☢', smoke: 7, radioactive: true,
       description: 'Leaves radioactive smoke with range 7. Poisons enemies for five seconds after exposure and deals 12 damage every half second.' },
     slimeCannon: { name: 'Slime Cannon', slot: 'Wings', rarity: 'epic', glyph: '●', slime: true,
       description: 'Fires straight slime shots every 1.6s that splash, slow enemies by 50% for six seconds, and deal 100% of unmodified base shot damage (minimum 2).' },
@@ -184,7 +185,7 @@ window.AG = (() => {
       description: 'Fires two parallel projectiles per shot with +1.5 damage per projectile (1.1× shot interval).' },
     tripleCannon: { name: 'Triple Cannon', slot: 'Weapon', rarity: 'godly', glyph: 'Ⅲ', barrels: 3, damage: 2, barrelDelay: 1.2,
       description: 'Fires three parallel projectiles per shot with +2 damage per projectile (1.2× shot interval).' },
-    beacon: { name: 'Lightning Beacon', slot: 'Special', rarity: 'godly', glyph: '⚡', laser: true,
+    beacon: { name: 'Lightning Beacon', slot: 'Special', rarity: 'godly', glyph: testGame ? 'ϟ' : '⚡', laser: true,
       description: 'Giant piercing energy beam. Aim with the pointer. Right-click to toggle, or hold the Lightning Beacon key. Moves at 45% speed while firing. Each 0.1-second pulse uses 1% energy and deals 80% of shot damage to enemies and enemy projectiles. Charged Nexus projectiles are tougher.' },
     salvageScanner: { name: 'Salvage Scanner', slot: 'Ability', rarity: 'rare', glyph: '⌖',
       lootPull: { range: 5, delay: 1 }, tankDropChance: .002,
@@ -201,16 +202,16 @@ window.AG = (() => {
       description: 'Holds up to 150 each of three boost types and activates eligible boosts without a delay.' }
   };
   const TRAILS = {
-    wispTrail: { name: 'Wisp Trail', rarity: 'rare', glyph: '〰', description: 'Wisps of wind drift behind your ship.' },
-    rocketTrail: { name: 'Rocket Trail', rarity: 'epic', glyph: '🔥', creditPrice: 1500, description: 'Red, orange and yellow rocket exhaust with grey smoke.' },
-    bubbleTrail: { name: 'Bubble Trail', rarity: 'exclusive', glyph: '🫧', gemPrice: 45, description: 'Translucent bubbles float behind your ship.' },
-    rainbowTrail: { name: 'Rainbow Trail', rarity: 'exclusive', glyph: '🌈', gemPrice: 80, description: 'A six-colour ribbon follows your ship.' },
-    christmasTrail: { name: 'Christmas Trail', rarity: 'legendary', glyph: '🎄', description: 'Red and green sparks celebrate Christmas.' }
+    wispTrail: { name: 'Wisp Trail', rarity: 'rare', glyph: testGame ? '∿' : '〰', description: 'Wisps of wind drift behind your ship.' },
+    rocketTrail: { name: 'Rocket Trail', rarity: 'epic', glyph: testGame ? '▲' : '🔥', creditPrice: 1500, description: 'Red, orange and yellow rocket exhaust with grey smoke.' },
+    bubbleTrail: { name: 'Bubble Trail', rarity: 'exclusive', glyph: testGame ? '○' : '🫧', gemPrice: 45, description: 'Translucent bubbles float behind your ship.' },
+    rainbowTrail: { name: 'Rainbow Trail', rarity: 'exclusive', glyph: testGame ? '≋' : '🌈', gemPrice: 80, description: 'A six-colour ribbon follows your ship.' },
+    christmasTrail: { name: 'Christmas Trail', rarity: 'legendary', glyph: testGame ? '✧' : '🎄', description: 'Red and green sparks celebrate Christmas.' }
   };
   const CRATES = {
     alienChest: { name: 'Alien Chest', rarity: 'rare', glyph: '▣', sealedChest: true,
       description: 'Open in Inventory for 25–75 Credits, with chances for Star Gems, seasonal loot and an Alien Token.' },
-    alienEgg: { name: 'Alien Egg', rarity: 'epic', glyph: '🥚',
+    alienEgg: { name: 'Alien Egg', rarity: 'epic', glyph: testGame ? '⬭' : '🥚',
       egg: { mindChance: .40, serumChance: .10, fallbackXp: 60 },
       description: 'Contains 3–5 Alien Cells. Independent rolls: 40% for an Alien Mind and 10% for Alien Mind Serum. Each missed roll grants 60 Pilot XP.' },
     jollyGiftBag: { name: 'Jolly Gift Bag', rarity: 'legendary', glyph: '◆', gift: true,
@@ -248,7 +249,7 @@ window.AG = (() => {
   const ITEMS = { ...SHIPS, ...UPGRADES, ...BOOSTS, ...CRATES, ...CURRENCIES, ...TRAILS,
     fieldChest: { name: 'Chest', rarity: 'rare', icon: 'icons/game-icons/vector-icons/crates/alien-chest.png', glyph: '▣', description: 'Spills 12–28 Credits, with a 3% chance for a Star Gem and a 1 in 2,500 chance for an Alien Token.' },
     coreRegen: { name: 'Core Regeneration', rarity: 'mythical', glyph: '+', description: 'Restores 6 hull per second for 15 seconds.' },
-    energyOverdrive: { name: 'Energy Overdrive', rarity: 'epic', glyph: '⚡',
+    energyOverdrive: { name: 'Energy Overdrive', rarity: 'epic', glyph: testGame ? 'ϟ' : '⚡',
       description: 'At full energy, grants 40% more movement speed and a faster fire rate until 25% of energy capacity remains.' }
   };
   const SLOTS = {
@@ -619,7 +620,7 @@ window.AG = (() => {
     cannon: ['Damage', 1], rail: ['Damage', 2], nova: ['Damage', 3] };
   function itemName(id, style = window.AG?.game?.profile.nameStyle) {
     const tier = statNames[id];
-    if (!tier || !['roman', 'numeric'].includes(style)) return ITEMS[id] ? ITEMS[id].name + (SHIPS[id]?.mindControl ? ' 🧠' : '') : id;
+    if (!tier || !['roman', 'numeric'].includes(style)) return ITEMS[id] ? ITEMS[id].name + (SHIPS[id]?.mindControl && !testGame ? ' 🧠' : '') : id;
     return tier[0] + ' ' + (style === 'roman' ? ['I','II','III','IV'][tier[1] - 1] : tier[1]);
   }
 
@@ -636,7 +637,7 @@ window.AG = (() => {
     return String(amount);
   }
 
-  return { featuredCrate, showHints, get ALIEN_PASS_START() { return releaseAt('battlePass'); }, releaseSchedule, releaseAt, alienPassActive,
+  return { testGame, featuredCrate, showHints, get ALIEN_PASS_START() { return releaseAt('battlePass'); }, releaseSchedule, releaseAt, alienPassActive,
     qolActive, alienRevampActive, ufoUpdateActive, combatLive, rewardsLive, economyLive, hangarLive, siegeLive, hullText, REPAIR_DROP_MULTIPLIER, canAwardItem, isFlightItem, isRelayBoost, CHRISTMAS_DROPS, TRAILS, TRAILS_START, ALIEN_TOKEN_START, ALIEN_TOKEN_DURATION, ALIEN_TOKEN_ODDS, ALIEN_EGG_DROP_ODDS, WISP_TRAIL_ODDS, trailsActive, alienTokenActive, alienChestEvent, QUESTS_START, questsActive, SNOW_START, SNOW_END, snowSeason, BALANCE_START, balanceActive, aegisCapacity, crateUnitPrice, CONTENT_START, LAUNCH_DEALS_END, SHIP_CRATE_OFFER_PRICE, launchDealsActive, enemyCrateDealActive, boxingDaySaleActive, BOXING_DAY_END, PREMIUM_PURCHASE_COOLDOWN, updateGiftDay, nextDailyReset, timeRemaining, CURRENCIES, CRATE_BUY_AMOUNTS, VIP_VOUCHER_CLAIM_ENABLED, VIP_VOUCHER_LEVEL, VIP_GEM_DISCOUNT, SUPERNOVA_SHOP_LISTED, SHOP_ACCESS, gemBasePrice, creditShipPrice, UPDATE_GIFTS, contentActive, itemAvailable, liveCrate, merchantCatalog, formatCurrency, energyCapacity, sleighEnergyDescription, formatFireRate, itemName, slotAvailable, fitLoadout, SHIP_ORDER, MERCHANT, BOOST_LOCK, WIDTH, HEIGHT, LAST_WAVE, MAX_WAVE, TARGET_MODES, BOSSES, bossLineup, RARITIES, CRATES, ITEMS, SLOTS, SUPPLY_LEVEL, STACKED_TEST_PICKUP_MIN, MAX_TEST_PICKUP_COUNT, AUTO_SKIP_AT, ICONS, SHIPS, ENEMIES,
     BOOSTS, UPGRADES, SUPPLIES, clamp, difficultyFor, siegeDifficulty, xpForLevel, readProfile };
 })();

@@ -1901,7 +1901,15 @@
           if (starredTiles.children.length) {
             const starred = element('section', '', 'starred-ships');
             starred.setAttribute('aria-label', 'Favourites');
-            starred.append(element('h3', 'Favourites', 'inventory-subsection'), starredTiles);
+            const heading = element('h3', 'Favourites', 'inventory-subsection');
+            if (AG.testGame) {
+              const icon = element('img');
+              icon.src = 'icons/game-icons/vector-icons/ui/gold-star.png';
+              icon.alt = '';
+              heading.classList.add('test-favourites-heading');
+              heading.prepend(icon);
+            }
+            starred.append(heading, starredTiles);
             scroll.append(starred);
             if (AG.testGame && tab === 'ships' && tiles.children.length) {
               scroll.append(element('hr', '', 'test-ship-favorites-divider'));
