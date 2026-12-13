@@ -764,25 +764,35 @@
     }
 
     merchantPrice(id) {
+      if (id === 'rocketTrail') return AG.TRAILS[id].creditPrice;
       if (AG.orbitLive() && UPGRADES[id]?.rarity === 'godly') return 10000;
       return AG.merchantCatalog(this.now())[id];
     }
 
-    merchantStock(now = this.now()) {
+    restockUntilGodly() {
+      if (!this.canAdminRestock?.() || !this.canVisitBase() || this.run?.practice) return false;
+      this.profile.merchant = null;
+      this.merchantStock(this.now(), true);
+      return true;
+    }
+
+    merchantStock(now = this.now(), forceGodly = false) {
       const saved = this.profile.merchant;
       const ids = Object.keys(AG.merchantCatalog(now));
       if (AG.orbitLive()) {
+        if (AG.trailsActive(now)) ids.push('rocketTrail');
         const godly = Object.keys(UPGRADES).filter(id => UPGRADES[id].rarity === 'godly');
         if (saved?.until > now && Array.isArray(saved.ids) && Array.isArray(saved.sold) &&
             [3, 4].includes(saved.ids.length) && new Set(saved.ids).size === saved.ids.length &&
             saved.ids.every((id, i) => (i === 3 ? godly : ids).includes(id))) return saved;
+        if (ids.includes('rocketTrail') && this.trailWait('rocketTrail')) ids.splice(ids.indexOf('rocketTrail'), 1);
         const offers = [];
         while (offers.length < 3 && ids.length) {
           offers.push(ids.splice(Math.floor(this.random() * ids.length), 1)[0]);
         }
         const tiers = Object.keys(AG.RARITIES);
-        offers.sort((a, b) => tiers.indexOf(UPGRADES[a].rarity) - tiers.indexOf(UPGRADES[b].rarity));
-        if (godly.length && this.random() < .0025) offers.push(godly[Math.floor(this.random() * godly.length)]);
+        offers.sort((a, b) => tiers.indexOf(AG.ITEMS[a].rarity) - tiers.indexOf(AG.ITEMS[b].rarity));
+        if (godly.length && ((forceGodly && this.canAdminRestock?.()) || this.random() < .0025)) offers.push(godly[Math.floor(this.random() * godly.length)]);
         this.profile.merchant = { ids: offers, until: now + 300000, sold: [] };
         this.save();
         return this.profile.merchant;
@@ -979,18 +989,21 @@
 
     buyMerchant(id) {
       const isRocketTrail = id === 'rocketTrail';
-      const price = isRocketTrail ? AG.TRAILS[id].creditPrice : this.merchantPrice(id);
+      const price = this.merchantPrice(id);
       if (!this.canVisitBase() || this.run?.practice || !Number.isInteger(price) || this.credits < price ||
           !Number.isSafeInteger(this.itemCount(id) + 1)) return false;
+      if (isRocketTrail && (!AG.trailsActive(this.now()) || this.trailWait(id))) return false;
+      if (!isRocketTrail || AG.orbitLive()) {
+        const stock = this.merchantStock();
+        const slot = stock.ids.indexOf(id);
+        if (slot < 0 || this.profile.bestPilotLevel < this.merchantLevel(slot) || stock.sold.includes(id)) return false;
+        stock.sold.push(id);
+      }
       if (isRocketTrail) {
-        if (!AG.trailsActive(this.now()) || this.trailWait(id)) return false;
         this.profile.credits -= price;
         if (this.alienTokenFree('trail:' + id)) this.profile.alienTokenClaims['trail:' + id] = AG.updateGiftDay(this.now());
         return this.recordTrailPurchase(id);
       }
-      const stock = this.merchantStock();
-      if (!stock.ids.includes(id) || this.profile.bestPilotLevel < this.merchantLevel(stock.ids.indexOf(id)) || stock.sold.includes(id)) return false;
-      stock.sold.push(id);
       this.profile.credits -= price;
       return this.grantItem(id);
     }
@@ -1522,7 +1535,7 @@
       playerHealth.regenDelay = Math.max(0, regenDelay - dt);
       if (regenDelay < dt) this.repair(this.maxHull() * .01 * (dt - regenDelay), false, 'passive');
       this.updateBoostRelay(dt);
-      if (run.ufo?.waveBeam && !run.ufo.waveBeam.ultra) {
+      if (run.ufo?.waveBeam && (!run.ufo.waveBeam.ultra || run.ufo.waveBeam.shock)) {
         // Hold the wave in place so no enemy escapes or skips the explosion.
         this.collectDrops(dt);
         if (run.player.hp <= 0) this.finish('gameover');

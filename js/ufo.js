@@ -141,11 +141,11 @@
       if (AG.orbitLive() ? ultra : this.keys.has('e')) {
         if (this.state !== 'playing' || (AG.orbitLive() ? run.energy < spec.beamCost : run.energy !== spec.beamCost)) return false;
         ufo.waveBeam = AG.orbitLive()
-          ? { wave: run.wave, left: 4.5, ultra: true }
+          ? { wave: run.wave, left: 7.5, ultra: true }
           : { wave: run.wave, left: spec.duration };
         ufo.targetMode = ufo.beamVisible = ufo.laserEnabled = false;
         ufo.plasmaCooldown = 1;
-        run.energy = 0;
+        run.energy -= spec.beamCost;
         this.syncUfoHull();
         if (!ufo.waveBeam.ultra) run.hostile.length = 0;
         this.notify('fire');
@@ -177,24 +177,42 @@
     resolveWaveBeam() {
       const run = this.run;
       const { ufo, player } = run;
-      const wave = ufo.waveBeam.wave;
-      ufo.waveBeam = null;
-      if (AG.orbitLive() && !(this.testing && this.skipShipCooldowns)) ufo.plasmaCooldown = 1;
-      if (wave !== run.wave || this.state !== 'playing') return;
-      ufo.blasts.push({ x: player.x, y: player.y * .5, radius: Math.hypot(WIDTH, HEIGHT), life: .72, wave: true });
-      // Use the regular spawning and kill paths for bosses, quest credit and loot rolls.
-      for (const prior of run.carryWaves) this.spawnPendingTogether(prior);
-      run.carryWaves.length = 0;
-      this.spawnPendingTogether();
-      run.hostile.length = 0;
+      const beam = ufo.waveBeam;
+      const wave = beam.wave;
+      if (wave !== run.wave || this.state !== 'playing') {
+        ufo.waveBeam = null;
+        return;
+      }
+      if (!beam.shock) {
+        for (const prior of run.carryWaves) this.spawnPendingTogether(prior);
+        run.carryWaves.length = 0;
+        this.spawnPendingTogether();
+        run.hostile.length = 0;
+        const x = player.x, y = player.y * .5;
+        if (beam.ultra) {
+          beam.left = .5;
+          beam.shock = { x, y, radius: 0, limit: Math.hypot(Math.max(x, WIDTH - x), Math.max(y, HEIGHT - y)) };
+        } else {
+          ufo.blasts.push({ x, y, radius: Math.hypot(WIDTH, HEIGHT), life: .72, wave: true });
+        }
+      }
+      const shock = beam.shock;
+      if (shock) shock.radius = shock.limit * Math.min(1, 1 - beam.left / .5);
       const firstDrop = run.drops.length;
       for (let i = run.enemies.length - 1; i >= 0; i--) {
         const enemy = run.enemies[i];
         if (enemy.allied || enemy.bornWave > wave) continue;
-        enemy.x = clamp(enemy.x, 90, WIDTH - 90);
-        if (enemy.y < 75) enemy.y = 90 + (i * 73 % 170);
-        enemy.y = Math.min(enemy.y, HEIGHT - 100);
+        if (!shock || enemy.x < 0 || enemy.x > WIDTH || enemy.y < 0 || enemy.y > HEIGHT) {
+          enemy.x = clamp(enemy.x, 90, WIDTH - 90);
+          if (enemy.y < 75) enemy.y = 90 + (i * 73 % 170);
+          enemy.y = Math.min(enemy.y, HEIGHT - 100);
+        }
+        if (shock && beam.left > epsilon && Math.hypot(enemy.x - shock.x, enemy.y - shock.y) > shock.radius) continue;
         this.removeEnemy(i, true);
+      }
+      if (!shock || beam.left <= epsilon) {
+        ufo.waveBeam = null;
+        if (beam.ultra && !(this.testing && this.skipShipCooldowns)) ufo.plasmaCooldown = 1;
       }
       if (wave === this.waveLimit) {
         for (let i = firstDrop; i < run.drops.length; i++) run.drops[i].waveBeamLoot = true;
@@ -203,7 +221,7 @@
 
     ultraSlowMotion() {
       const beam = this.run?.ufo?.waveBeam;
-      return Boolean(beam?.ultra && beam.left <= 4 + epsilon);
+      return Boolean(beam?.ultra && !beam.shock && beam.left <= 7 + epsilon);
     },
 
     updateUfo(dt, beamDt = dt) {
@@ -214,7 +232,10 @@
         ufo[key] = Math.max(0, ufo[key] - dt);
       }
       if (ufo.blasts.length) ufo.blasts = ufo.blasts.filter(blast => (blast.life -= dt) > 0);
-      if (ufo.waveBeam && (ufo.waveBeam.left -= beamDt) <= epsilon) this.resolveWaveBeam();
+      if (ufo.waveBeam) {
+        ufo.waveBeam.left -= beamDt;
+        if (ufo.waveBeam.shock || ufo.waveBeam.left <= epsilon) this.resolveWaveBeam();
+      }
       run.ufo.shieldRearm = Math.max(0, (run.ufo.shieldRearm ?? 0) - dt);
       run.ufo.shieldSinceFill = Math.min(30, (run.ufo.shieldSinceFill ?? 0) + dt);
       run.ufo.beamVisible = false;
