@@ -29,8 +29,8 @@
     if (ship.enemyFrame && !ship.alien) return enemyPath(ship.frame[5].toLowerCase() + ship.frame.slice(6));
     const base = ship.alien ? shipByFrame[ship.frame] : id;
     const original = AG.BASE_SHIPS[base];
-    const category = ['snowman', 'computer', 'quantum', 'supercomputer'].includes(base) ? 'unreleased' :
-      ['ufo', 'santa'].includes(base) ? 'event' : base === 'supernova' ? 'premium-shop' :
+    const category = ['computer', 'quantum', 'supercomputer'].includes(base) ? 'unreleased' :
+      ['ufo', 'santa', 'snowman'].includes(base) ? 'event' : base === 'supernova' ? 'premium-shop' :
       Number.isFinite(original?.price) ? 'credit' : 'crate';
     const folder = ship.alien ? 'alienated/' : 'normal/' + category + '/';
     return shipDirectory + folder + assetName(base) + (ship.alien ? '-alien' : '') + '.svg';
@@ -147,7 +147,7 @@
       return this.drawSprite(image, size);
     }
 
-    ship(x, y, color, scale, id) {
+    ship(x, y, color, scale, id, playerFlight = false) {
       const ctx = this.ctx;
       ctx.save();
       ctx.translate(x, y);
@@ -160,7 +160,8 @@
           polygon(ctx, [[engineX - 4, 12], [engineX, flame], [engineX + 4, 12]], ship.color);
         }
       }
-      if (!this.drawSprite(loadSprite(shipPath(id)), 38)) disc(ctx, 0, 0, 10, ship.color);
+      const path = AG.testGame && playerFlight && id === 'supernova' ? shipDirectory + 'in-game/Supernova.svg' : shipPath(id);
+      if (!this.drawSprite(loadSprite(path), 38)) disc(ctx, 0, 0, 10, ship.color);
       ctx.restore();
     }
 
@@ -1065,7 +1066,7 @@
       for (const sleigh of run.sleighs) this.drawSantaSleigh(sleigh);
       this.drawTrail(run, AG.trailsActive(game.now()) ? game.profile.trail : '', dt);
       if (player.hp > 0 && (player.invulnerable <= 0 || Math.floor(player.invulnerable * 12) % 2 === 0)) {
-        this.ship(player.x, player.y, run.ship.color, 0.84, run.shipId);
+        this.ship(player.x, player.y, run.ship.color, 0.84, run.shipId, true);
       }
       this.effects = this.effects.filter(particle => {
         particle.life -= dt;
