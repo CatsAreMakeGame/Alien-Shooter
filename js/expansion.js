@@ -101,22 +101,30 @@
     ITEMS[id].icon = 'icons/game-icons/vector-icons/' + icon;
     ITEMS[id].glyph ??= '◆';
   }
+  ITEMS.alienEgg.icon = 'icons/game-icons/items/alien_egg.svg?v=classic-restored';
   if (AG.testGame) {
+    const artworkVersion = '?v=2026-12-13-item-redesign-1';
     const testIcons = {
       vipPassVoucher: 'VIPPassVoucher',
       energyCore: 'AlienEnergyCore',
+      alienCore: 'AlienEnergyCore',
       alienSerum: 'AlienMindSerum',
       alienMind: 'AlienBrain',
       alienCell: 'AlienCell',
-      alienPermit: 'AlienCrafter'
+      alienPermit: 'AlienCrafter',
+      alienEgg: 'AlienEgg',
+      alienChest: 'AlienChest',
+      boostBundle: 'BoostBundle',
+      upgradeBundle: 'UpgradeBundle',
+      jollyGiftBag: 'JollyGiftBag',
+      stocking: 'ChristmasStocking'
     };
     for (const [id, filename] of Object.entries(testIcons)) {
-      ITEMS[id].icon = 'icons/game-icons/items/test/' + filename + '.svg';
+      ITEMS[id].icon = 'icons/game-icons/items/test/' + filename + '.svg' + artworkVersion;
     }
   }
   ITEMS.coreRegen.icon = ITEMS.energyCore.icon;
   ITEMS.alienToken.icon = 'icons/game-icons/items/alien_token.svg';
-  ITEMS.alienEgg.icon = 'icons/game-icons/items/alien_egg.svg?v=classic-restored';
   const clone = value => JSON.parse(JSON.stringify(value));
   const checkpointKeys = ['level', 'xp', 'score', 'energy', 'ufo', 'shieldHp', 'shieldCooldowns', 'escaped', 'deployed', 'serumCooldown', 'total', 'spawned', 'resolved', 'killed', 'targetMode', 'boosts', 'aegisCooldown', 'aegisShield', 'mindCooldown', 'stats', 'drops', 'boostCycleOn', 'boostCycleDelay', 'cleared', 'activeSeconds', 'loadout', 'energyOverdrive', 'overdriveTick', 'overdriveSuppressed', 'controlSequence', 'enemySmoke', 'smokeDamageIn', 'asteroidDelay', 'asteroidField', 'asteroids', 'barrage', 'sleighs', 'sleighDraining', 'sleighChargeCount', 'sleighChargeSlow', 'snowfall', 'snowCooldown', 'snowShotCount', 'tridentCooldown', 'tridentWave50Used', 'tridentWave50Queued'];
   const eventActive = (time = Date.now()) => time < EVENT_END;

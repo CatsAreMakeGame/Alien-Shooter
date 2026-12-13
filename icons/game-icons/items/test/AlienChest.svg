@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="base" x1="15%" y1="0%" x2="48%" y2="100%"><stop offset="0" stop-color="#ffdf8d"/><stop offset="0.5" stop-color="#db9844"/><stop offset="1" stop-color="#8b482e"/></linearGradient><linearGradient id="trim" x1="15%" y1="0%" x2="48%" y2="100%"><stop offset="0" stop-color="#a8c6d1"/><stop offset="0.5" stop-color="#57788d"/><stop offset="1" stop-color="#2b414f"/></linearGradient></defs>
+<path d="M10 59 L10 43 C10 26 21 17 37 17 L91 17 C107 17 118 26 118 43 L118 59 Z" fill="url(#base)" stroke="#111a33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 39 C20 28 26 25 38 25 L90 25 C102 25 108 28 110 39" fill="none" stroke="#ffe8ad" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M12 60 L116 60 L116 106 L108 113 L20 113 L12 106 Z" fill="url(#base)" stroke="#111a33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M22 90 L106 90" fill="none" stroke="#924e2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M21 58 L21 40 C21 28 27 19 37 18 L46 18 C39 25 37 32 37 41 L37 58 Z M91 58 L91 41 C91 32 89 25 82 18 L91 18 C101 19 107 28 107 40 L107 58 Z" fill="url(#trim)" stroke="#111a33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 64 L36 64 L36 111 L20 111 Z M92 64 L108 64 L108 111 L92 111 Z" fill="url(#trim)" stroke="#111a33" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 54 L120 54 L120 67 L8 67 Z" fill="url(#trim)" stroke="#111a33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 47 L72 47 L81 56 L81 77 L72 87 L56 87 L47 77 L47 56 Z" fill="#1a3340" stroke="#94aeb4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 77 C46 64 54 56 64 56 C74 56 82 64 64 77 Z" fill="#b8ff77" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 62 L63 65 L63 69 L58 67 Z M72 62 L65 65 L65 69 L70 67 Z" fill="#111a33" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="28" cy="42" r="3" fill="#d0e6e7" stroke="none" stroke-width="0"/>
+<circle cx="28" cy="99" r="3" fill="#b3d1d8" stroke="none" stroke-width="0"/>
+<circle cx="100" cy="42" r="3" fill="#d0e6e7" stroke="none" stroke-width="0"/>
+<circle cx="100" cy="99" r="3" fill="#b3d1d8" stroke="none" stroke-width="0"/>
+</svg>
