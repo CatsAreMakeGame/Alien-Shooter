@@ -589,6 +589,46 @@
       updateQuantity();
     }
 
+    function enableQuantityHold(control, direction) {
+      let timer;
+      let repeated = false;
+      const { signal } = listeners;
+      function stop() {
+        clearInterval(timer);
+      }
+      control.style.touchAction = 'none';
+      control.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0 || control.disabled) return;
+        stop();
+        repeated = false;
+        control.setPointerCapture(event.pointerId);
+        let ticks = 0;
+        timer = setInterval(() => {
+          if (control.disabled || !control.isConnected || document.hidden) return stop();
+          repeated = true;
+          const step = 2 ** Math.min(3, Math.floor(ticks / 10));
+          changeQuantity(direction * step);
+          ticks++;
+          if (control.disabled) stop();
+        }, 500);
+      }, { signal });
+      // Keep single clicks and keyboard activation, suppress the release click after a hold.
+      control.addEventListener('click', event => {
+        if (repeated && event.detail) event.stopImmediatePropagation();
+        repeated = false;
+      }, { capture: true, signal });
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        control.addEventListener(type, stop, { signal });
+      }
+      window.addEventListener('blur', stop, { signal });
+      signal.addEventListener('abort', stop, { once: true });
+    }
+
+    if (!AG.testGame) {
+      enableQuantityHold(decrease, -1);
+      enableQuantityHold(increase, 1);
+    }
+
     function drawOutput(slots, preview = false) {
       const { ids, key, output: id, limit } = readRecipe(slots);
       const pattern = key ? ids.join('|') : '';
@@ -1291,7 +1331,7 @@
     function trailPurchase(id, quote, canBuy, buy, label) {
       let price = quote();
       const control = button('', async () => {
-        if (await buy(price)) state.result = AG.itemName(id) + ' acquired.';
+        if (await buy(price)) state.result = AG.itemName(id) + (kind === 'shop' && !AG.testGame ? ' purchased.' : ' acquired.');
         refresh();
       });
       function update() {
@@ -1592,7 +1632,7 @@
         const buy = button((Number.isSafeInteger(price) ? gemLabel(price) : 'Maximum price'), async () => {
           const quotedPrice = price;
           if (!await confirmPremiumPurchase(ship.name, quotedPrice)) return;
-          if (game.unlockFlagship('supernova', quotedPrice)) state.result = 'Supernova acquired. Equip it in Inventory.';
+          if (game.unlockFlagship('supernova', quotedPrice)) state.result = AG.testGame ? 'Supernova acquired. Equip it in Inventory.' : 'Supernova purchased. Equip it in Inventory.';
           refresh();
         }, { primary: true, disabled: !game.canUnlockFlagship('supernova') });
         const wait = element('p');
