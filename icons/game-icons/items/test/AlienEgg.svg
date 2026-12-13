@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="base" x1="15%" y1="0%" x2="48%" y2="100%"><stop offset="0" stop-color="#eaff89"/><stop offset="0.5" stop-color="#79f44d"/><stop offset="1" stop-color="#10ad6c"/></linearGradient><linearGradient id="trim" x1="15%" y1="0%" x2="48%" y2="100%"><stop offset="0" stop-color="#bdff75"/><stop offset="0.5" stop-color="#4bd568"/><stop offset="1" stop-color="#087951"/></linearGradient></defs>
+<path d="M64 8 C85 8 107 51 107 78 C107 104 90 117 64 117 C38 117 21 104 21 78 C21 51 43 8 64 8 Z" fill="url(#trim)" stroke="#104637" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M29 77 C29 53 48 15 64 15 C83 15 99 57 99 77 C99 97 85 107 64 107 C42 107 29 97 29 77 Z" fill="#22954c" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M45 79 C46 58 72 50 81 65 C93 84 75 97 58 92 C49 89 48 80 56 77 C64 74 67 84 72 78 C76 70 60 66 53 77 L51 86 Z" fill="#104c3b" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26 66 C31 42 47 12 64 12 C82 12 97 45 102 66 C90 54 90 84 82 80 C74 77 84 54 73 52 C60 49 68 69 58 69 C48 69 58 49 46 51 C34 53 44 83 34 82 C26 81 34 61 26 66 Z" fill="url(#base)" stroke="#1b8841" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M22 86 C34 83 38 99 55 98 C77 98 85 86 98 90 C105 92 104 102 110 104 C122 108 114 116 100 115 C90 114 85 120 67 119 L36 116 C17 120 6 112 19 105 C27 101 19 95 22 86 Z" fill="url(#base)" stroke="#105b42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M39 43 C43 33 51 24 58 22 M28 106 C39 104 44 111 54 109" fill="none" stroke="#f4ffd1" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="71" cy="33" r="5" fill="#68db49" stroke="none" stroke-width="0"/>
+<circle cx="83" cy="43" r="3" fill="#eaffba" stroke="none" stroke-width="0"/>
+<circle cx="46" cy="74" r="3" fill="#c3ff74" stroke="none" stroke-width="0"/>
+<circle cx="88" cy="98" r="4" fill="#d7ff98" stroke="none" stroke-width="0"/>
+<circle cx="114" cy="88" r="4" fill="#80ed4b" stroke="none" stroke-width="0"/>
+</svg>
