@@ -102,30 +102,38 @@
     ITEMS[id].glyph ??= '◆';
   }
   ITEMS.alienEgg.icon = 'icons/game-icons/items/alien_egg.svg?v=classic-restored';
+  ITEMS.alienToken.icon = 'icons/game-icons/items/alien_token.svg';
   if (AG.testGame) {
-    AG.testArtworkRevision = '2026-12-13-test-items-refresh-1';
+    AG.testArtworkRevision = '2026-12-13-all-test-items-1';
     const artworkVersion = '?v=' + AG.testArtworkRevision;
     const testIcons = {
-      vipPassVoucher: 'VIPPassVoucher',
+      alienMind: 'AlienBrain',
+      alienCell: 'AlienCell',
+      alienChest: 'AlienChest',
+      alienPermit: 'AlienCrafter',
+      alienEgg: 'AlienEgg',
       energyCore: 'AlienEnergyCore',
       alienCore: 'AlienEnergyCore',
       alienSerum: 'AlienMindSerum',
-      alienMind: 'AlienBrain',
-      alienCell: 'AlienCell',
-      alienPermit: 'AlienCrafter',
-      alienEgg: 'AlienEgg',
-      alienChest: 'AlienChest',
+      alienToken: 'AlienToken',
       boostBundle: 'BoostBundle',
-      upgradeBundle: 'UpgradeBundle',
+      stocking: 'ChristmasStocking',
+      enemyCrate: 'EnemyCrate',
       jollyGiftBag: 'JollyGiftBag',
-      stocking: 'ChristmasStocking'
+      slime: 'Slime',
+      snowball: 'Snowball',
+      snowflake: 'Snowflake',
+      shipCrate: 'SpaceshipCrate',
+      upgradeBundle: 'UpgradeBundle',
+      upgradeCrate: 'UpgradeCrate',
+      uranium: 'UraniumOre',
+      vipPassVoucher: 'VIPPassVoucher'
     };
     for (const [id, filename] of Object.entries(testIcons)) {
       ITEMS[id].icon = 'icons/game-icons/items/test/' + filename + '.svg' + artworkVersion;
     }
   }
   ITEMS.coreRegen.icon = ITEMS.energyCore.icon;
-  ITEMS.alienToken.icon = 'icons/game-icons/items/alien_token.svg';
   const clone = value => JSON.parse(JSON.stringify(value));
   const checkpointKeys = ['level', 'xp', 'score', 'energy', 'ufo', 'shieldHp', 'shieldCooldowns', 'escaped', 'deployed', 'serumCooldown', 'total', 'spawned', 'resolved', 'killed', 'targetMode', 'boosts', 'aegisCooldown', 'aegisShield', 'mindCooldown', 'stats', 'drops', 'boostCycleOn', 'boostCycleDelay', 'cleared', 'activeSeconds', 'loadout', 'energyOverdrive', 'overdriveTick', 'overdriveSuppressed', 'controlSequence', 'enemySmoke', 'smokeDamageIn', 'asteroidDelay', 'asteroidField', 'asteroids', 'barrage', 'sleighs', 'sleighDraining', 'sleighChargeCount', 'sleighChargeSlow', 'snowfall', 'snowCooldown', 'snowShotCount', 'tridentCooldown', 'tridentWave50Used', 'tridentWave50Queued'];
   const eventActive = (time = Date.now()) => time < EVENT_END;

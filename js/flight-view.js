@@ -1106,7 +1106,9 @@
           ctx.shadowBlur = 0;
           ctx.globalAlpha = 1;
         }
-        if (drop.type === 'snowflake') {
+        if (drop.type === 'snowflake' && AG.testGame && this.sprite('snowflake', 16)) {
+          // Use the supplied artwork when loaded.
+        } else if (drop.type === 'snowflake') {
           ctx.strokeStyle = '#fff';
           ctx.lineWidth = 2;
           ctx.shadowColor = '#9edcff';

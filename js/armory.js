@@ -30,7 +30,8 @@
   function menuIcon(control, id) {
     const img = document.createElement('img');
     img.className = 'menu-icon';
-    img.src = 'icons/game-icons/vector-icons/' + MENU_ICONS[id];
+    img.src = AG.testGame && (id === 'snowball' || id === 'snowballs')
+      ? ITEMS.snowball.icon : 'icons/game-icons/vector-icons/' + MENU_ICONS[id];
     img.alt = '';
     control.prepend(img);
     return control;
