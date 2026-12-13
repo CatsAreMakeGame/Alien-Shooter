@@ -1596,10 +1596,10 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .inventory-category-tabs button { min-width: 0; overflow-wrap: anywhere; }
 
 .test-game .ship-picker button { grid-template-columns: 48px minmax(0, 1fr) auto; }
-.test-game .ship-picker .ship-graphic,
+.test-game .ship-picker .ship-graphic { width: 45px; height: 45px; max-width: 100%; }
 .test-game .craft-grid:not(.recipe-grid) .ship-graphic,
-.test-game .craft-output-slot .ship-graphic { width: 45px; height: 45px; max-width: 100%; }
+.test-game .craft-output-slot .ship-graphic { width: 51.75px; height: 51.75px; max-width: 100%; }
 .test-game .ship-picker .test-supernova-icon { width: 48px; height: 48px; }
 @media (max-width: 420px) {
-  .test-game .craft-grid:not(.recipe-grid) .ship-graphic { width: 35px; height: 35px; }
+  .test-game .craft-grid:not(.recipe-grid) .ship-graphic { width: 40.25px; height: 40.25px; }
 }
