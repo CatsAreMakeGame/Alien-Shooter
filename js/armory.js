@@ -40,7 +40,10 @@
     const item = ITEMS[id];
     if (SHIPS[id]) {
       const ship = AG.shipGraphic(id);
-      if (inventory && id === 'supernova') ship.src = 'icons/game-icons/spaceships/inventory/Supernova.svg';
+      if (inventory && id === 'supernova') {
+        ship.src = 'icons/game-icons/spaceships/inventory/Supernova.svg';
+        if (AG.testGame) ship.classList.add('test-supernova-icon');
+      }
       if (hover) itemHover(ship, id);
       return ship;
     }
@@ -1234,7 +1237,7 @@
     const tileChoices = new Map();
     closeInventoryContext();
 
-    function inventoryContext(tile, id, action, x, y) {
+    function inventoryContext(tile, id, action, x, y, favorite) {
       if (!action) return;
       closeInventoryContext();
       hideTooltip();
@@ -1242,7 +1245,13 @@
       menu.setAttribute('role', 'group');
       menu.setAttribute('aria-label', AG.itemName(id) + ' actions');
       menu.style.setProperty('--rarity', RARITIES[ITEMS[id].rarity ?? 'common']);
-      menu.append(element('strong', AG.itemName(id)), element('small', titleCase(ITEMS[id].rarity ?? 'common')), action);
+      const name = element('strong', AG.itemName(id));
+      if (favorite) {
+        const heading = element('header', '', 'inventory-context-heading');
+        heading.append(favorite, name);
+        menu.append(heading);
+      } else menu.append(name);
+      menu.append(element('small', titleCase(ITEMS[id].rarity ?? 'common')), action);
       document.body.append(menu);
       menu.style.left = Math.max(4, Math.min(x, innerWidth - menu.offsetWidth - 4)) + 'px';
         const anchor = tile.getBoundingClientRect();
@@ -1293,9 +1302,10 @@
       const key = copy ? id + ':' + copy : id;
       const item = ITEMS[id];
       const rarity = item.rarity ?? 'common';
+      let contextStar;
       function showActions(event) {
         const box = tile.getBoundingClientRect();
-        inventoryContext(tile, id, action, event.clientX || box.left, box.bottom + 4);
+        inventoryContext(tile, id, action, event.clientX || box.left, box.bottom + 4, contextStar);
       }
       const tile = button('', event => {
         state.selectedItem = state.selectedItem === key ? '' : key;
@@ -1329,14 +1339,15 @@
         const starred = profile[favoriteKey].includes(key);
         const entry = element('div', '', 'ship-inventory-entry');
         const name = AG.itemName(id);
-        const star = button(copy ? '' : '★', () => {
+        const star = button(copy || AG.testGame ? '' : '★', () => {
           profile[favoriteKey] = starred ? profile[favoriteKey].filter(ship => ship !== key) : [...profile[favoriteKey], key];
           if (copy && !starred && state.inventoryScroll) state.inventoryScroll.ships = 0;
           game.save();
           refresh();
-          body.querySelector('[data-favorite-ship="' + key + '"]')?.focus({ preventScroll: true });
+          const target = AG.testGame ? 'data-inventory-ship' : 'data-favorite-ship';
+          body.querySelector('[' + target + '="' + key + '"]')?.focus({ preventScroll: true });
         });
-        if (copy) {
+        if (copy || AG.testGame) {
           const icon = element('img');
           icon.src = 'icons/game-icons/vector-icons/ui/gold-star.png';
           icon.alt = '';
@@ -1346,7 +1357,11 @@
         star.dataset.favoriteShip = key;
         star.setAttribute('aria-pressed', String(starred));
         star.setAttribute('aria-label', (starred ? 'Unstar ' : 'Star ') + name + (count > 1 ? ' stack' : copy ? ' copy ' + copy : ''));
-        entry.append(tile, star);
+        entry.append(tile);
+        if (AG.testGame) {
+          contextStar = star;
+          tile.dataset.inventoryShip = key;
+        } else entry.append(star);
         (starred ? starredTiles : tiles).append(entry);
       } else tiles.append(tile);
       tileChoices.set(key, { tile, action });
@@ -1888,6 +1903,9 @@
             starred.setAttribute('aria-label', 'Favourites');
             starred.append(element('h3', 'Favourites', 'inventory-subsection'), starredTiles);
             scroll.append(starred);
+            if (AG.testGame && tab === 'ships' && tiles.children.length) {
+              scroll.append(element('hr', '', 'test-ship-favorites-divider'));
+            }
           }
           if (tiles.children.length) scroll.append(tiles);
           if (eventTiles.children.length) scroll.append(element('h3', 'Event', 'inventory-subsection'), eventTiles);

@@ -829,6 +829,8 @@ input:focus-visible, select:focus-visible { outline: 2px solid #d5fa74; outline-
 .inventory-context { pointer-events: auto; width: max-content; max-width: calc(100vw - 8px); max-height: calc(100dvh - 8px); overflow: auto; }
 .inventory-context > div { margin-top: 8px; }
 .inventory-context input { width: 8ch; }
+.inventory-context-heading { display: flex; align-items: center; gap: 8px; }
+.inventory-context-heading .favorite-ship { position: static; flex: 0 0 26px; }
 .inventory-slot-actions { display: grid; gap: 5px; }
 .inventory-slot-actions button { min-height: 32px; padding: 4px 8px; text-align: left; }
 .craft-bank { min-width: 0; }
@@ -1009,6 +1011,8 @@ input:focus-visible, select:focus-visible { outline: 2px solid #d5fa74; outline-
 .favorite-ship[aria-pressed="true"] { color: #ffdb73; }
 .starred-ships { display: grid; gap: 5px; margin-bottom: 12px; }
 .starred-ships .inventory-subsection { margin: 0; }
+.test-ship-favorites-divider { border: 0; border-top: 1px solid var(--line); margin: 0 0 12px; }
+.inventory-tile .test-supernova-icon { width: 88%; height: 88%; }
 
 .reward-confetti, .alien-token-reveal {
   position: fixed; z-index: 110; inset: 0; pointer-events: none; margin: auto;

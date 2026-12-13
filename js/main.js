@@ -932,26 +932,47 @@
     }
   }
 
-  function openAdmin() {
+  function openAdmin({ fromOwnerPanel = false } = {}) {
     if (panelKind === 'admin') {
       dismiss();
       return;
     }
     adminReturn = { kind: panelKind, state: game.state, focus: panelKind ? returnFocus : document.activeElement };
-    if (!game.testing && adminUnlocked) enterTesting();
+    if (!game.testing && !fromOwnerPanel && (adminUnlocked || canUseOwnerPanel())) {
+      enterTesting({ rememberCode: adminUnlocked });
+    }
     else open('admin', false);
     body.querySelector('input')?.focus({ preventScroll: true });
   }
 
-  function enterTesting() {
+  function enterTesting({ rememberCode = true } = {}) {
     normalReturn = adminReturn;
     if (normalReturn) normalReturn.history = panelHistory.splice(0);
     adminReturn = null;
     game.enterTesting();
-    adminUnlocked = true;
-    try { sessionStorage.setItem('alien-shooter.admin', 'yes'); } catch {}
+    if (rememberCode) {
+      adminUnlocked = true;
+      try { sessionStorage.setItem('alien-shooter.admin', 'yes'); } catch {}
+    }
     syncAudio();
     open('admin', false);
+  }
+
+  function openTestGame() {
+    if (adminUnlocked) {
+      window.open('?test=1', '_blank');
+      return;
+    }
+    if (!cloudAuth.getState().owner) return;
+    const tab = window.open('', '_blank');
+    if (!tab) return;
+    try {
+      // Authorize only the new tab. The Owner Panel still asks for its code.
+      tab.sessionStorage.setItem('alien-shooter.admin', 'yes');
+      tab.location.replace(new URL('?test=1', location.href).href);
+    } catch {
+      tab.close();
+    }
   }
 
   function exitTesting() {
@@ -2001,7 +2022,7 @@
       body.append(status, button('Back', dismiss));
     } else if (panelKind === 'owner' && canUseOwnerPanel()) {
       setText(title, 'Owner Panel');
-      AG.renderOwner({ body, game, button, element, dismiss, cloudAuth, canUse: canUseOwnerPanel, openTesting: openAdmin });
+      AG.renderOwner({ body, game, button, element, dismiss, cloudAuth, canUse: canUseOwnerPanel, openTesting: () => openAdmin({ fromOwnerPanel: true }) });
     } else if (panelKind === 'ownerReset' && cloudAuth.getState().owner) {
       setText(title, 'Clear player data');
       AG.renderOwner({ body, game, button, element, dismiss, cloudAuth, resetOnly: true,
@@ -2009,7 +2030,7 @@
     } else if (panelKind === 'admin') {
       setText(title, 'Admin testing');
       AG.renderAdmin({ body, game, button, element, dismiss, resumeFlight, enterTesting, exitTesting,
-        testGame, openTestGame: () => window.open('?test=1', '_blank'),
+        testGame, openTestGame,
         clearPlayerData: cloudAuth.getState().owner ? () => navigate('ownerReset') : null,
         refresh: () => drawPanel(true), shop: () => navigate('shop'),
         inventory: () => { if (game.canVisitBase()) navigate('inventory'); } });
