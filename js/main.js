@@ -2585,6 +2585,24 @@
   game.syncAlienCrafterPermits();
   if (AG.contentActive(game.now())) game.updateGiftProgress();
   $('brand-ship').append(AG.shipGraphic('scout'));
+  if (!testGame) {
+    const fleetBanner = $('fleet-banner');
+    function updateFleetBanner() {
+      const remaining = AG.fleetLaunch - Date.now();
+      fleetBanner.hidden = remaining <= 0;
+      if (remaining > 0) {
+        setText($('fleet-clock'), 'In ' + AG.timeRemaining(remaining));
+        setTimeout(updateFleetBanner, Math.min(1000, remaining));
+        return;
+      }
+      // Refresh already mounted menus without restarting a flight or touching saves.
+      for (const icon of document.querySelectorAll('img[data-fleet-sprite]')) {
+        icon.src = icon.dataset.fleetSprite;
+        delete icon.dataset.fleetSprite;
+      }
+    }
+    updateFleetBanner();
+  }
   refreshRecord();
   syncAudio();
   loading.hidden = true;

@@ -599,7 +599,7 @@
       const name = key === 'ship' ? 'Alien ' + AG.itemName(id) :
         key === 'control' ? AG.itemName(id) + ' with Mind Control' : key ? AG.itemName(id) : '';
       drawStack(output, key ? { id, count: 1 } : null);
-      if (AG.testGame && key === 'ship' && SHIPS[id]) {
+      if (AG.fleetLive() && key === 'ship' && SHIPS[id]) {
         const previewShip = AG.shipGraphic(id, AG.createAlien(SHIPS[id]));
         const icon = output.querySelector('.ship-graphic');
         if (icon) {

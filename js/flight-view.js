@@ -19,6 +19,8 @@
     ctx.fill();
   }
 
+  const fleetLaunch = Date.parse(document.getElementById('fleet-clock').dateTime);
+  const fleetLive = () => AG.testGame || Date.now() >= fleetLaunch;
   const shipDirectory = 'icons/game-icons/spaceships/';
   const artRevision = '?v=2026-12-13-test-full-fleet-1';
   function nozzles(points, width, sideLength, centreLength) {
@@ -108,9 +110,14 @@
     image.setAttribute('aria-hidden', 'true');
     image.alt = '';
     image.draggable = false;
-    const profile = AG.testGame ? exhaustProfile(id, ship) : null;
+    const profile = exhaustProfile(id, ship);
+    if (profile && !fleetLive()) {
+      image.dataset.fleetSprite = profile.file;
+      image.src = shipPath(id, ship);
+      return image;
+    }
     if (!profile) image.src = shipPath(id, ship);
-    else if (artwork === 'flight') image.src = profile.file;
+    else if (!AG.testGame || artwork === 'flight') image.src = profile.file;
     else {
       image.src = profile.inventory;
       image.classList.add('test-inventory-ship');
@@ -139,7 +146,7 @@
         depth: index % 3 + 1
       }));
       for (const id of Object.keys(AG.BASE_SHIPS)) loadSprite(shipPath(id));
-      if (AG.testGame) for (const profile of Object.values(exhaustProfiles)) loadSprite(profile.file);
+      for (const profile of Object.values(exhaustProfiles)) loadSprite(profile.file);
       for (const type of Object.keys(ENEMIES)) {
         if (type === 'alienKing') continue;
         this.images['enemies/' + type] = loadSprite(enemyPath(type));
@@ -217,7 +224,7 @@
     }
 
     flightExhaust(id) {
-      if (!AG.testGame) return null;
+      if (!fleetLive()) return null;
       const ship = AG.SHIPS[id];
       const profile = exhaustProfile(id, ship);
       if (!profile) return null;
@@ -1214,7 +1221,7 @@
       for (const sleigh of run.sleighs) this.drawSantaSleigh(sleigh);
       this.drawTrail(run, AG.trailsActive(game.now()) ? game.profile.trail : '', dt);
       const exhaust = this.flightExhaust(run.shipId);
-      if (AG.testGame) this.drawExhaustTrail(run, exhaust, .84, dt, game.overdriveStacks() > 0);
+      if (fleetLive()) this.drawExhaustTrail(run, exhaust, .84, dt, game.overdriveStacks() > 0);
       if (player.hp > 0 && (player.invulnerable <= 0 || Math.floor(player.invulnerable * 12) % 2 === 0)) {
         this.ship(player.x, player.y, run.ship.color, .84, run.shipId, exhaust);
       }
@@ -1294,5 +1301,5 @@
     }
   }
 
-  Object.assign(AG, { FlightView, FlightAudio, shipGraphic });
+  Object.assign(AG, { FlightView, FlightAudio, shipGraphic, fleetLaunch, fleetLive });
 })();
