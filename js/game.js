@@ -1492,6 +1492,8 @@
     update(dt) {
       if (!['playing', 'intermission'].includes(this.state)) return;
       const run = this.run;
+      const beamDt = dt;
+      if (this.ultraSlowMotion()) dt *= .5;
       this.updateSnowfall(dt);
       run.tridentCooldown = Math.max(0, (run.tridentCooldown ?? 0) - dt);
       if (run.coreBeam) run.coreBeam.life = Math.max(0, run.coreBeam.life - dt);
@@ -1506,21 +1508,21 @@
       }
       if (!run.ufo?.waveBeam || !AG.orbitLive()) this.movePlayer(dt);
       if (!(run.ufo?.shield > 0)) this.updateSmoke(dt, x, y);
-      this.updateEnergy(dt);
+      if (!run.ufo?.waveBeam?.ultra) this.updateEnergy(dt);
       const barrageWasFiring = Boolean(run.barrage);
       this.updateBarrage(dt);
       this.updateSleigh(dt);
       this.updateSlime(dt);
       this.updateAsteroids(dt);
       const firingBeam = Boolean(run.ufo?.waveBeam);
-      this.updateUfo(dt);
+      this.updateUfo(dt, beamDt);
       this.tickBoosts(dt);
       const playerHealth = run.player;
       const regenDelay = run.ufo?.shield > 0 ? 0 : (playerHealth.regenDelay ?? 5);
       playerHealth.regenDelay = Math.max(0, regenDelay - dt);
       if (regenDelay < dt) this.repair(this.maxHull() * .01 * (dt - regenDelay), false, 'passive');
       this.updateBoostRelay(dt);
-      if (run.ufo?.waveBeam) {
+      if (run.ufo?.waveBeam && !run.ufo.waveBeam.ultra) {
         // Hold the wave in place so no enemy escapes or skips the explosion.
         this.collectDrops(dt);
         if (run.player.hp <= 0) this.finish('gameover');
@@ -1573,7 +1575,7 @@
       if (player.hp <= 0) {
         if (run.practice) this.fillPractice(run.practice);
         else this.finish('gameover');
-      } else if (!(instaSkip && run.wave < this.waveLimit) &&
+      } else if (!run.ufo?.waveBeam && !(instaSkip && run.wave < this.waveLimit) &&
           !run.pending.length && !run.carryWaves.length && !run.enemies.some(enemy => !enemy.allied)) {
         if (run.practice) this.fillPractice(run.practice);
         else this.finishWave();
@@ -2089,7 +2091,7 @@
     hitEnemy(index, damage, source = 'shot', impactX = null) {
       const enemy = this.run.enemies[index];
       if (!enemy) return;
-      if (source !== 'waveBeam' && source !== 'asteroid' && source !== 'trident' && this.boostCount('hotChocolate')) damage *= 1.5;
+      if (source !== 'asteroid' && source !== 'trident' && this.boostCount('hotChocolate')) damage *= 1.5;
       if (this.run.ship.alien && ['shot', 'slime', 'missile', 'laser'].includes(source)) enemy.hitByAlienShip = true;
       if (enemy.formation === 'pair' && source === 'shot' && !enemy.shieldBroken && impactX != null && Math.abs(impactX - enemy.x) < enemy.size * .65) {
         enemy.shieldBroken = true;

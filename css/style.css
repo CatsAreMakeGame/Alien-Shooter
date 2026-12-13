@@ -1635,3 +1635,13 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
   display: block; position: static; grid-area: 3 / 1 / 4 / 3;
   max-width: 100%; text-align: right; white-space: normal; color: #ddbeff;
 }
+
+#orbit-banner.time-change {
+  z-index: 2; border-color: #ceffab;
+  box-shadow: 0 0 0 2px #74ffcb77, 0 0 24px #4bffac99, inset 0 0 16px #66ff9826;
+}
+#orbit-banner.time-change time { font-size: 1.1rem; color: #dcffbc; font-weight: 800; }
+@media (prefers-reduced-motion: no-preference) {
+  #orbit-banner.time-set { animation: orbit-set .55s ease-out; transform-origin: left center; }
+  @keyframes orbit-set { 40% { transform: scale(1.06); filter: brightness(1.35); } }
+}
