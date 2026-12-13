@@ -1248,7 +1248,7 @@
       const name = element('strong', AG.itemName(id));
       if (favorite) {
         const heading = element('header', '', 'inventory-context-heading');
-        heading.append(favorite, name);
+        heading.append(name, favorite);
         menu.append(heading);
       } else menu.append(name);
       menu.append(element('small', titleCase(ITEMS[id].rarity ?? 'common')), action);
