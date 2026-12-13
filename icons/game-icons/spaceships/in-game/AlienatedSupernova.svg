@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="edge" x2=".5" y2="1"><stop stop-color="#467367"/><stop offset="1" stop-color="#30495b"/></linearGradient>
+<linearGradient id="armor" x2=".85" y2="1"><stop stop-color="#aafa88"/><stop offset=".6" stop-color="#8ae86c"/><stop offset="1" stop-color="#58bc4e"/></linearGradient>
+<linearGradient id="panel" x2=".55" y2="1"><stop stop-color="#64d24e"/><stop offset="1" stop-color="#367f43"/></linearGradient>
+<linearGradient id="facet" x2=".75" y2="1"><stop stop-color="#b6fa9b"/><stop offset="1" stop-color="#64cc54"/></linearGradient>
+<linearGradient id="nozzle"><stop stop-color="#233b47"/><stop offset=".5" stop-color="#417553"/><stop offset="1" stop-color="#233b47"/></linearGradient>
+</defs>
+<g id="Engines"><g transform="translate(-74 0)"><path fill="#27414d" d="M232 382L240 347H272L280 382 272 402H240Z"/><path fill="url(#nozzle)" d="M230 379H282L279 402Q256 411 233 402Z"/><path fill="#e0fbaf" d="M236 401H276L272 409H240Z"/></g><g transform="translate(0 20)"><path fill="#27414d" d="M232 382L240 347H272L280 382 272 402H240Z"/><path fill="url(#nozzle)" d="M230 379H282L279 402Q256 411 233 402Z"/><path fill="#e0fbaf" d="M236 401H276L272 409H240Z"/></g><g transform="translate(74 0)"><path fill="#27414d" d="M232 382L240 347H272L280 382 272 402H240Z"/><path fill="url(#nozzle)" d="M230 379H282L279 402Q256 411 233 402Z"/><path fill="#e0fbaf" d="M236 401H276L272 409H240Z"/></g></g>
+<path id="Hull-outline" fill="#30495b" stroke="#14283c" stroke-width="5" stroke-linejoin="round" d="M256 6L314 78 338 158 448 98 480 214 418 259 466 348 369 387 319 354 256 403 193 354 143 387 46 348 94 259 32 214 64 98 174 158 198 78Z"/>
+<g>
+<path fill="url(#edge)" d="M63 98L179 165 145 385 45 347 89 256 30 215Z"/>
+<path fill="url(#armor)" stroke="#a0f581" stroke-width="2" d="M95 110L192 168 211 101 256 44 256 364 207 321 161 362 72 334 111 247 69 213Z"/>
+<path fill="#325458" d="M69 211L122 246 144 249 198 202 93 151Z"/>
+<path fill="url(#panel)" d="M77 194L134 247 195 202 96 153Z"/>
+<path fill="#d6ffc6" d="M97 161L145 185 139 197 90 175Z"/>
+<path fill="url(#facet)" d="M72 334L106 284 163 273 140 359Z"/>
+</g><g transform="translate(512 0) scale(-1 1)">
+<path fill="url(#edge)" d="M63 98L179 165 145 385 45 347 89 256 30 215Z"/>
+<path fill="url(#armor)" stroke="#a0f581" stroke-width="2" d="M95 110L192 168 211 101 256 44 256 364 207 321 161 362 72 334 111 247 69 213Z"/>
+<path fill="#325458" d="M69 211L122 246 144 249 198 202 93 151Z"/>
+<path fill="url(#panel)" d="M77 194L134 247 195 202 96 153Z"/>
+<path fill="#d6ffc6" d="M97 161L145 185 139 197 90 175Z"/>
+<path fill="url(#facet)" d="M72 334L106 284 163 273 140 359Z"/>
+</g>
+<path id="Dorsal-hull" fill="#8ae86c" stroke="#b6fa9b" stroke-width="2" stroke-linejoin="round" d="M192 169L211 102 256 45 301 102 320 169 300 301 310 325 256 374 202 325 212 301Z"/>
+<path id="Core-mount" fill="#e2f2f6" stroke="#99c4bb" stroke-width="3" d="M256 89L309 229 303 336 256 371 209 336 203 229Z"/>
+<path id="Canopy" fill="#14283c" stroke="#376056" stroke-width="2" d="M256 137L285 218 269 237 243 237 227 218Z"/>
+<path fill="#589f57" d="M255 145L230 218 236 221 255 162Z"/>
+<path id="Core-ring" fill="#263946" stroke="#6ed051" stroke-width="4" d="M256 227L281 233 300 252 304 275 293 298 273 312H239L219 298 208 275 212 252 231 233Z"/>
+<path id="Power-core" fill="#e0ff91" d="M256 241L273 246 286 260V280L272 293 256 300 239 294 225 280V260L239 246Z"/>
+<g fill="#c5f59b"><circle cx="296.00" cy="269.00" r="2.6"/><circle cx="290.64" cy="287.00" r="2.6"/><circle cx="276.00" cy="300.18" r="2.6"/><circle cx="256.00" cy="305.00" r="2.6"/><circle cx="236.00" cy="300.18" r="2.6"/><circle cx="221.36" cy="287.00" r="2.6"/><circle cx="216.00" cy="269.00" r="2.6"/><circle cx="221.36" cy="251.00" r="2.6"/><circle cx="236.00" cy="237.82" r="2.6"/><circle cx="256.00" cy="233.00" r="2.6"/><circle cx="276.00" cy="237.82" r="2.6"/><circle cx="290.64" cy="251.00" r="2.6"/></g>
+<g id="Alien-wing-nodes" fill="#34475c" stroke="#253c48" stroke-width="3"><circle cx="160" cy="256" r="16"/><circle cx="352" cy="256" r="16"/></g><g fill="#9bef72"><circle cx="160" cy="256" r="5"/><circle cx="352" cy="256" r="5"/></g></svg>
