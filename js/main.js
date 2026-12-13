@@ -60,8 +60,25 @@
   let loadedSchedule = JSON.stringify(AG.releaseSchedule);
   let releaseCheckPending = false;
   async function checkForRelease() {
-    if (testGame || releaseCheckPending) return;
+    if (releaseCheckPending) return;
     releaseCheckPending = true;
+    if (testGame) {
+      try {
+        const response = await fetch(new URL('test-artwork.json', document.baseURI), {
+          cache: 'no-store', signal: AbortSignal.timeout(2500)
+        });
+        if (!response.ok) return;
+        const { revision } = await response.json();
+        if (typeof revision === 'string' && revision !== AG.testArtworkRevision) {
+          showTestArtworkUpdate();
+        }
+      } catch {
+        // A temporary network failure can be retried on the next check.
+      } finally {
+        releaseCheckPending = false;
+      }
+      return;
+    }
     const next = await readReleaseSchedule();
     releaseCheckPending = false;
     if (!next || JSON.stringify(next) === loadedSchedule) return;
@@ -972,9 +989,32 @@
     open('admin', false);
   }
 
+  function testGameUrl() {
+    const url = new URL(location.href);
+    url.searchParams.set('test', '1');
+    url.searchParams.set('testLaunch', Date.now());
+    return url.href;
+  }
+
+  function showTestArtworkUpdate() {
+    if ($('test-artwork-update')) return;
+    const actions = document.querySelector('.console-actions');
+    const update = document.createElement('button');
+    update.id = 'test-artwork-update';
+    update.className = 'quiet';
+    update.type = 'button';
+    update.textContent = 'New test artwork';
+    update.addEventListener('click', () => {
+      if (!window.confirm('Reload Test game for the new artwork? Test progress will reset. Reopen Test game from Admin testing if you need owner access.')) return;
+      location.replace(testGameUrl());
+    });
+    actions.append(update);
+  }
+
   function openTestGame() {
+    const url = testGameUrl();
     if (adminUnlocked) {
-      window.open('?test=1', '_blank');
+      window.open(url, '_blank');
       return;
     }
     if (!cloudAuth.getState().owner) return;
@@ -983,7 +1023,7 @@
     try {
       // Authorize only the new tab. The Owner Panel still asks for its code.
       tab.sessionStorage.setItem('alien-shooter.admin', 'yes');
-      tab.location.replace(new URL('?test=1', location.href).href);
+      tab.location.replace(url);
     } catch {
       tab.close();
     }
