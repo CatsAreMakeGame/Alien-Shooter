@@ -1489,6 +1489,14 @@
       updateStockClock();
       updateRestock();
       body.append(clock, restock);
+      if (game.canAdminRestock?.()) {
+        body.append(button('Restock until Godly', () => {
+          if (game.restockUntilGodly()) {
+            state.result = 'Godly upgrade in stock.';
+            refresh();
+          }
+        }, { disabled: !base || game.run?.practice }));
+      }
       const timer = setInterval(() => {
         if (!clock.isConnected) { clearInterval(timer); return; }
         updateRestock();
@@ -1504,7 +1512,7 @@
           refresh();
         }, { disabled: locked || sold || !base || game.credits < price }));
       }
-      if (AG.trailsActive(game.now())) {
+      if (!AG.orbitLive() && AG.trailsActive(game.now())) {
         const id = 'rocketTrail';
         const price = AG.TRAILS[id].creditPrice;
         card(id, ITEMS[id].description, trailPurchase(id, () => price, () => base && game.credits >= price,

@@ -675,8 +675,32 @@
       const { waveBeam, blasts } = run.ufo;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      if (waveBeam?.ultra && waveBeam.left <= 4) {
-        const charge = Math.min(1, (4 - waveBeam.left) / 2);
+      if (waveBeam?.shock) {
+        const { x, y, radius } = waveBeam.shock;
+        const fade = Math.max(0, waveBeam.left * 2);
+        ctx.save();
+        ctx.translate(x, y);
+        const ring = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(1, radius));
+        ring.addColorStop(0, '#caffda22');
+        ring.addColorStop(.72, '#14ff8744');
+        ring.addColorStop(.94, '#42ff91aa');
+        ring.addColorStop(1, '#edffdaff');
+        disc(ctx, 0, 0, radius, ring);
+        ctx.shadowColor = '#78ffab';
+        ctx.shadowBlur = reduced ? 0 : 22;
+        ctx.lineWidth = 3 + 7 * fade;
+        ctx.strokeStyle = '#efffca';
+        ctx.stroke();
+        if (!reduced) {
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * .85, 0, Math.PI * 2);
+          ctx.stroke();
+          disc(ctx, 0, 0, 85 * fade, '#beffaf88');
+        }
+        ctx.restore();
+      } else if (waveBeam?.ultra && waveBeam.left <= 7) {
+        const charge = Math.min(1, (7 - waveBeam.left) / 3);
         ctx.save();
         ctx.globalAlpha = .35 + .55 * charge;
         for (const [x, y, dx, dy] of [[0, 0, 72, 0], [WIDTH, 0, -72, 0], [0, 0, 0, 72], [0, HEIGHT, 0, -72]]) {
@@ -688,7 +712,7 @@
           ctx.fillRect(0, 0, WIDTH, HEIGHT);
         }
         ctx.restore();
-        if (waveBeam.left > 2) {
+        if (waveBeam.left > 4) {
           const x = run.player.x, y = run.player.y - 18;
           const radius = 16 + 37 * charge;
           const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
@@ -708,10 +732,16 @@
           ctx.globalAlpha = 1;
         }
       }
-      if (waveBeam && (!waveBeam.ultra || waveBeam.left <= 2)) {
+      if (waveBeam && !waveBeam.shock && (!waveBeam.ultra || waveBeam.left <= 4)) {
+        ctx.save();
         const { x, y } = run.player;
         const t = reduced ? 0 : time;
-        const width = 95 + ((waveBeam.ultra ? 2 : 3) - waveBeam.left) * 14 + 6 * Math.sin(t * 24);
+        const travel = waveBeam.ultra ? Math.min(1, (4 - waveBeam.left) / .5) : 1;
+        const tip = y - (y + 15) * travel;
+        ctx.beginPath();
+        ctx.rect(0, tip, WIDTH, HEIGHT + 15);
+        ctx.clip();
+        const width = 95 + ((waveBeam.ultra ? 4 : 3) - waveBeam.left) * 14 + 6 * Math.sin(t * 24);
         const beam = ctx.createLinearGradient(x - width, 0, x + width, 0);
         for (const [offset, color] of [[0, '#12ff7200'], [.18, '#00cd5a99'], [.28, '#41ff7b'],
           [.43, '#e1ffdf'], [.57, '#e1ffdf'], [.72, '#41ff7b'], [.82, '#00cd5a99'], [1, '#12ff7200']]) {
@@ -734,6 +764,8 @@
           const offset = (i % 2 ? 1 : -1) * (width * .38 + progress * (50 + i * 31 % 410));
           disc(ctx, x + offset, y - ((i * 67 + progress * 270) % y), (1 - progress) * 4 + 1, '#57ff9ec0');
         }
+        if (travel < 1) disc(ctx, x, tip, width * .55, '#d5ffe9cc');
+        ctx.restore();
       }
       for (const blast of blasts) {
         const fade = blast.life / (blast.wave ? .72 : .48);
@@ -771,7 +803,7 @@
       }
       ctx.save();
       const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (dt > 0 && !reduced && ((run.ufo?.waveBeam && (!run.ufo.waveBeam.ultra || run.ufo.waveBeam.left <= 2)) || run.ufo?.blasts.some(b => b.wave))) {
+      if (dt > 0 && !reduced && ((run.ufo?.waveBeam && (!run.ufo.waveBeam.ultra || run.ufo.waveBeam.left <= 4)) || run.ufo?.blasts.some(b => b.wave))) {
         ctx.translate(Math.sin(this.time * 95) * 6, Math.cos(this.time * 123) * 4);
       } else if (dt > 0 && game.laserActive() && !reduced) {
         ctx.translate(Math.sin(this.time * 43) * 1.65, Math.cos(this.time * 37) * 1.25);
