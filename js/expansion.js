@@ -103,7 +103,8 @@
   }
   ITEMS.alienEgg.icon = 'icons/game-icons/items/alien_egg.svg?v=classic-restored';
   if (AG.testGame) {
-    const artworkVersion = '?v=2026-12-13-item-redesign-1';
+    AG.testArtworkRevision = '2026-12-13-test-items-refresh-1';
+    const artworkVersion = '?v=' + AG.testArtworkRevision;
     const testIcons = {
       vipPassVoucher: 'VIPPassVoucher',
       energyCore: 'AlienEnergyCore',
