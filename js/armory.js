@@ -36,18 +36,10 @@
     return control;
   }
 
-  function graphic(id, hover = true, inventory = false) {
+  function graphic(id, hover = true, artwork = 'inventory') {
     const item = ITEMS[id];
     if (SHIPS[id]) {
-      const ship = AG.shipGraphic(id);
-      if (AG.testGame && inventory && id === 'supernova') {
-        ship.src = 'icons/game-icons/spaceships/inventory/Supernova.svg';
-        ship.classList.add('test-supernova-icon');
-      }
-      if (AG.testGame && inventory && SHIPS[id].alien && SHIPS[id].frame === 'supernova') {
-        ship.src = 'icons/game-icons/spaceships/inventory/AlienatedSupernova.svg?v=matched-crop';
-        ship.classList.add('test-supernova-icon');
-      }
+      const ship = AG.shipGraphic(id, SHIPS[id], artwork);
       if (hover) itemHover(ship, id);
       return ship;
     }
@@ -1329,7 +1321,7 @@
       decorateRarity(tile, item);
       itemHover(tile, id, false);
       tile.setAttribute('aria-label', AG.itemName(id) + ', ' + rarity + (copy && count === 1 ? ', copy ' + copy : ', quantity ' + (count || 1)));
-      tile.append(graphic(id, true, true));
+      tile.append(graphic(id));
       if (!copy || count > 1) tile.append(element('b', '×' + (count || 1).toLocaleString(), 'inventory-count'));
       if (copy && profile.ship === id && profile.shipCopy === copy) tile.classList.add('equipped-ship-copy');
       tile.draggable = true;
@@ -1949,7 +1941,7 @@
       const crafts = base ? game.shipLoadout(ship, copy) : game.run.loadout;
       const layout = element('div', '', 'outfit-layout');
       const diagram = element('div', '', 'ship-diagram');
-      const art = graphic(ship);
+      const art = graphic(ship, true, 'flight');
       art.classList.add('diagram-art');
       diagram.append(art);
       const parts = element('div', '', 'outfit-parts');
