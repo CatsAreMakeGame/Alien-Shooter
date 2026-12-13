@@ -593,6 +593,14 @@
       const name = key === 'ship' ? 'Alien ' + AG.itemName(id) :
         key === 'control' ? AG.itemName(id) + ' with Mind Control' : key ? AG.itemName(id) : '';
       drawStack(output, key ? { id, count: 1 } : null);
+      if (AG.testGame && key === 'ship' && SHIPS[id]) {
+        const previewShip = AG.shipGraphic(id, AG.createAlien(SHIPS[id]));
+        const icon = output.querySelector('.ship-graphic');
+        if (icon) {
+          icon.src = previewShip.src;
+          icon.className = previewShip.className;
+        }
+      }
       output.setAttribute('aria-label', key ? 'Craft ' + name : 'Crafting output empty');
       output.disabled = !limit;
       outputNote.textContent = key ? name + ' · ' + recipeCostLabel(key) : 'Output';
@@ -1221,7 +1229,7 @@
     return section;
   }
 
-  function renderArmory({ kind, state, game, body, button, element, open, dismiss, refresh }) {
+  function renderArmory({ kind, state, game, body, button, element, open, dismiss, refresh, alienInventory = false }) {
     const profile = game.profile;
     const base = game.canVisitBase();
     const gemLabel = price => price === 0 ? 'Free · Alien Token' : 'Buy · ' + AG.formatCurrency(price) + ' Star Gems';
@@ -1668,8 +1676,8 @@
         body.append(cards);
         footer();
     } else if (kind === 'inventory') {
-      const tab = state.alienEventView ? 'items' : state.inventoryTab;
-      if (!state.alienEventView) {
+      const tab = alienInventory ? 'items' : state.inventoryTab;
+      if (!alienInventory) {
         const tabs = element('div', '', 'inventory-tabs inventory-category-tabs');
         for (const [id, label] of [['ships', 'Spaceships'], ['upgrades', 'Upgrades'], ['boosts', 'Boosts'], ['items', 'Items'], ['crates', 'Crates'], ...(AG.trailsActive(game.now()) ? [['trails', 'Trails']] : [])]) {
           const control = menuIcon(button(label, () => { state.inventoryTab = id; state.selectedItem = ''; refresh(); }), id);
@@ -1809,7 +1817,7 @@
           card(id, BOOSTS[id].description, placement(id), profile.boosts[id]);
         }
         if (tab === 'items') for (const id of sortItems(AG.MATERIALS, () => 0)) {
-          if (!AG.itemAvailable(id, game.now()) || !profile.materials[id] || (state.alienEventView && !id.startsWith('alien'))) continue;
+          if (!AG.itemAvailable(id, game.now()) || !profile.materials[id] || (alienInventory && !id.startsWith('alien'))) continue;
           let action = null;
           if (id === 'alienToken') action = button('Use Alien Token', () => {
             const dialog = element('dialog', '', 'crate-reveal bundle-reveal');

@@ -20,14 +20,29 @@
   }
 
   const shipDirectory = 'icons/game-icons/spaceships/';
-  const supernovaEmitters = [[182, 406], [256, 426], [330, 406]].map(([x, y], index) =>
-    ({ x, y, dx: 0, dy: 1, width: 36, length: index === 1 ? 66 : 60 }));
-  const supernovaExhaust = (file, flame, core) =>
-    ({ file: shipDirectory + 'in-game/' + file, viewBox: [0, 0, 512, 512], flame, core, emitters: supernovaEmitters });
+  const artRevision = '?v=2026-12-13-festive-art-1';
+  function nozzles(points, width, sideLength, centreLength) {
+    return points.map(([x, y], index) =>
+      ({ x, y, dx: 0, dy: 1, width, length: index === 1 ? centreLength : sideLength }));
+  }
+  const supernovaEngines = nozzles([[182, 406], [256, 426], [330, 406]], 36, 60, 66);
+  const santaEngines = nozzles([[205, 433], [256, 443], [307, 433]], 28, 33, 43);
+  const snowmanEngines = nozzles([[168, 435], [256, 435], [344, 435]], 28, 33, 43);
+  function shipArt(name, emitters, flame, core, inventoryName = name) {
+    return {
+      file: shipDirectory + 'in-game/' + name + '.svg' + artRevision,
+      inventory: shipDirectory + 'inventory/' + inventoryName + '.svg' + artRevision,
+      viewBox: [0, 0, 512, 512], emitters, flame, core
+    };
+  }
   const exhaustProfiles = {
-    supernova: supernovaExhaust('Supernova.svg', '#B9ADF9', '#EEE9FF'),
-    supernovaAlien: supernovaExhaust('AlienatedSupernova.svg', '#8AE86C', '#BBFF94'),
-    supernovaAlienV1: supernovaExhaust('AlienatedSupernova-v1.svg', '#78CD64', '#D1F8A4')
+    supernova: shipArt('Supernova', supernovaEngines, '#B9ADF9', '#EEE9FF'),
+    supernovaAlien: shipArt('AlienatedSupernova', supernovaEngines, '#8AE86C', '#BBFF94'),
+    supernovaAlienV1: shipArt('AlienatedSupernova-v1', supernovaEngines, '#78CD64', '#D1F8A4', 'AlienatedSupernova'),
+    santa: shipArt('Santa', santaEngines, '#FFD990', '#FFF2CF'),
+    santaAlien: shipArt('AlienatedSanta', santaEngines, '#FFCF69', '#FFF3CE'),
+    snowman: shipArt('Snowman', snowmanEngines, '#88DFFF', '#E7FCFF'),
+    snowmanAlien: shipArt('AlienatedSnowman', snowmanEngines, '#8AE86C', '#BBFF94')
   };
   const alternateAlienArt = AG.testGame && new URLSearchParams(location.search).get('alienSupernova') === '1';
   const shipByFrame = Object.fromEntries(Object.entries(AG.BASE_SHIPS).map(([id, ship]) => [ship.frame, id]));
@@ -56,9 +71,9 @@
   }
 
   function exhaustProfile(id, ship) {
-    const key = ship.alien && ship.frame === 'supernova'
-      ? (alternateAlienArt ? 'supernovaAlienV1' : 'supernovaAlien') : id;
-    return exhaustProfiles[key];
+    if (!ship.alien) return exhaustProfiles[id];
+    if (ship.frame === 'supernova' && alternateAlienArt) return exhaustProfiles.supernovaAlienV1;
+    return exhaustProfiles[ship.frame + 'Alien'];
   }
 
   function shipGraphic(id, ship = AG.SHIPS[id], artwork = 'inventory') {
@@ -71,8 +86,9 @@
     if (!profile) image.src = shipPath(id, ship);
     else if (artwork === 'flight') image.src = profile.file;
     else {
-      image.src = shipDirectory + 'inventory/' + (ship.alien ? 'AlienatedSupernova.svg' : 'Supernova.svg') + '?v=22-5-degree-2';
-      image.classList.add('test-supernova-icon');
+      image.src = profile.inventory;
+      image.classList.add('test-inventory-ship');
+      if (ship.frame !== 'supernova' || !ship.alien) image.classList.add('full-frame-ship');
     }
     return image;
   }

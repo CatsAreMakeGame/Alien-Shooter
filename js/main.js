@@ -1076,7 +1076,7 @@
     }
     body.append(tabs);
     if (alienEventTab !== 'pass') {
-      AG.renderArmory({ kind: alienEventTab, state: eventArmory, game, body, button, element,
+      AG.renderArmory({ kind: alienEventTab, state: eventArmory, alienInventory: true, game, body, button, element,
         open: kind => revamp && kind === 'recipes' ? choose(kind) : navigate(kind),
         dismiss: () => choose(alienEventTab === 'recipes' ? 'craft' : 'pass'), refresh: () => drawPanel(true) });
       return;
