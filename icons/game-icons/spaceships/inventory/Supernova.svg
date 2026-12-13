@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="58 75 780 780">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 900 900">
 <defs>
-<linearGradient id="h" x2=".8" y2="1"><stop stop-color="#f3efff"/><stop offset=".53" stop-color="#d6d3f0"/><stop offset="1" stop-color="#777cc4"/></linearGradient>
+<linearGradient id="h" x2=".8" y2="1"><stop stop-color="#f2eaff"/><stop offset=".53" stop-color="#d6cbed"/><stop offset="1" stop-color="#7373cf"/></linearGradient>
 <linearGradient id="b" x2=".8" y2="1"><stop stop-color="#95bdcf"/><stop offset=".55" stop-color="#30516d"/><stop offset="1" stop-color="#131c3b"/></linearGradient>
-<linearGradient id="p" x2=".7" y2="1"><stop stop-color="#d2d0f3"/><stop offset="1" stop-color="#666bb4"/></linearGradient>
-<linearGradient id="f" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fff2ff"/><stop offset=".42" stop-color="#c8bafa"/><stop offset="1" stop-color="#7669cf"/></linearGradient>
+<linearGradient id="p" x2=".7" y2="1"><stop stop-color="#d1c7f7"/><stop offset="1" stop-color="#625cbd"/></linearGradient>
+<linearGradient id="f" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#fff2ff"/><stop offset=".42" stop-color="#c2afff"/><stop offset="1" stop-color="#755bd7"/></linearGradient>
 </defs>
 <g id="Right-facing-22-5" transform="rotate(-30.935 450 450)">
 <g id="Thrusters" stroke-linejoin="round">

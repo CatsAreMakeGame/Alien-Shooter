@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
 <linearGradient id="edge" x2=".5" y2="1"><stop stop-color="#6899b4"/><stop offset="1" stop-color="#172e4b"/></linearGradient>
-<linearGradient id="armor" x2=".85" y2="1"><stop stop-color="#e2defa"/><stop offset=".6" stop-color="#a29bcc"/><stop offset="1" stop-color="#827db8"/></linearGradient>
-<linearGradient id="panel" x2=".55" y2="1"><stop stop-color="#9597d2"/><stop offset="1" stop-color="#424991"/></linearGradient>
-<linearGradient id="facet" x2=".75" y2="1"><stop stop-color="#e0ddfc"/><stop offset="1" stop-color="#8a89c4"/></linearGradient>
+<linearGradient id="armor" x2=".85" y2="1"><stop stop-color="#e4dcff"/><stop offset=".6" stop-color="#a597dc"/><stop offset="1" stop-color="#8274c4"/></linearGradient>
+<linearGradient id="panel" x2=".55" y2="1"><stop stop-color="#9890df"/><stop offset="1" stop-color="#4149a5"/></linearGradient>
+<linearGradient id="facet" x2=".75" y2="1"><stop stop-color="#e0ddfc"/><stop offset="1" stop-color="#8980d0"/></linearGradient>
 <linearGradient id="nozzle"><stop stop-color="#303976"/><stop offset=".5" stop-color="#737ac6"/><stop offset="1" stop-color="#303976"/></linearGradient>
 </defs>
 <g id="Engines"><g transform="translate(-74 0)"><path fill="#294c68" d="M232 382L240 347H272L280 382 272 402H240Z"/><path fill="url(#nozzle)" d="M230 379H282L279 402Q256 411 233 402Z"/><path fill="#f6f2ff" d="M236 401H276L272 409H240Z"/></g><g transform="translate(0 20)"><path fill="#294c68" d="M232 382L240 347H272L280 382 272 402H240Z"/><path fill="url(#nozzle)" d="M230 379H282L279 402Q256 411 233 402Z"/><path fill="#f6f2ff" d="M236 401H276L272 409H240Z"/></g><g transform="translate(74 0)"><path fill="#294c68" d="M232 382L240 347H272L280 382 272 402H240Z"/><path fill="url(#nozzle)" d="M230 379H282L279 402Q256 411 233 402Z"/><path fill="#f6f2ff" d="M236 401H276L272 409H240Z"/></g></g>
@@ -23,7 +23,7 @@
 <path fill="#eeecff" d="M97 161L145 185 139 197 90 175Z"/>
 <path fill="url(#facet)" d="M72 334L106 284 163 273 140 359Z"/>
 </g>
-<path id="Dorsal-hull" fill="#afabd9" stroke="#e0ddfa" stroke-width="2" stroke-linejoin="round" d="M192 169L211 102 256 45 301 102 320 169 300 301 310 325 256 374 202 325 212 301Z"/>
+<path id="Dorsal-hull" fill="#afa6e3" stroke="#e0ddfa" stroke-width="2" stroke-linejoin="round" d="M192 169L211 102 256 45 301 102 320 169 300 301 310 325 256 374 202 325 212 301Z"/>
 <path id="Core-mount" fill="#d7dce8" stroke="#a1afca" stroke-width="3" d="M256 89L309 229 303 336 256 371 209 336 203 229Z"/>
 <path id="Canopy" fill="#0c2038" stroke="#50708d" stroke-width="2" d="M256 137L285 218 269 237 243 237 227 218Z"/>
 <path fill="#85a4bb" d="M255 145L230 218 236 221 255 162Z"/>

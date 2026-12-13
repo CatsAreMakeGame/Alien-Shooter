@@ -1012,7 +1012,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid #d5fa74; outline-
 .starred-ships { display: grid; gap: 5px; margin-bottom: 12px; }
 .starred-ships .inventory-subsection { margin: 0; }
 .test-ship-favorites-divider { border: 0; border-top: 1px solid var(--line); margin: 0 0 12px; }
-.inventory-tile .test-supernova-icon { width: 88%; height: 88%; }
+.inventory-tile .test-inventory-ship { width: 88%; height: 88%; }
 
 .reward-confetti, .alien-token-reveal {
   position: fixed; z-index: 110; inset: 0; pointer-events: none; margin: auto;
@@ -1599,7 +1599,9 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .test-game .ship-picker .ship-graphic { width: 45px; height: 45px; max-width: 100%; }
 .test-game .craft-grid:not(.recipe-grid) .ship-graphic,
 .test-game .craft-output-slot .ship-graphic { width: 51.75px; height: 51.75px; max-width: 100%; }
-.test-game .ship-picker .test-supernova-icon { width: 48px; height: 48px; }
+.test-game .ship-picker .test-inventory-ship { width: 48px; height: 48px; }
 @media (max-width: 420px) {
   .test-game .craft-grid:not(.recipe-grid) .ship-graphic { width: 40.25px; height: 40.25px; }
 }
+
+.test-game .full-frame-ship { scale: 1.15; object-fit: contain; }
