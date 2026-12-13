@@ -1591,4 +1591,3 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .test-favourites-heading img { width: 16px; height: 16px; object-fit: contain; }
 
 .stage:has(#panel:not([hidden])) #side-notices { position: fixed; z-index: 15; top: 60px; right: 10px; bottom: auto; }
-.bundle-reveal .inventory-tile > small { max-width: 100%; text-align: center; overflow-wrap: anywhere; line-height: 1.05; }
