@@ -142,6 +142,7 @@
   const game = new AG.Game(storage, notify);
   if (testGame) {
     game.enterTesting();
+    $('skip').firstElementChild.textContent = '»';
     document.title = 'Alien Shooter · Test game';
     const brand = $('brand-ship').closest('a');
     brand.href = '?test=1';

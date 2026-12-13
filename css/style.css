@@ -1586,3 +1586,6 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 }
 #panel-body:has(.shop-tabs) { min-height: 0; overflow: auto; scrollbar-gutter: stable; }
 #panel-body .shop-tabs { position: sticky; top: 0; z-index: 4; background: #142928; }
+
+.test-favourites-heading { display: flex; align-items: center; gap: 6px; }
+.test-favourites-heading img { width: 16px; height: 16px; object-fit: contain; }
