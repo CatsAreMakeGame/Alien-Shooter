@@ -6,8 +6,8 @@ Guest progress stays in the browser. Firebase Authentication signs in account ho
 
 1. Open [Firebase Console](https://console.firebase.google.com/) with the Google account that should own the game. Create or select the game's Firebase project. Use the free Spark plan if its quotas suit the game.
 2. In **Authentication → Sign-in method**, enable **Email/Password**. Add `catsaremakegame.github.io` under **Authentication → Settings → Authorized domains**.
-3. In **Firestore Database**, create the default database in production mode. In its **Rules** tab, paste the repository's [firestore.rules](firestore.rules) and publish. If this project already serves other apps, review the combined rules before changing them. You can also deploy these rules to the selected project using `firebase deploy --only firestore:rules --project PROJECT_ID`.
-4. In **Project settings → Your apps**, register a Web app and copy its Firebase web configuration into [js/cloud-config.js](js/cloud-config.js). Use the web app config only. Keep service-account credentials out of the repository. The game keeps using the existing local preview store until the web app configuration is present.
+3. In **Firestore Database**, create the default database in production mode. In its **Rules** tab, paste the repository's [firestore.rules](../firestore.rules) and publish. If this project already serves other apps, review the combined rules before changing them. You can also deploy these rules to the selected project using `firebase deploy --only firestore:rules --project PROJECT_ID`.
+4. In **Project settings → Your apps**, register a Web app and copy its Firebase web configuration into [js/cloud-config.js](../js/cloud-config.js). Use the web app config only. Keep service-account credentials out of the repository. The game keeps using the existing local preview store until the web app configuration is present.
 
 ## Accounts and progress
 

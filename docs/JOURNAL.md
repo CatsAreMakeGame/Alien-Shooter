@@ -1,8 +1,7 @@
 # Project Journal — Alien Shooter
 
-This file is the handover record. If working on this repo in a new session, read
-this first, then `README.md`, then the relevant file under `js/`. It records what
-the game is, why it is structured this way, and exactly what has already been done.
+This journal records the game's development and contains historical setup notes.
+See the [README](../README.md) for the current project overview.
 
 ---
 
