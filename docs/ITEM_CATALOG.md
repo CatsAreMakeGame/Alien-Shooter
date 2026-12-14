@@ -314,25 +314,25 @@ The Alien Event menu opens on 29 November 2026 at 17:00 AEDT. Its 15 quests unlo
 
 ### Christmas Mode
 
-Christmas Mode opens at 10:30 pm AEDT on 14 December 2026. It runs for 60 waves. Enemies wear Santa hats and their hostile projectiles appear as snowballs and travel 20% faster. Jolly Gift Bag rolls are doubled on waves 50 through 60.
+Christmas Mode opens at 10:45 pm AEDT on 14 December 2026. It runs for 60 waves. Enemies wear Santa hats and their hostile projectiles appear as snowballs and travel 20% faster. Jolly Gift Bag rolls are doubled on waves 50 through 60.
 
 Krampus leads wave 60 and uses the standard scaling boss spread. Every eighth projectile is replaced by three glowing credit stealers. Each stealer that hits deducts 10–30 Credits, capped at the pilot’s current balance.
 
 Christmas Mode pays milestones every ten waves. Each block counts enemies killed against enemies deployed. Perfect blocks grant the maximum for every reward available in that block. Other blocks scale guaranteed quantities with kills and roll each optional item independently. Milestones include the run payout.
 
-The test game previews the Christmas update. The rewards screen combines milestone quantities through the final wave (Wave 100 for Endless). During the snow season, Christmas Mode doubles the base quantities of Snowflakes, Snowballs, Snow Crystals, Stockings and Jolly Gift Bags. The trail can drop once per run, even if already owned. A finale is the last wave of a mode or every 50 waves in Endless.
+The test game previews the Christmas update. From this release, wave milestones award one-quarter of their previous Credits and Star Gems, rounded down to whole units per milestone. Run-finish rewards keep their existing amounts. At the Easy Mode finale, the Upgrade Crate and Boost Bundle each have an independent 75% chance to award one item. These rolls replace the guaranteed crate and bundle in the Easy Mode finish pack. The rewards screen combines milestone quantities through the final wave (Wave 100 for Endless). During the snow season, Christmas Mode doubles the base quantities of Snowflakes, Snowballs, Snow Crystals, Stockings and Jolly Gift Bags. The trail can drop once per run, even if already owned. A finale is the last wave of a mode or every 50 waves in Endless.
 
 | Reward | Chance | Quantity and timing |
 | --- | --- | --- |
-| Credits | 100% | Half to all of 500 plus 32 per milestone wave number |
-| Star Gems | 100% | 1 to the displayed wave maximum |
+| Credits | 100% | One-quarter of the kill-scaled amount, rounded down |
+| Star Gems | By milestone | One-quarter of the previous amount, rounded down |
 | Snowflakes | 100% | 1–2 every 10 waves |
 | Snowballs | 100% | 1 every 20 waves |
 | Upgrade Crate / Ship Crate | 35% / 20% | 1–3 each |
 | Boost Bundle / Upgrade Bundle | 50% / 30% | 1–3 each |
 | Snow Crystal / Christmas Stocking | 10% each | 1 each at the finale |
 | Gingerbread / Candy Cane | 25% / 20% | 1 each on Christmas waves 30 and 60 |
-| Jolly Gift Bag | 15%, rising to 30% in Christmas Mode | 1 at the finale and on Christmas wave 50 |
+| Jolly Gift Bag | 5% in Easy, 15% in other standard modes and 30% in Christmas Mode | 1 at the finale and on Christmas wave 50 |
 | Hot Chocolate | 0.15% | 1 on Christmas wave 60 |
 | Christmas Trail | 0.05% | 1 at the first finale of each run |
 
