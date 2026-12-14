@@ -1173,25 +1173,16 @@
       return;
     }
     const wave = mode.id === 'endless' ? 100 : AG.MODES[mode.id];
-    const testPayouts = testGame && mode.id !== 'alienSiege';
+    const siege = mode.id === 'alienSiege';
     let totals;
-    if (christmas || testPayouts) {
+    if (!siege) {
       totals = game.milestoneTotals(mode.id, wave, false);
     } else {
       const upper = game.modeRewardPreview(mode.id, wave);
       const lower = game.modeRewardPreview(mode.id, wave, .6);
       totals = Object.fromEntries(Object.entries(upper).map(([id, max]) =>
         [id, { min: lower[id] ?? 0, max, chance: 1 }]));
-      if (mode.id === 'easy') {
-        for (const [id, [chance, min, max]] of Object.entries(game.easyFinalePool())) {
-          totals[id] = { chance, min, max };
-        }
-      }
-      if (mode.id === 'alienSiege') totals.alienCore = { min: 1, max: 1, chance: .5 };
-      if (mode.id === 'endless') {
-        totals.enemyCrate = { min: 1, max: 10, chance: 1 - .9 ** 9 * .5 };
-        totals.beacon = { min: 1, max: 1, chance: .12 };
-      }
+      totals.alienCore = { min: 1, max: 1, chance: .5 };
     }
     body.append(rewardGrid('Total through Wave ' + wave, totals));
     const seasonal = game.milestoneTotals(mode.id, wave, true);
@@ -1199,7 +1190,7 @@
     let note;
     if (christmas) {
       note = 'Odds show the chance of at least one drop by Wave 60. Clear all enemies in a 10-wave block to earn every maximum for that block.';
-    } else if (testPayouts) {
+    } else if (!siege) {
       note = 'Totals include full playtime bonuses. Odds show the chance of at least one drop.' +
         (mode.id === 'endless' ? ' Hard rewards repeat every 50 waves. Lightning Beacon rolls every 100.' : '');
     } else {
