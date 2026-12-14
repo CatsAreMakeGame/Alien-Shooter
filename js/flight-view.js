@@ -161,9 +161,7 @@
       }));
       for (const id of Object.keys(AG.BASE_SHIPS)) loadSprite(shipPath(id));
       for (const profile of Object.values(exhaustProfiles)) loadSprite(profile.file);
-      if (!AG.testGame) {
-        for (const name of Object.values(enemyRevampArt)) loadSprite(enemyRevampPath(name));
-      }
+      for (const name of Object.values(enemyRevampArt)) loadSprite(enemyRevampPath(name));
       for (const type of Object.keys(ENEMIES)) {
         if (type === 'alienKing') continue;
         this.images['enemies/' + type] = loadSprite(enemyPath(type));
