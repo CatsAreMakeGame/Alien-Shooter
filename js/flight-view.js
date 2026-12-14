@@ -31,13 +31,11 @@
   const supernovaEngines = nozzles([[182, 406], [256, 426], [330, 406]], 36, 60, 66);
   const santaEngines = nozzles([[205, 433], [256, 443], [307, 433]], 28, 33, 43);
   const snowmanEngines = nozzles([[168, 435], [256, 435], [344, 435]], 28, 33, 43);
-  function shipArt(name, emitters, flame, core, inventoryName = name) {
+  function shipArt(name, emitters, flame, core) {
     return {
-      get file() { return AG.itemIconsActive && name !== 'AlienatedSupernova-v1'
+      get file() { return AG.itemIconsActive && !name.startsWith('Alienated')
         ? revamped + 'spaceships/in-game/' + name + '.svg'
         : shipDirectory + 'in-game/' + name + '.svg' + artRevision; },
-      get inventory() { return AG.itemIconsActive ? revamped + 'spaceships/inventory/' + inventoryName + '.svg'
-        : shipDirectory + 'inventory/' + inventoryName + '.svg' + artRevision; },
       viewBox: [0, 0, 512, 512], emitters, flame, core
     };
   }
@@ -70,7 +68,7 @@
     ...pairedArt('leviathan', 'Leviathan', [[186, 391], [256, 391], [326, 391]], '#ffbe68', '#ffe4c0'),
     supernova: shipArt('Supernova', supernovaEngines, '#B9ADF9', '#EEE9FF'),
     supernovaAlien: shipArt('AlienatedSupernova', supernovaEngines, '#8AE86C', '#BBFF94'),
-    supernovaAlienV1: shipArt('AlienatedSupernova-v1', supernovaEngines, '#78CD64', '#D1F8A4', 'AlienatedSupernova'),
+    supernovaAlienV1: shipArt('AlienatedSupernova-v1', supernovaEngines, '#78CD64', '#D1F8A4'),
     santa: shipArt('Santa', santaEngines, '#FFD990', '#FFF2CF'),
     santaAlien: shipArt('AlienatedSanta', santaEngines, '#FFCF69', '#FFF3CE'),
     snowman: shipArt('Snowman', snowmanEngines, '#88DFFF', '#E7FCFF'),
@@ -124,7 +122,7 @@
     return exhaustProfiles[shipByFrame[ship.frame] + 'Alien'];
   }
 
-  function shipGraphic(id, ship = AG.SHIPS[id], artwork = 'inventory') {
+  function shipGraphic(id, ship = AG.SHIPS[id]) {
     const image = document.createElement('img');
     image.className = 'ship-graphic';
     image.setAttribute('aria-hidden', 'true');
@@ -136,13 +134,7 @@
       image.src = shipPath(id, ship);
       return image;
     }
-    if (!profile) image.src = shipPath(id, ship);
-    else if ((!AG.itemIconsActive && !AG.testGame) || artwork === 'flight') image.src = profile.file;
-    else {
-      image.src = profile.inventory;
-      image.classList.add('test-inventory-ship');
-      if (ship.frame !== 'supernova' || !ship.alien) image.classList.add('full-frame-ship');
-    }
+    image.src = profile ? profile.file : shipPath(id, ship);
     return image;
   }
 

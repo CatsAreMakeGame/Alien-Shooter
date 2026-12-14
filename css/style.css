@@ -1650,7 +1650,7 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
     linear-gradient(115deg, #38203d, #181d3c);
   box-shadow: 0 0 14px #ed78964d;
 }
-#enemy-revamp-banner img { filter: drop-shadow(0 0 5px #ffaacb99); }
+#enemy-revamp-banner img { width: clamp(32px, 4.8vw, 44px); filter: drop-shadow(0 0 5px #ffaacb99); }
 #enemy-revamp-banner time { color: #ffd0df; }
 
 #christmas-mode-banner:not([hidden]), .christmas-mode-card {

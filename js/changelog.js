@@ -1,5 +1,5 @@
 window.AG.CHANGELOG = [
-  ["release:itemIcons","Item Icons Revamp\nNew artwork for 21 items and more vibrant ships in flight and inventory, including Alienated variants. Boss artwork stays the same.",null],
+  ["release:itemIcons","Item Icons Revamp\nNew artwork for 21 items and more vibrant in-game ship artwork across the game. Boss artwork stays the same.",null],
   ["2026-12-12T15:14:11.714Z","Crafter shortcut\nRecipe Book is now in the top-right corner beside Close. On narrow screens, tap the book icon.",null],
   ["2026-12-12T15:11:40.017Z","Stable Shop layout\nSpaceship Shop and Premium Shop now keep the same size and position when you switch tabs.",null],
   ["2026-12-12T15:08:46.855Z","Main menu and panel cleanup\nRestored the desktop title and Launch alignment. Index now sits beside Merchant in the last row. Menu buttons, tabs and panel headings have more consistent spacing across screen sizes.",null],
