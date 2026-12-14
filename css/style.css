@@ -435,8 +435,13 @@ input:focus-visible, select:focus-visible { outline: 2px solid #d5fa74; outline-
 #shop-open .menu-icon { animation: shop-hop 4s ease-in-out infinite; }
 @keyframes shop-hop { 0%, 83%, 100% { transform: translateY(0); } 89% { transform: translateY(-5px); } 95% { transform: translateY(1px); } }
 @media (prefers-reduced-motion: reduce) { #shop-open .menu-icon { animation: none; } }
-.mode-carousel { display: grid; grid-auto-flow: column; grid-auto-columns: min(210px, 80%); overflow-x: auto;
-  scroll-snap-type: x mandatory; gap: 10px; padding: 4px 3px 12px; margin-bottom: 8px; }
+.mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.mode-grid .mode-card { grid-template-rows: auto 1fr auto auto; }
+.mode-grid .mode-card h3 { color: #bbf2ff; }
+.milestone-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+.milestone-picker button { flex: 1 0 72px; padding: 7px; }
+.milestone-picker [aria-pressed="true"] { color: #092c25; background: #9bf5cd; }
+@media (max-width: 500px) { .mode-grid { grid-template-columns: 1fr; } }
 .mode-card { scroll-snap-align: start; display: grid; align-content: start; gap: 6px; padding: 12px;
   background: #10212a; border: 1px solid var(--line); border-radius: 9px; }
 .mode-card > * { margin: 0; }
@@ -1667,3 +1672,16 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .christmas-mode-card h3 { display: flex; align-items: center; gap: 8px; color: #fff0cb; }
 .christmas-mode-icon { width: 48px; height: 48px; object-fit: contain; }
 .trident-wave-locked { opacity: .65; filter: grayscale(.6); }
+
+.christmas-mode-card { margin-top: 0; grid-template-columns: 1fr auto; align-items: center; }
+.christmas-mode-card h3, .christmas-mode-card p { grid-column: 1; }
+.christmas-mode-card .mode-card-actions { grid-area: 1 / 2 / 5 / 3; display: grid; }
+.christmas-mode-card .mode-difficulty { display: none; }
+.mode-reward-rows.christmas-rewards li { grid-template-columns: auto minmax(0, 1fr) auto minmax(4ch, auto); }
+.christmas-rewards small { color: #a9dfeb; }
+.christmas-rewards strong { text-align: right; }
+@media (max-width: 500px) {
+  .christmas-mode-card { display: flex; flex-direction: column; align-items: stretch; }
+  .christmas-mode-card .mode-card-actions { display: flex; }
+  .christmas-rewards small { font-size: .72rem; }
+}

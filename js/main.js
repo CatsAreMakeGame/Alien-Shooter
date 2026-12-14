@@ -228,7 +228,6 @@
   const eventArmory = { inventoryTab: 'items', alienEventView: true, grid: Array(9).fill(null) };
   let rewardTab = 'milestone';
   let modeForRewards = '';
-  let modeScroll = 0;
   let snowmanAnimatedFrom = null;
   let snowmanRewardScroll = 0;
   let hitFlashUntil = 0;
@@ -532,6 +531,54 @@
     questDrawer.showModal();
   });
 
+  const releaseBanners = document.querySelectorAll('[data-release-banner]');
+  const bannerSlides = new WeakMap();
+
+  function renderReleaseBanner(banner, clock, launch, now) {
+    if (launch === null) {
+      banner.hidden = false;
+      clock?.removeAttribute('datetime');
+      setText(clock, 'Release on hold');
+      return;
+    }
+    const elapsed = now - launch;
+    if (elapsed < 120000) {
+      banner.hidden = false;
+      if (clock?.tagName === 'TIME') clock.dateTime = new Date(launch).toISOString();
+      setText(clock, elapsed < 0 ? 'In ' + AG.timeRemaining(-elapsed) : 'Now!');
+      return;
+    }
+    if (bannerSlides.get(banner) === launch) return;
+    if (elapsed >= 120650 || banner.hidden || !banner.getClientRects().length ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      banner.hidden = true;
+      return;
+    }
+    bannerSlides.set(banner, launch);
+    const offset = banner.getBoundingClientRect().bottom + 8;
+    const slide = banner.animate(
+      [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-' + offset + 'px)', opacity: 0 }],
+      { duration: 650, easing: 'ease-in', fill: 'forwards' }
+    );
+    slide.onfinish = () => { banner.hidden = true; slide.cancel(); };
+  }
+
+  function renderReleaseBanners(now) {
+    if (testGame) return;
+    const fixedLaunches = { fleet: AG.fleetLaunch, enemyRevamp: AG.enemyRevampLaunch, orbit: AG.orbitLaunch };
+    for (const banner of releaseBanners) {
+      const key = banner.dataset.releaseBanner;
+      const launch = fixedLaunches[key] ?? AG.releaseAt(key);
+      renderReleaseBanner(banner, banner.querySelector('time, #ufo-update-clock'), launch, now);
+    }
+    if (now >= AG.fleetLaunch) {
+      for (const icon of document.querySelectorAll('img[data-fleet-sprite]')) {
+        icon.src = icon.dataset.fleetSprite;
+        delete icon.dataset.fleetSprite;
+      }
+    }
+  }
+
   function renderHUD(now) {
     syncUiScale();
     const snowmanClock = $('snowman-end-clock');
@@ -543,15 +590,7 @@
     setText($('gems'), AG.formatCurrency(game.profile.gems));
     $('gems').title = game.profile.gems.toLocaleString() + ' Star Gems';
     if (!$('home').hidden) {
-      const ufoRelease = AG.releaseAt('ufoUpdate');
-      const untilUfo = ufoRelease - game.now();
-      $('ufo-update-banner').hidden = untilUfo <= -86400000;
-      $('ufo-update-banner').classList.toggle('is-live', untilUfo <= 0);
-      if (!$('ufo-update-banner').hidden) {
-        const clock = $('ufo-update-clock');
-        clock.dateTime = new Date(ufoRelease).toISOString();
-        setText(clock, untilUfo > 0 ? 'Starts in ' + AG.timeRemaining(untilUfo) : 'Now live');
-      }
+      renderReleaseBanners(Date.now());
       $('pilot-profile').hidden = !AG.economyLive(game.now());
       setText($('home-pilot-level'), game.profile.bestPilotLevel.toLocaleString());
       const release = $('update-time');
@@ -574,6 +613,7 @@
         const units = [Math.floor(left / 3600) + 'h', Math.floor(left / 60) % 60 + 'm', left % 60 + 's'];
         setText(passCountdown, 'Opens in ' + units.slice(left >= 3600 ? 0 : 1).join(' '));
       }
+      const updateNow = Date.now();
       const scheduled = [
         ['qualityOfLife', 'Quality of Life Update', 'ui/settings.png'],
         ['alienEventRevamp', 'Alien Event Revamp', 'events/alien.png'],
@@ -583,27 +623,20 @@
         ['hangarRefresh', 'Hangar and Icon Update', 'ui/spaceships.png'],
         ['alienSiege', 'Alien Siege Defense', 'events/alien.png']
       ].map(([key, name, icon]) => ({ key, name, icon, at: AG.releaseAt(key) }))
-        .filter(update => update.at !== null && wallTime < update.at).sort((a, b) => a.at - b.at)[0];
+        .filter(update => update.at !== null && updateNow < update.at + 120000 + 650)
+        .sort((a, b) => a.at - b.at)[0];
       const updateBanner = $('scheduled-update-banner');
-      updateBanner.hidden = !scheduled;
+      if (!scheduled) updateBanner.hidden = true;
       if (scheduled) {
         updateBanner.dataset.update = scheduled.key;
         setText($('scheduled-update-name'), scheduled.name);
         const icon = 'icons/game-icons/vector-icons/' + scheduled.icon;
         if ($('scheduled-update-icon').getAttribute('src') !== icon) $('scheduled-update-icon').src = icon;
-        const seconds = Math.ceil((scheduled.at - wallTime) / 1000);
-        const hours = Math.floor(seconds / 3600);
-        setText($('scheduled-update-clock'), 'In ' + (hours ? hours + 'h ' : '') + Math.floor(seconds / 60) % 60 + 'm ' + seconds % 60 + 's');
+        renderReleaseBanner(updateBanner, $('scheduled-update-clock'), scheduled.at, updateNow);
       }
-      $('christmas-update-banner').hidden = Boolean(scheduled) || wallTime >= AG.SNOW_START;
-      if (wallTime < AG.SNOW_START) {
-        const left = Math.max(0, Math.ceil((AG.SNOW_START - wallTime) / 1000));
-        const hours = Math.floor(left / 3600);
-        const minutes = Math.floor(left / 60) % 60;
-        const clock = left >= 86400 ? Math.floor(hours / 24) + 'd ' + hours % 24 + 'h' :
-          hours + 'h ' + minutes + 'm' + (left <= 43200 ? ' ' + left % 60 + 's' : '');
-        setText(release, 'Starts in ' + clock);
-      }
+      const seasonalLaunch = $('christmas-update-banner');
+      if (scheduled) seasonalLaunch.hidden = true;
+      else renderReleaseBanner(seasonalLaunch, release, AG.SNOW_START, updateNow);
       if (!seasonBanner.hidden) {
         setText($('event-time'), wallTime < AG.EVENT_END ? AG.timeRemaining(AG.EVENT_END - wallTime) + ' left' : 'Event ended');
       }
@@ -1079,26 +1112,63 @@
     { id: 'endless', name: 'Endless', waves: 'Unlimited waves', recommendation: 'Legendary or higher' }
   ];
 
+  function rewardChance(chance) {
+    if (chance < .001) return '??';
+    if (chance === 1) return '100%';
+    return Number((chance * 100).toFixed(3)) + '% chance';
+  }
+
+  function rewardRow(id, min, max, chance) {
+    const row = element('li');
+    const amount = min === max ? String(max) : min + '-' + max;
+    row.append(AG.itemGraphic(id), element('span', AG.itemName(id)));
+    if (chance != null) row.append(element('small', rewardChance(chance)));
+    row.append(element('strong', amount));
+    return row;
+  }
+
   function renderModeRewards(title, mode) {
     setText(title, mode.name + ' rewards');
-    const endless = mode.id === 'endless';
-    const wave = endless ? 100 : AG.MODES[mode.id];
-    body.append(element('p', endless ? 'Preview through wave 100. Rewards continue to scale after that.' :
-      'Preview through wave ' + wave + '.', 'panel-note'));
-    const panels = element('div', '', 'mode-reward-panels');
-    function addRewards(name, totals) {
-      const section = element('section', '', 'mode-reward-section');
-      const rows = element('ul', '', 'mode-reward-rows');
-      for (const [id, count] of Object.entries(totals)) {
-        const row = element('li');
-        row.append(AG.itemGraphic(id), element('span', AG.itemName(id)), element('strong', '0–' + count.toLocaleString()));
-        rows.append(row);
+    if (mode.id === 'christmas') {
+      if (!AG.christmasModeLive()) {
+        body.replaceChildren(button('Back to modes', dismiss));
+        return;
       }
-      section.append(element('h3', name), rows);
-      panels.append(section);
+      const picker = element('div', '', 'milestone-picker');
+      const rows = element('ul', '', 'mode-reward-rows christmas-rewards');
+      const section = element('section', '', 'mode-reward-section');
+      const heading = element('h3');
+      function preview(wave) {
+        heading.textContent = 'Waves ' + (wave - 9) + '–' + wave;
+        rows.replaceChildren();
+        for (const [id, [chance, min, max]] of Object.entries(game.christmasMilestonePool(wave))) {
+          rows.append(rewardRow(id, min, max, chance));
+        }
+        for (const control of picker.children) {
+          control.setAttribute('aria-pressed', String(control.dataset.wave === String(wave)));
+        }
+      }
+      for (let wave = 10; wave <= 60; wave += 10) {
+        const control = button('Wave ' + wave, () => preview(wave));
+        control.dataset.wave = String(wave);
+        picker.append(control);
+      }
+      preview(10);
+      section.append(heading, rows);
+      body.append(picker, element('p', 'Every 10 waves, kills increase guaranteed payouts. Kill every enemy in that block to earn the maximum of every item, including rare drops.', 'panel-note'),
+        section, button('Back to modes', dismiss));
+      return;
     }
-    addRewards('Run and milestone payouts', game.modeRewardPreview(mode.id, wave));
-    body.append(panels, element('p', 'Payouts depend on progress, time played, and how many enemies escape. Enemy drops and random bonuses are extra.', 'panel-note'));
+    const wave = mode.id === 'endless' ? 100 : AG.MODES[mode.id];
+    const totals = game.modeRewardPreview(mode.id, wave);
+    const lower = game.modeRewardPreview(mode.id, wave, .6);
+    const section = element('section', '', 'mode-reward-section');
+    const rows = element('ul', '', 'mode-reward-rows');
+    for (const [id, count] of Object.entries(totals)) {
+      rows.append(rewardRow(id, lower[id] ?? 0, count));
+    }
+    section.append(element('h3', 'Run and milestones through wave ' + wave), rows);
+    body.append(section, element('p', 'Examples for 60%–100% of enemies stopped and full playtime bonuses. Earlier exits and shorter runs pay less. Random drops are extra.', 'panel-note'));
     if (mode.id === 'alienSiege') body.append(element('p', 'Alien Chests drop at triple odds. Every clear has a 50% chance to award 1 Alien Energy Core.', 'panel-note'));
     body.append(button('Back to modes', dismiss));
   }
@@ -1901,11 +1971,10 @@
         open: navigate, refresh: () => drawPanel(true) });
     } else if (panelKind === 'launchMode') {
       setText(title, 'Choose a mode');
-      const modes = element('div', '', 'mode-carousel');
+      const modes = element('div', '', 'mode-grid');
       let christmasCard;
       for (const mode of flightModes) {
         const christmas = mode.id === 'christmas';
-        if (christmas && testGame) continue;
         const siege = mode.id === 'alienSiege';
         if (siege && !AG.siegeModeAvailable(game.now())) continue;
         const card = element('article', '', christmas ? 'mode-card christmas-mode-card' : siege ? 'mode-card mode-card-alien' : 'mode-card');
@@ -1921,20 +1990,18 @@
         if (mode.difficulty) card.append(element('p', mode.difficulty, 'mode-difficulty'));
         card.append(element('p', mode.waves), element('p', 'Recommended ship · ' + mode.recommendation));
         const actions = element('div', '', 'mode-card-actions');
-        actions.append(button(siege ? 'Launch' : 'Launch ' + mode.name, () => {
+        actions.append(button('Launch', () => {
           game.profile.mode = mode.id;
-          modeScroll = 0;
           start();
         }, { primary: true }), button('Rewards', () => {
           modeForRewards = mode.id;
-          modeScroll = modes.scrollLeft;
           navigate('modeRewards');
         }));
         if (christmas && !AG.christmasModeLive()) {
+          actions.lastElementChild.hidden = true;
           actions.firstElementChild.dataset.christmasLaunch = '';
           actions.firstElementChild.disabled = true;
-          actions.lastElementChild.hidden = true;
-          setText(actions.firstElementChild, AG.releaseSchedule.christmas === null ? 'Release on hold' : 'Coming soon');
+          setText(actions.firstElementChild, AG.releaseSchedule.christmas === null ? 'Release on hold' : 'Opens at ' + new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(AG.releaseAt('christmas')));
         }
         actions.lastElementChild.dataset.modeRewards = mode.id;
         actions.lastElementChild.setAttribute('aria-label', mode.name + ' rewards');
@@ -1942,20 +2009,8 @@
         if (christmas) christmasCard = card;
         else modes.append(card);
       }
-      modes.tabIndex = 0;
-      modes.addEventListener('wheel', event => {
-        if (modes.scrollWidth <= modes.clientWidth || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-        event.preventDefault();
-        const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? modes.clientWidth : 1;
-        modes.scrollLeft += event.deltaY * scale;
-      }, { passive: false });
-      modes.setAttribute('aria-label', 'Flight modes, scroll sideways');
-      const arrows = element('div', '', 'home-actions');
-      arrows.append(button('← Previous', () => modes.scrollBy({ left: -215, behavior: 'smooth' })),
-        button('Next →', () => modes.scrollBy({ left: 215, behavior: 'smooth' })), button('Back', dismiss));
-      body.append(modes, arrows);
       if (christmasCard) body.append(christmasCard);
-      modes.scrollLeft = modeScroll;
+      body.append(modes, button('Back', dismiss));
     } else if (panelKind === 'modeRewards') {
       renderModeRewards(title, flightModes.find(mode => mode.id === modeForRewards));
     } else if (panelKind === 'settings') {
@@ -2530,6 +2585,7 @@
     }
     const dt = Math.min(0.05, (now - previous) / 1000);
     previous = now;
+    if (panelKind === 'launchMode' && AG.christmasModeLive() && body.querySelector('[data-christmas-launch]')) drawPanel(true);
     const wallTime = Date.now();
     if ((panelKind === 'alienEvent' && !AG.eventActive(game.now())) ||
         (panelKind === 'christmasEvent' && !AG.snowSeason(game.now()))) showHome();
@@ -2650,105 +2706,6 @@
   game.syncAlienCrafterPermits();
   if (AG.contentActive(game.now())) game.updateGiftProgress();
   $('brand-ship').append(AG.shipGraphic('scout'));
-  if (!testGame) {
-    const fleetBanner = $('fleet-banner');
-    function updateFleetBanner() {
-      const remaining = AG.fleetLaunch - Date.now();
-      fleetBanner.hidden = remaining <= 0;
-      if (remaining > 0) {
-        setText($('fleet-clock'), 'In ' + AG.timeRemaining(remaining));
-        setTimeout(updateFleetBanner, Math.min(1000, remaining));
-        return;
-      }
-      // Refresh already mounted menus without restarting a flight or touching saves.
-      for (const icon of document.querySelectorAll('img[data-fleet-sprite]')) {
-        icon.src = icon.dataset.fleetSprite;
-        delete icon.dataset.fleetSprite;
-      }
-    }
-    updateFleetBanner();
-    const enemyBanner = $('enemy-revamp-banner');
-    const enemyClock = $('enemy-revamp-clock');
-    const enemyBannerExpires = AG.enemyRevampLaunch + 120000;
-    function updateEnemyRevampBanner() {
-      const now = Date.now();
-      const remaining = AG.enemyRevampLaunch - now;
-      const untilExit = enemyBannerExpires - now;
-      if (untilExit <= 0) {
-        if (enemyBanner.hidden || untilExit < -1000 || !enemyBanner.getClientRects().length ||
-            matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          enemyBanner.hidden = true;
-          return;
-        }
-        const offset = enemyBanner.getBoundingClientRect().bottom + 8;
-        const slide = enemyBanner.animate(
-          [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-' + offset + 'px)', opacity: 0 }],
-          { duration: 650, easing: 'ease-in', fill: 'forwards' }
-        );
-        slide.onfinish = () => { enemyBanner.hidden = true; slide.cancel(); };
-        return;
-      }
-      enemyBanner.hidden = false;
-      setText(enemyClock, remaining > 0 ? 'In ' + AG.timeRemaining(remaining) : 'Now!');
-      setTimeout(updateEnemyRevampBanner, remaining > 0 ? Math.min(1000, remaining) : untilExit);
-    }
-    updateEnemyRevampBanner();
-    const christmasBanner = $('christmas-mode-banner');
-    const christmasClock = $('christmas-mode-clock');
-    function updateChristmasModeBanner() {
-      christmasBanner.hidden = false;
-      if (AG.releaseSchedule.christmas === null) {
-        christmasClock.removeAttribute('datetime');
-        setText(christmasClock, 'Release on hold');
-        return;
-      }
-      const remaining = AG.releaseAt('christmas') - Date.now();
-      christmasClock.dateTime = AG.releaseSchedule.christmas;
-      setText(christmasClock, remaining > 0 ? 'In ' + AG.timeRemaining(remaining) : 'Now live · 60 waves');
-      if (remaining > 0) setTimeout(updateChristmasModeBanner, Math.min(1000, remaining));
-      else if (panelKind === 'launchMode' && body.querySelector('[data-christmas-launch]')) drawPanel(true);
-    }
-    updateChristmasModeBanner();
-    const banner = $('orbit-banner');
-    const clock = $('orbit-clock');
-    const seenKey = 'alien-shooter.orbit-20261213-2020.' + (cloudAuth.getState().uid || 'guest');
-    let seen = false;
-    try { seen = localStorage.getItem(seenKey) === 'yes'; } catch {}
-    let elapsed = 0;
-    let previousFrame;
-    function updateOrbitBanner(now) {
-      const remaining = AG.orbitLaunch - Date.now();
-      banner.hidden = remaining <= 0;
-      if (remaining <= 0) return;
-      if (!seen && elapsed < 2000) {
-        if (document.hidden || !atMainMenu() || !banner.getClientRects().length) {
-          previousFrame = undefined;
-          setTimeout(() => requestAnimationFrame(updateOrbitBanner), 150);
-          return;
-        }
-        elapsed += previousFrame == null ? 0 : Math.min(100, now - previousFrame);
-        previousFrame = now;
-        banner.classList.add('time-change');
-        const minute = 30 - Math.floor(elapsed / 200);
-        const label = '8:' + minute + ' pm';
-        if (clock.textContent !== label) {
-          setText(clock, label);
-          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            clock.animate([{ transform: 'translateY(-5px)', opacity: .45 }, { transform: 'translateY(0)', opacity: 1 }], 150);
-          }
-        }
-        if (elapsed < 2000) return requestAnimationFrame(updateOrbitBanner);
-        try { localStorage.setItem(seenKey, 'yes'); } catch {}
-        banner.classList.add('time-set');
-        setTimeout(updateOrbitBanner, Math.min(950, remaining));
-        return;
-      }
-      banner.classList.remove('time-change', 'time-set');
-      setText(clock, '8:20 pm · ' + AG.timeRemaining(remaining));
-      setTimeout(updateOrbitBanner, Math.min(1000, remaining));
-    }
-    requestAnimationFrame(updateOrbitBanner);
-  }
   refreshRecord();
   syncAudio();
   loading.hidden = true;

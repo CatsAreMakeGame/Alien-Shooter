@@ -297,7 +297,7 @@ The Alien Event menu opens on 29 November 2026 at 17:00 AEDT. Its 15 quests unlo
 ## Christmas 2026
 
 - The Christmas event runs from midnight AEDT on 1 December 2026 until midnight AEDT on 1 January 2027. Alien Event's ended banner disappears at noon AEDT on 1 December.
-- A **Snowball** is crafted only in the Crafter, using nine Snowflakes. Use one Snowball at a time in Build the Snowman until 50% progress (75 Snowballs), then use one or all available Snowballs. Christmas milestone waves award 27 Snowflakes before the usual escape adjustment, alongside existing seasonal drops. The giant snowman grows from the bottom up, using 50 Snowballs for each of its three sections. Completing it takes 150 Snowballs, made from 1,350 Snowflakes.
+- A **Snowball** is available at Christmas Mode milestones or crafted in the Crafter, using nine Snowflakes. Use one Snowball at a time in Build the Snowman until 50% progress (75 Snowballs), then use one or all available Snowballs. Christmas milestone waves award 27 Snowflakes before the usual escape adjustment, alongside existing seasonal drops. The giant snowman grows from the bottom up, using 50 Snowballs for each of its three sections. Completing it takes 150 Snowballs, made from 1,350 Snowflakes.
 - Each reached snowman milestone has its own Claim button. Claim All Rewards collects every reached milestone that has not been claimed. Milestones already paid out in older saves are marked claimed. Standard 10% milestones award one Jolly Gift Bag. At 25% and 75% the reward includes two bags, at 50% it includes five, and at 100% it includes ten and the Godly **Snowman** spaceship.
 - **Santa** is Mythical with 193.5 hull, 435.6 movement speed, 4.5 base damage, a 0.185-second firing interval, three engines, and a 150% energy cap. The Christmas Stocking has a 0.5% chance to give Santa.
 - **Alien Crafter** is an Exclusive item automatically awarded on every completion of Alien Battle Pass quest 10, including prior clears and replays. Right-click the item in Inventory and select Use to permanently unlock the Alien Recipes tab in the Crafter. The item remains in Inventory and its action then reads Already used. Earned Alien Event rewards can still be collected from Pilot Profile after the event ends.
@@ -314,6 +314,24 @@ The Alien Event menu opens on 29 November 2026 at 17:00 AEDT. Its 15 quests unlo
 
 ### Christmas Mode
 
-The Christmas Mode release is on hold. It runs for 60 waves. Enemies wear Santa hats and their hostile projectiles appear as snowballs and travel 20% faster. Jolly Gift Bag rolls are doubled on waves 50 through 60.
+Christmas Mode opens at 10:30 pm AEDT on 14 December 2026. It runs for 60 waves. Enemies wear Santa hats and their hostile projectiles appear as snowballs and travel 20% faster. Jolly Gift Bag rolls are doubled on waves 50 through 60.
 
 Krampus leads wave 60 and uses the standard scaling boss spread. Every eighth projectile is replaced by three glowing credit stealers. Each stealer that hits deducts 10–30 Credits, capped at the pilot’s current balance.
+
+Christmas Mode pays milestones every ten waves. Each block counts enemies killed against enemies deployed. Perfect blocks grant the maximum of all 15 rewards. Other blocks scale guaranteed quantities with kills and roll each optional item independently. Milestones include the run payout.
+
+| Reward | Chance | Quantity |
+| --- | --- | --- |
+| Credits | 100% | Half to all of 500 plus 32 per milestone wave number |
+| Star Gems | 100% | 1 to the displayed wave maximum |
+| Snowflakes | 100% | 14–27 |
+| Snowballs | 100% | 1–3 |
+| Upgrade Crate / Ship Crate | 35% / 20% | 1–3 each |
+| Boost Bundle / Upgrade Bundle | 50% / 30% | 1–3 each |
+| Snow Crystal / Christmas Stocking | 10% each | 1–3 each |
+| Gingerbread / Candy Cane | 25% / 20% | 1–3 each |
+| Jolly Gift Bag | 15%, rising to 30% at 50 and 60 | 1–3 |
+| Hot Chocolate | 0.15% | 1 |
+| Christmas Trail | 0.05% | 1 |
+
+Scheduled update banners show **Now!** for two minutes at release, then slide upward. For new banners, add a `data-release-banner` attribute with the release manifest key and include a `time` element. Reduced motion uses an immediate hide after two minutes.
