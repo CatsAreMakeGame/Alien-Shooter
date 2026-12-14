@@ -7,14 +7,15 @@
   const MOVE = { arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0],
     arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1] };
   const MODE_PAYOUT_SCALE = { hard: 1, alienSiege: 1.4 };
-  // Test game only. Finish pay scales with progress and playtime. Item rolls require cleared waves.
-  const TEST_PAYOUTS = AG.testGame ? {
+  // Finish pay scales with progress and playtime. Item rolls require cleared waves.
+  const MODE_PAYOUTS = {
     easy:      { finish: { credit: 800, gem: 3 }, gift: .05 },
     medium:    { finish: { credit: 1500, gem: 5 }, gift: .10 },
     hard:      { finish: { credit: 2800, gem: 8 }, gift: .15 },
     endless:   { finish: { credit: 2800, gem: 8 }, gift: .15 },
     christmas: { finish: {}, gift: .30 }
-  } : {};
+  };
+  const livePayouts = mode => AG.christmasModeLive() ? MODE_PAYOUTS[mode] : undefined;
   const FLIGHT_LANE = HEIGHT - 58;
   const DROP_FALL_AGE = 16;
   const DROP_FLASH_DURATION = 3;
@@ -307,7 +308,7 @@
         if (mode !== 'endless' || wave === 50) pool.christmasTrail = [.0005, 1, 1];
       }
       if (finale || (christmas && wave === 50)) {
-        const chance = TEST_PAYOUTS[mode]?.gift ?? (mode === 'easy' ? .05 : AG.CHRISTMAS_DROPS.jollyGiftBag.milestone * amount);
+        const chance = livePayouts(mode)?.gift ?? (mode === 'easy' ? .05 : AG.CHRISTMAS_DROPS.jollyGiftBag.milestone * amount);
         pool.jollyGiftBag = [chance, amount, amount];
       }
       return pool;
@@ -321,7 +322,7 @@
       return Math.floor(AG.christmasModeLive() && (id === 'credit' || id === 'gem') ? amount / 4 : amount);
     }
 
-    testMilestonePool(mode, wave) {
+    modeMilestonePool(mode, wave) {
       // Endless repeats Hard's five milestones. Its rare rolls use the actual wave.
       const mark = mode === 'endless' ? (wave - 1) % 50 + 1 : wave;
       const christmas = mode === 'christmas';
@@ -369,27 +370,6 @@
       return pool;
     }
 
-    christmasMilestonePool(wave) {
-      const base = this.waveMilestoneRewards(wave, 'christmas');
-      const credits = base.credit + 500;
-      const gems = (base.gem ?? 0) + (wave % 30 === 0 ? 1 : 2);
-      const seasonal = AG.CHRISTMAS_DROPS;
-      // Each entry gives the roll probability and the inclusive quantity bounds.
-      return {
-        credit: [1, this.milestoneQuantity('credit', Math.floor(credits / 2)), this.milestoneQuantity('credit', credits)],
-        ...(gems >= 4 ? { gem: [1, 0, this.milestoneQuantity('gem', gems)] } : {}),
-        upgradeCrate: [.35, 1, 3],
-        shipCrate: [.2, 1, 3],
-        boostBundle: [.5, 1, 3],
-        upgradeBundle: [.3, 1, 3],
-        ...(wave % 30 === 0 ? {
-          gingerbread: [seasonal.gingerbread.milestone, 1, 1],
-          candyCane: [seasonal.candyCane.milestone, 1, 1]
-        } : {}),
-        ...(wave === AG.MODES.christmas ? { hotChocolate: [seasonal.hotChocolate.snowfall, 1, 1] } : {})
-      };
-    }
-
     rollMilestonePool(pool, rate, perfect) {
       const rewards = {};
       for (const [id, [chance, min, max]] of Object.entries(pool)) {
@@ -406,7 +386,7 @@
       const targets = deployed - (stats.previousMilestoneSpawns ?? 0);
       const kills = stats.christmasKills ?? 0;
       const rate = targets > 0 ? clamp(kills / targets, 0, 1) : 0;
-      const rewards = AG.testGame ? this.testMilestonePool('christmas', wave) : this.christmasMilestonePool(wave);
+      const rewards = this.modeMilestonePool('christmas', wave);
       this.rollMilestonePool(rewards, rate, rate === 1);
       this.rollMilestonePool(this.seasonalMilestonePool('christmas', wave), rate, rate === 1);
       stats.previousMilestoneSpawns = deployed;
@@ -416,14 +396,14 @@
 
     milestoneTotals(mode, lastWave, seasonal) {
       const totals = {};
-      if (!seasonal && TEST_PAYOUTS[mode]) {
+      if (!seasonal && livePayouts(mode)) {
         for (const [id, amount] of Object.entries(this.runFinishRewards(lastWave, mode, lastWave * 3))) {
           totals[id] = { chance: 1, min: amount, max: amount };
         }
       }
       for (let wave = 10; wave <= lastWave; wave += 10) {
         const pool = seasonal ? this.seasonalMilestonePool(mode, wave) :
-          TEST_PAYOUTS[mode] ? this.testMilestonePool(mode, wave) : this.christmasMilestonePool(wave);
+          this.modeMilestonePool(mode, wave);
         for (const [id, [chance, min, max]] of Object.entries(pool)) {
           const total = totals[id] ??= { chance: 0, min: 0, max: 0 };
           // Independent rolls. Optional items can drop at just one of the milestones.
@@ -449,7 +429,7 @@
       const progress = Math.min(mode === 'endless' ? 1000 : 1, wave / (mode === 'endless' ? 50 : AG.MODES[mode]));
       const timeFactor = Math.min(1, activeSeconds / Math.max(30, wave * 3));
       const scale = MODE_PAYOUT_SCALE[mode] ?? 1;
-      return Object.fromEntries(Object.entries(TEST_PAYOUTS[mode]?.finish ?? packs[mode] ?? packs.hard)
+      return Object.fromEntries(Object.entries(livePayouts(mode)?.finish ?? packs[mode] ?? packs.hard)
         .map(([id, count]) => [id, Math.floor(count * progress * timeFactor * scale)])
         .filter(([, count]) => count > 0));
     }
@@ -493,8 +473,8 @@
       const queue = (rewards, milestone = false) => this.queueRewards(Object.fromEntries(Object.entries(rewards)
         .map(([id, quantity]) => [id, milestone ? this.milestoneQuantity(id, quantity * rate) : Math.floor(quantity * rate)])
         .filter(([, quantity]) => quantity > 0)), false);
-      if (TEST_PAYOUTS[mode]) {
-        this.rollMilestonePool(this.testMilestonePool(mode, wave), rate, false);
+      if (livePayouts(mode)) {
+        this.rollMilestonePool(this.modeMilestonePool(mode, wave), rate, false);
         this.rollMilestonePool(this.seasonalMilestonePool(mode, wave), rate, false);
       } else {
         queue(this.waveMilestoneRewards(wave, this.run.mode), true);
