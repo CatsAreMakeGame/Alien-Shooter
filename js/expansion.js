@@ -2,7 +2,7 @@
   'use strict';
   const AG = window.AG;
   const { Game, SHIPS, BOSSES, BOOSTS, ITEMS, WIDTH, HEIGHT, MAX_WAVE, clamp } = AG;
-  const MODES = { easy: 20, medium: 30, hard: 50, endless: MAX_WAVE, alienSiege: 30 };
+  const MODES = { easy: 20, medium: 30, hard: 50, endless: MAX_WAVE, alienSiege: 30, christmas: 60 };
   const ADMIN_PRESET_SHIPS = ['supernova', 'singularity', 'snowman'];
   const EVENT_END = Date.parse('2026-12-01T00:00:00+11:00');
   const MATERIALS = {
@@ -139,7 +139,7 @@
   const eventActive = (time = Date.now()) => time < EVENT_END;
   const siegeModeAvailable = (time = Date.now()) => eventActive(time) && AG.siegeLive(time);
   const mainBoss = (wave, mode) => wave >= 10 && wave % 10 === 0 ?
-    mode === 'alienSiege' && wave === 30 ? 'alienKing' : Object.keys(BOSSES)[Math.min(wave / 10 - 1, 4)] : null;
+    mode === 'christmas' && wave === 60 ? 'krampus' : mode === 'alienSiege' && wave === 30 ? 'alienKing' : Object.keys(BOSSES)[Math.min(wave / 10 - 1, 4)] : null;
 
   function crateRoll(crate, random = Math.random) {
     let value = random() * 100;
@@ -416,7 +416,7 @@
 
     canContinue() {
       const saved = this.profile.checkpoint;
-      return !this.testing && Boolean(saved && !this.isShipLocked(saved.shipId) && Object.hasOwn(MODES, saved.mode) && Number.isInteger(saved.wave) &&
+      return !this.testing && Boolean(saved && (saved.mode !== 'christmas' || AG.christmasModeLive()) && !this.isShipLocked(saved.shipId) && Object.hasOwn(MODES, saved.mode) && Number.isInteger(saved.wave) &&
         saved.wave >= 1 && (saved.wave < MODES[saved.mode] ||
           (saved.wave === MODES[saved.mode] && Number.isFinite(saved.breakTime))) && this.profile.unlocked.includes(saved.shipId) &&
         saved.player?.hp > 0 && saved.stats?.bossKills && Array.isArray(saved.drops) && Array.isArray(saved.allies));

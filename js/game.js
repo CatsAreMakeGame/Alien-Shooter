@@ -143,7 +143,7 @@
     }
 
     start(mode = this.profile.mode, shipId = this.profile.ship, beginFirst = true) {
-      if (this.isShipLocked(shipId)) return false;
+      if (this.isShipLocked(shipId) || (mode === 'christmas' && !AG.christmasModeLive())) return false;
       const ship = SHIPS[shipId];
       this.releaseInput();
       this.run = {
@@ -346,11 +346,12 @@
         if (this.random() < .5) queue({ enemyCrate: Math.max(1, Math.round(scale)) });
         if (this.random() < .12) queue({ beacon: 1 });
       } else if (this.run.mode === 'endless' && this.random() < .1) queue({ enemyCrate: 1 });
-      if (AG.snowSeason(this.now())) {
+      if (AG.snowSeason(this.now()) || this.run.mode === 'christmas') {
         // Seasonal construction materials are guaranteed at milestone clears.
         queue({ snowflake: 27 });
         for (const [id, odds] of Object.entries(AG.CHRISTMAS_DROPS)) {
-          if (odds.milestone && this.random() < odds.milestone) queue({ [id]: 1 });
+          const multiplier = id === 'jollyGiftBag' && this.run.mode === 'christmas' && wave >= 50 && wave <= 60 ? 2 : 1;
+          if (odds.milestone && this.random() < odds.milestone * multiplier) queue({ [id]: 1 });
         }
       }
       if (AG.qolActive(this.now()) && (wave === 10 || wave === 20)) {
@@ -1200,8 +1201,13 @@
       if (used) this.save();
     }
 
+    flightSlotItem(index) {
+      if (!this.run?.ufo) return this.profile.boostSlots[index];
+      return AG.christmasModeLive() && index === 0 && this.profile.boostSlots.includes('goldenTrident') ? 'goldenTrident' : '';
+    }
+
     canUseBoost(type) {
-      if (this.run?.ufo && !this.canVisitBase()) return false;
+      if (this.run?.ufo && !this.canVisitBase() && (type !== 'goldenTrident' || !this.flightSlotItem(0))) return false;
       if (type === 'alienSerum' || type === 'energyCore' || type === 'snowflake') {
         const run = this.run;
         if (!run || run.practice || run.player.hp <= 0 || !this.itemCount(type)) return false;
@@ -1839,9 +1845,15 @@
         const angle = aim + sweep + offset * spread;
         const shotSpeed = enemy.type === 'prism' && index % 2 ? speed * 1.32 :
           enemy.type === 'nexus' && index % 2 ? speed * .72 : speed;
-        hostile.push({ owner: enemy, x: enemy.x, y: enemy.y + 4, size: 6, vx: Math.cos(angle) * shotSpeed,
-          vy: Math.sin(angle) * shotSpeed, damage: Math.round((boss ? 12 + boss.tier : 9) * (enemy.damageScale ?? this.run.diff.damage)),
-          color: ENEMIES[enemy.type].color, source: (boss?.name ?? enemy.type) + ' fire', splitIn: enemy.type === 'prism' && index % 2 === 0 ? .53 : null });
+        if (enemy.type === 'krampus') enemy.shotsFired = (enemy.shotsFired ?? 0) + 1;
+        const creditStealer = enemy.type === 'krampus' && enemy.shotsFired % 8 === 0;
+        for (const deviation of creditStealer ? [-.115, 0, .115] : [0]) {
+          hostile.push({ owner: enemy, x: enemy.x, y: enemy.y + 4, size: 6,
+            vx: Math.cos(angle + deviation) * shotSpeed, vy: Math.sin(angle + deviation) * shotSpeed,
+            damage: Math.round((boss ? 12 + boss.tier : 9) * (enemy.damageScale ?? this.run.diff.damage)),
+            color: ENEMIES[enemy.type].color, source: (boss?.name ?? enemy.type) + ' fire', creditStealer,
+            splitIn: enemy.type === 'prism' && index % 2 === 0 ? .53 : null });
+        }
       }
     }
 
@@ -2463,7 +2475,7 @@
       this.updatePlayerShots(dt);
       const run = this.run;
       const fragments = [];
-      const hostileTravel = dt * (this.boostCount('hotChocolate') ? .5 : 1);
+      const hostileTravel = dt * (run.mode === 'christmas' ? 1.2 : 1) * (this.boostCount('hotChocolate') ? .5 : 1);
       // Resolve the whole volley before hull protection applies to the next simulation step.
       const projectileImpact = { protectHull: run.player.invulnerable > 0 };
       run.hostile = run.hostile.filter(shot => {
@@ -2483,6 +2495,14 @@
           return false;
         }
         if (touches(shot, run.player)) {
+          if (shot.creditStealer) {
+            const stolen = Math.min(this.credits, 10 + Math.floor(this.random() * 21));
+            if (stolen > 0) {
+              this.profile.credits -= stolen;
+              this.notify('upgrade', 'Krampus stole ' + stolen + ' Credits');
+              this.save();
+            }
+          }
           if (shot.tendril) {
             const hull = run.player.hp;
             this.hurt(shot.damage, shot.source, { damageOverTime: true });
@@ -2612,9 +2632,10 @@
       if ((siegeChest || AG.alienChestEvent(cosmeticTime)) && this.rollLoot(chestOdds)) {
         this.dropItem('fieldChest', enemy.x - 42, enemy.y + 15);
       }
-      if (AG.snowSeason(cosmeticTime)) {
+      if (AG.snowSeason(cosmeticTime) || run.mode === 'christmas') {
         for (const [id, odds] of Object.entries(AG.CHRISTMAS_DROPS)) {
-          if (odds.enemy && this.rollLoot(odds.enemy)) this.dropItem(id, enemy.x, enemy.y - 18, 1, true);
+          const multiplier = id === 'jollyGiftBag' && run.mode === 'christmas' && run.wave >= 50 && run.wave <= 60 ? 2 : 1;
+          if (odds.enemy && this.rollLoot(odds.enemy * multiplier)) this.dropItem(id, enemy.x, enemy.y - 18, 1, true);
         }
       }
       const updateLive = AG.contentActive();
@@ -2704,7 +2725,8 @@
       for (let i = 0; i < flakes; i++) add('snowflake', i * .16, 12, stackSize());
       for (let i = 0; i < snowballs; i++) add('snowball', 1 + 4 * i / snowballs, 16, stackSize());
       for (const [id, odds] of Object.entries(AG.CHRISTMAS_DROPS)) {
-        if (odds.snowfall && this.random() < odds.snowfall) add(id, 3.8, SHIPS[id] ? 20 : 18);
+        const multiplier = id === 'jollyGiftBag' && run.mode === 'christmas' && run.wave >= 50 && run.wave <= 60 ? 2 : 1;
+        if (odds.snowfall && this.random() < odds.snowfall * multiplier) add(id, 3.8, SHIPS[id] ? 20 : 18);
       }
       this.notify('upgrade', isBlizzard ? 'Blizzard! Catch stacks of Snowflakes and Snowballs' : 'Snowfall · Catch the winter drops');
       return true;

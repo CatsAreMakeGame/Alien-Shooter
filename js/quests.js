@@ -339,7 +339,7 @@
 
     canFireCoreWeapon() {
       const run = this.run;
-      if (!run || !AG.questsActive(this.now())) return false;
+      if (!run || !AG.questsActive(this.now()) || (run.ufo && (!AG.christmasModeLive() || run.wave < 50))) return false;
       if (run.wave === 50) {
         return ['playing', 'intermission'].includes(this.state) && !run.tridentWave50Used && !this.coreBoss()?.coreCharged;
       }

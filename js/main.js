@@ -709,13 +709,15 @@
     setText($('mind-countdown'), run.serumAim ? 'Alien Mind Serum · Select an enemy' : !run.ship.mindControl ? '' :
       run.mindCooldown > 0 ? 'Mind control · ' + Math.ceil(run.mindCooldown) + 's' : 'Mind control · Ready');
     for (let i = 0; i < 3; i++) {
-      const id = game.profile.boostSlots[i];
+      const id = game.flightSlotItem(i);
       const slot = $('flight-boost-' + i);
-      slot.hidden = Boolean(run.ufo);
+      slot.hidden = Boolean(run.ufo && !id);
+      const waveLocked = run.ufo && id === 'goldenTrident' && run.wave < 50;
+      slot.classList.toggle('trident-wave-locked', Boolean(waveLocked));
       const ready = game.boostSlotOpen(i);
       slot.disabled = Boolean(panelKind) || !ready || !id || !game.canUseBoost(id);
       const cooldown = game.itemCooldownsSkipped() ? 0 : id === 'snowCrystal' ? run.snowCooldown : id === 'goldenTrident' ? (run.wave === 50 ? 0 : run.tridentCooldown) : id === 'alienSerum' ? run.serumCooldown : (run.shieldCooldowns[id] ?? 0);
-      const caption = !ready ? 'Lv ' + [1, 5, 10][i] : cooldown > 0 ? Math.ceil(cooldown) + 's' : id ? '×' + game.itemCount(id) : 'Empty';
+      const caption = waveLocked ? 'Wave 50' : !ready ? 'Lv ' + [1, 5, 10][i] : cooldown > 0 ? Math.ceil(cooldown) + 's' : id ? '×' + game.itemCount(id) : 'Empty';
       if (slot.dataset.item !== (ready ? id : 'locked')) {
         slot.dataset.item = ready ? id : 'locked';
         const lock = element('img', '', 'boost-lock');
@@ -724,7 +726,7 @@
         slot.replaceChildren(...(!ready ? [lock] : id ? [AG.itemGraphic(id)] : []), element('small'));
       }
       setText(slot.lastElementChild, caption);
-      const name = ready ? (AG.ITEMS[id]?.name ?? 'Empty item slot') : 'Unlocks at pilot level ' + [1, 5, 10][i];
+      const name = waveLocked ? 'Golden Trident unlocks at Wave 50' : ready ? (AG.ITEMS[id]?.name ?? 'Empty item slot') : 'Unlocks at pilot level ' + [1, 5, 10][i];
       slot.title = name;
       slot.setAttribute('aria-label', name);
     }
@@ -832,7 +834,8 @@
 
   function start() {
     if (reloading || accountBusy || game.state === 'switching') return;
-    if (game.profile.mode === 'alienSiege' && !AG.siegeModeAvailable(game.now())) {
+    if ((game.profile.mode === 'alienSiege' && !AG.siegeModeAvailable(game.now())) ||
+        (game.profile.mode === 'christmas' && !AG.christmasModeLive())) {
       open('launchMode');
       return;
     }
@@ -1069,6 +1072,7 @@
 
   const flightModes = [
     { id: 'alienSiege', name: 'Alien Siege Defense', difficulty: 'Very Hard', waves: '30 waves · Alienated fleet', recommendation: 'Legendary or higher' },
+    { id: 'christmas', name: 'Christmas Mode', difficulty: 'Festive challenge', waves: '60 waves · Krampus finale', recommendation: 'Legendary or higher' },
     { id: 'easy', name: 'Easy', waves: '20 waves', recommendation: 'Common or higher' },
     { id: 'medium', name: 'Medium', waves: '30 waves', recommendation: 'Rare or higher' },
     { id: 'hard', name: 'Hard', waves: '50 waves', recommendation: 'Epic or higher' },
@@ -1790,7 +1794,7 @@
             AG.orbitLive() ? 'Plasma Cannon (2) · 100% energy for 600 base damage. At 300% or more, hold right-click and press 2 to spend 300% energy. After 0.5s, time slows by half. Charge for 3s, then fire for 4s and clear the wave with a shockwave. Movement locks until the blast. Cooldown: 1s.' :
             'Plasma Cannon (2) · 100% energy for a 600 base damage blast. At exactly 300%, hold E and press 2 to spend all energy on a three-second beam that clears the wave. Each ability has a one-second cooldown.',
             'At 100%, 200% and 300% energy, stats scale to 1.2×, 1.4× and 1.6×. The 1.6× bonus holds down to 285% after reaching 300%.');
-          limits.push('The UFO uses its own abilities in place of boost slots.');
+          limits.push(AG.christmasModeLive() ? 'The UFO can equip the Golden Trident in its only flight item slot. Use it from Wave 50 with 3 or the slot button.' : 'The UFO uses its own abilities in place of boost slots.');
         }
         limits.push('The UFO has no Ultimate slot and cannot be alienated.');
       }
@@ -1898,12 +1902,21 @@
     } else if (panelKind === 'launchMode') {
       setText(title, 'Choose a mode');
       const modes = element('div', '', 'mode-carousel');
+      let christmasCard;
       for (const mode of flightModes) {
+        const christmas = mode.id === 'christmas';
+        if (christmas && testGame) continue;
         const siege = mode.id === 'alienSiege';
         if (siege && !AG.siegeModeAvailable(game.now())) continue;
-        const card = element('article', '', siege ? 'mode-card mode-card-alien' : 'mode-card');
+        const card = element('article', '', christmas ? 'mode-card christmas-mode-card' : siege ? 'mode-card mode-card-alien' : 'mode-card');
         const heading = element('h3', mode.name);
         if (siege) AG.menuIcon(heading, 'alienSiege');
+        if (christmas) {
+          const icon = element('img', '', 'christmas-mode-icon');
+          icon.src = 'icons/game-icons/spaceships/enemies/revamp/Krampus.svg';
+          icon.alt = '';
+          heading.prepend(icon);
+        }
         card.append(heading);
         if (mode.difficulty) card.append(element('p', mode.difficulty, 'mode-difficulty'));
         card.append(element('p', mode.waves), element('p', 'Recommended ship · ' + mode.recommendation));
@@ -1917,10 +1930,16 @@
           modeScroll = modes.scrollLeft;
           navigate('modeRewards');
         }));
+        if (christmas && !AG.christmasModeLive()) {
+          actions.firstElementChild.dataset.christmasLaunch = '';
+          actions.firstElementChild.disabled = true;
+          setText(actions.firstElementChild, 'Opens at 9:45 pm AEDT');
+        }
         actions.lastElementChild.dataset.modeRewards = mode.id;
         actions.lastElementChild.setAttribute('aria-label', mode.name + ' rewards');
         card.append(actions);
-        modes.append(card);
+        if (christmas) christmasCard = card;
+        else modes.append(card);
       }
       modes.tabIndex = 0;
       modes.addEventListener('wheel', event => {
@@ -1934,6 +1953,7 @@
       arrows.append(button('← Previous', () => modes.scrollBy({ left: -215, behavior: 'smooth' })),
         button('Next →', () => modes.scrollBy({ left: 215, behavior: 'smooth' })), button('Back', dismiss));
       body.append(modes, arrows);
+      if (christmasCard) body.append(christmasCard);
       modes.scrollLeft = modeScroll;
     } else if (panelKind === 'modeRewards') {
       renderModeRewards(title, flightModes.find(mode => mode.id === modeForRewards));
@@ -2284,7 +2304,7 @@
     const slot = $('flight-boost-' + i);
     let repeated = false;
     const use = () => {
-      const id = game.profile.boostSlots[i];
+      const id = game.flightSlotItem(i);
       if (!panelKind && id && game.boostSlotOpen(i)) game.useBoost(id);
     };
     slot.addEventListener('click', event => {
@@ -2414,6 +2434,7 @@
       if (!event.repeat) {
         if (key === 'e') { game.keys.add('e'); game.toggleUfoMode(); }
         else if (key === '1') game.toggleUfoTractor();
+        else if (key === '3' && game.flightSlotItem(0) === 'goldenTrident') game.useBoost('goldenTrident');
         else if (key === '2') {
           if (shieldPress?.run === game.run) {
             shieldPress.used = true;
@@ -2671,6 +2692,16 @@
       setTimeout(updateEnemyRevampBanner, remaining > 0 ? Math.min(1000, remaining) : untilExit);
     }
     updateEnemyRevampBanner();
+    const christmasBanner = $('christmas-mode-banner');
+    const christmasClock = $('christmas-mode-clock');
+    function updateChristmasModeBanner() {
+      const remaining = AG.christmasLaunch - Date.now();
+      christmasBanner.hidden = false;
+      setText(christmasClock, remaining > 0 ? 'In ' + AG.timeRemaining(remaining) : 'Now live · 60 waves');
+      if (remaining > 0) setTimeout(updateChristmasModeBanner, Math.min(1000, remaining));
+      else if (panelKind === 'launchMode' && body.querySelector('[data-christmas-launch]')) drawPanel(true);
+    }
+    updateChristmasModeBanner();
     const banner = $('orbit-banner');
     const clock = $('orbit-clock');
     const seenKey = 'alien-shooter.orbit-20261213-2020.' + (cloudAuth.getState().uid || 'guest');
