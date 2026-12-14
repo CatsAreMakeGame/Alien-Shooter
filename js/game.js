@@ -651,6 +651,7 @@
       run.missiles = [];
       run.hostile = [];
       run.allyShots = [];
+      if (run.krampus) this.settleKrampus(false, state === 'gameover');
       this.profile.bestScore = Math.max(this.profile.bestScore, run.score);
       this.profile.bestWave = Math.max(this.profile.bestWave, Math.min(LAST_WAVE, run.wave));
       this.profile.modeRecords[run.mode] = Math.max(this.profile.modeRecords[run.mode] ?? 0, run.wave);
@@ -1612,13 +1613,19 @@
       if (formation === 'pair') x = WIDTH / 2 + (source.spawned % 8 ? 45 : -45);
       const alienated = run.mode === 'alienSiege';
       const scale = alienated ? 1.1 : 1;
-      const hp = type === 'alienKing' ? spec.hp : boss ? Math.round(spec.hp * source.diff.bossHealth * scale) : Math.ceil(spec.hp * source.diff.health * scale);
+      let hp = type === 'alienKing' ? spec.hp : boss ? Math.round(spec.hp * source.diff.bossHealth * scale) : Math.ceil(spec.hp * source.diff.health * scale);
+      // Apply the multiplier after rounding the wave-scaled health.
+      if (type === 'krampus') hp *= 4;
       run.enemies.push({
         type, alienated, x, origin: x, y: -spec.size, size: spec.size, hp, maxHp: hp,
         speed: source.diff.speed * scale * (formation ? .91 : spec.speed ?? 0), lane: (source.spawned + 2) % 5, fireIn: 1 + this.random() * source.diff.fire,
         fireDelay: source.diff.fire / scale, damageScale: source.diff.damage * scale, smokeIn: 0, age: 0, bornWave: source.wave, waveEnemyCount: source.total, flash: 0, volley: 0, formation,
         escort: Boolean(boss && (source.spawned !== 0 || extra))
       });
+      if (type === 'krampus' && !run.practice) {
+        run.krampus = run.enemies.at(-1);
+        run.krampus.stolen = 0;
+      }
       run.deployed = (run.deployed ?? 0) + 1;
       if (extra) source.total++;
       source.spawned++;
@@ -2641,10 +2648,14 @@
           return false;
         }
         if (touches(shot, run.player)) {
-          if (shot.creditStealer) {
-            const stolen = Math.min(this.credits, 10 + Math.floor(this.random() * 21));
+          if (shot.creditStealer && run.krampus && shot.owner === run.krampus) {
+            const boss = run.krampus;
+            const multiplier = boss.hp <= boss.maxHp / 2 ? 10 : 1;
+            const stolen = Math.min(this.credits, (10 + Math.floor(this.random() * 21)) * multiplier);
             if (stolen > 0) {
               this.profile.credits -= stolen;
+              boss.stolen += stolen;
+              run.stats.krampusStolen = boss.stolen;
               this.notify('upgrade', 'Krampus stole ' + stolen + ' Credits');
               this.save();
             }
@@ -2719,9 +2730,41 @@
       if (playHitFeedback) this.notify('hit');
     }
 
+    settleKrampus(killed, playerDied = false) {
+      const run = this.run;
+      const boss = run.krampus;
+      if (!boss) return;
+      run.krampus = null;
+      if (!boss.stolen) return;
+      if (!killed) {
+        if (playerDied && this.profile.snowmanSnowballs >= AG.SNOWMAN_TOTAL) {
+          const refund = Math.floor(boss.stolen / 2);
+          this.profile.credits = Math.min(Number.MAX_SAFE_INTEGER, this.credits + refund);
+          run.stats.snowmanRefund = refund;
+          this.notify('upgrade', 'Snowman refunded ' + refund + ' Credits');
+        }
+        return;
+      }
+
+      const payout = Math.round(boss.stolen * 1.5);
+      const count = Math.min(36, payout);
+      for (let i = 0; i < count; i++) {
+        const angle = 2 * Math.PI * i / count;
+        const speed = 160 + (i % 3) * 115;
+        const amount = Math.floor(payout / count) + (i < payout % count ? 1 : 0);
+        this.dropItem('credit', boss.x, boss.y, amount);
+        const coin = run.drops.at(-1);
+        coin.krampusCoin = true;
+        coin.spill = { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 65 };
+      }
+      this.notify('upgrade', 'Krampus dropped ' + payout + ' Credits');
+      this.save();
+    }
+
     removeEnemy(index, killed, escaped = false) {
       const run = this.run;
       const [enemy] = run.enemies.splice(index, 1);
+      if (enemy === run.krampus) this.settleKrampus(killed);
       if (enemy.type === 'smokeNinja') run.enemySmoke = run.enemySmoke.filter(puff => puff.owner !== enemy);
       if (!enemy.allied && enemy.bornWave === run.wave) {
         run.resolved++;
@@ -2922,8 +2965,8 @@
           drop.x = clamp(drop.x + drop.spill.vx * elapsed, 22, WIDTH - 22);
           drop.y = clamp(drop.y + drop.spill.vy * elapsed, 22, HEIGHT - 22);
         }
-        const pulling = this.lootPullApplies(drop, lootPull);
-        const pause = pulling ? lootPull.delay : 1;
+        const pulling = drop.krampusCoin || this.lootPullApplies(drop, lootPull);
+        const pause = drop.krampusCoin ? .55 : pulling ? lootPull.delay : 1;
         if (drop.age + 1e-8 < pause) return true;
         const movingFor = Math.max(0, drop.age - pause);
         const elapsed = Math.min(dt, Math.max(0, drop.age - Math.max(pause, oldAge)));
@@ -2953,7 +2996,15 @@
         if (removed.size) checkpoint.drops = checkpoint.drops.filter(drop => !removed.has(drop.checkpointId));
       }
       const removedSavedDrop = savedDropCount !== (checkpoint?.drops?.length ?? 0);
+      // Batch shower coins collected in one frame into a single save and notification.
+      let shower;
       for (const drop of collected) {
+        if (!drop.krampusCoin) continue;
+        if (shower) shower.amount += drop.amount;
+        else shower = drop;
+      }
+      for (const drop of collected) {
+        if (drop.krampusCoin && drop !== shower) continue;
         if (drop.type === 'energyCore') {
           // Only the Nexus emitted falling Energy Cores in older checkpoints.
           const fromNexus = drop.nexusCore === true || (drop.nexusCore === undefined && Number.isFinite(drop.fallDelay));

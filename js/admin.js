@@ -803,9 +803,39 @@
       group.append(recipientSection, section('Reset save',
         element('p', 'Clears saved progress, inventory, and settings. The account stays registered.', 'panel-note'), clear));
     } else {
+      const date = element('input');
+      date.type = 'datetime-local';
+      date.required = true;
+      date.value = new Date(AG.releaseAt('christmas') + 11 * 3600000).toISOString().slice(0, 16);
+      const label = element('label', 'Christmas update · AEDT (UTC+11)');
+      label.append(date);
+      const feedback = element('p', '', 'admin-status');
+      feedback.setAttribute('role', 'status');
+      const schedule = button('Set time for everyone', async () => {
+        if (!canUse() || schedule.disabled || !date.reportValidity()) return;
+        const launch = Date.parse(date.value + '+11:00');
+        if (!(launch > Date.now())) {
+          feedback.textContent = 'Choose a future date and time.';
+          return;
+        }
+        const display = date.value.replace('T', ' ') + ' AEDT';
+        if (!await AG.confirmAction({ title: 'Change global release time?',
+          message: 'The Christmas update will unlock for everyone at ' + display + '. Until then, new Christmas runs will be locked.',
+          action: 'Set global time' }) || !canUse()) return;
+        schedule.disabled = date.disabled = true;
+        feedback.textContent = 'Saving global release time…';
+        try {
+          await cloudAuth.setChristmasTime(launch);
+          feedback.textContent = 'Scheduled for everyone · ' + display;
+        } catch (error) {
+          feedback.textContent = 'Could not schedule the update. ' + error.message;
+        } finally {
+          schedule.disabled = date.disabled = false;
+        }
+      });
       const itemFields = element('div', '', 'owner-item-fields');
       itemFields.append(type, quantity);
-      group.append(recipientSection,
+      group.append(section('Global release', label, schedule, feedback), recipientSection,
         section('Inventory', itemFields, owned, actions),
         section('Pilot levels', levelActions),
         section('Owner commands', everything),

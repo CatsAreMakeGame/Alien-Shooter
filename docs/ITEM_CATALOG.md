@@ -316,11 +316,11 @@ The Alien Event menu opens on 29 November 2026 at 17:00 AEDT. Its 15 quests unlo
 
 Christmas Mode opens at 11:00 pm AEDT on 14 December 2026. It runs for 60 waves. Enemies wear Santa hats and their hostile projectiles appear as snowballs and travel 20% faster. Jolly Gift Bag rolls are doubled on waves 50 through 60.
 
-Krampus leads wave 60 and uses the standard scaling boss spread. Every eighth projectile is replaced by three glowing credit stealers. Each stealer that hits deducts 10–30 Credits, capped at the pilot’s current balance.
+Krampus leads wave 60 and uses the standard scaling boss spread. Every eighth projectile is replaced by three glowing credit stealers. Krampus is 25% larger and has four times his previous wave-scaled HP. A hit steals 10–30 Credits above half HP or ten times the roll at half HP or below, capped at the pilot’s balance. Defeating Krampus releases up to 36 coins totalling 150% of actual theft, rounded to the nearest Credit. If the pilot dies while Krampus is alive, the stolen Credits are lost. Only on pilot death, a completed Snowman pass (150 Snowballs) refunds half the loss, rounded down.
 
 Christmas Mode pays milestones every ten waves. Each block counts enemies killed against enemies deployed. Perfect blocks grant the maximum for every reward available in that block. Other blocks scale guaranteed quantities with kills and roll each optional item independently. Milestones include the run payout.
 
-Christmas Mode doubles seasonal quantities for Snowflakes, Snowballs, Snow Crystals, Stockings and Jolly Gift Bags. Each ten-wave milestone gives 1–2 Snowflakes before doubling, and every 20 waves gives one Snowball before doubling. Hot Chocolate rolls at 0.15% on Wave 60. Gingerbread and Candy Cane roll at 25% and 20% respectively. The trail rolls at 0.05% at the first finale. Stockings and Snow Crystals each roll at 10% per finale.
+Christmas Mode doubles seasonal quantities for Snowflakes, Snowballs, Snow Crystals, Stockings and Jolly Gift Bags. Hot Chocolate rolls at 0.15% on Wave 60. The trail rolls at 0.05% at the first finale. Stockings and Snow Crystals each roll at 10% per finale.
 
 Scheduled update banners show **Now!** for two minutes at release, then slide upward. For new banners, add a `data-release-banner` attribute with the release manifest key and include a `time` element. Reduced motion uses an immediate hide after two minutes.
 
