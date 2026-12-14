@@ -2,6 +2,8 @@ window.AG = (() => {
   'use strict';
 
   const testGame = new URLSearchParams(location.search).get('test') === '1';
+  const enemyRevampLaunch = Date.parse('2026-12-14T19:30:00+11:00');
+  const enemyRevampLive = () => !testGame && Date.now() >= enemyRevampLaunch;
   const orbitLaunch = Date.parse('2026-12-13T20:20:00+11:00');
   const orbitLive = () => !testGame && Date.now() >= orbitLaunch;
   const WIDTH = 900;
@@ -87,7 +89,7 @@ window.AG = (() => {
     smokeNinja: { name: 'Smoke Ninja', hp: 24, size: 24, unlock: 30, speed: .67, color: '#cbb4e5', score: 170 },
     ...BOSSES
   };
-  const releaseSchedule = {"revision":"2026-12-13-ultra-shockwave-1","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z"};
+  const releaseSchedule = {"revision":"2026-12-14-enemy-art-1","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z"};
   function releaseAt(key) {
     const value = releaseSchedule[key];
     return value === null ? null : Date.parse(value);
@@ -639,7 +641,7 @@ window.AG = (() => {
     return String(amount);
   }
 
-  return { testGame, orbitLaunch, orbitLive, featuredCrate, showHints, get ALIEN_PASS_START() { return releaseAt('battlePass'); }, releaseSchedule, releaseAt, alienPassActive,
+  return { testGame, enemyRevampLaunch, enemyRevampLive, orbitLaunch, orbitLive, featuredCrate, showHints, get ALIEN_PASS_START() { return releaseAt('battlePass'); }, releaseSchedule, releaseAt, alienPassActive,
     qolActive, alienRevampActive, ufoUpdateActive, combatLive, rewardsLive, economyLive, hangarLive, siegeLive, hullText, REPAIR_DROP_MULTIPLIER, canAwardItem, isFlightItem, isRelayBoost, CHRISTMAS_DROPS, TRAILS, TRAILS_START, ALIEN_TOKEN_START, ALIEN_TOKEN_DURATION, ALIEN_TOKEN_ODDS, ALIEN_EGG_DROP_ODDS, WISP_TRAIL_ODDS, trailsActive, alienTokenActive, alienChestEvent, QUESTS_START, questsActive, SNOW_START, SNOW_END, snowSeason, BALANCE_START, balanceActive, aegisCapacity, crateUnitPrice, CONTENT_START, LAUNCH_DEALS_END, SHIP_CRATE_OFFER_PRICE, launchDealsActive, enemyCrateDealActive, boxingDaySaleActive, BOXING_DAY_END, PREMIUM_PURCHASE_COOLDOWN, updateGiftDay, nextDailyReset, timeRemaining, CURRENCIES, CRATE_BUY_AMOUNTS, VIP_VOUCHER_CLAIM_ENABLED, VIP_VOUCHER_LEVEL, VIP_GEM_DISCOUNT, SUPERNOVA_SHOP_LISTED, SHOP_ACCESS, gemBasePrice, creditShipPrice, UPDATE_GIFTS, contentActive, itemAvailable, liveCrate, merchantCatalog, formatCurrency, energyCapacity, sleighEnergyDescription, formatFireRate, itemName, slotAvailable, fitLoadout, SHIP_ORDER, MERCHANT, BOOST_LOCK, WIDTH, HEIGHT, LAST_WAVE, MAX_WAVE, TARGET_MODES, BOSSES, bossLineup, RARITIES, CRATES, ITEMS, SLOTS, SUPPLY_LEVEL, STACKED_TEST_PICKUP_MIN, MAX_TEST_PICKUP_COUNT, AUTO_SKIP_AT, ICONS, SHIPS, ENEMIES,
     BOOSTS, UPGRADES, SUPPLIES, clamp, difficultyFor, siegeDifficulty, xpForLevel, readProfile };
 })();

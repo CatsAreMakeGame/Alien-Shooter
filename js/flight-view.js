@@ -77,6 +77,20 @@
   const spriteCache = new Map();
   const assetName = id => id.replace(/[A-Z]/g, letter => '_' + letter.toLowerCase());
 
+  const enemyRevampArt = {
+    "grunt": "Grunt",
+    "shooter": "Shooter",
+    "diver": "Diver",
+    "tank": "Tank",
+    "smokeNinja": "SmokeNinja",
+    "boss": "Mothership",
+    "prism": "PrismCarrier",
+    "dread": "IronDreadnought",
+    "phantom": "PhantomArk",
+    "nexus": "NexusOverlord",
+    "alienKing": "AlienKing"
+  };
+  const enemyRevampPath = name => shipDirectory + 'enemies/revamp/' + name + '.svg';
   const enemyPath = type => shipDirectory + 'enemies/' + assetName(type) + '.svg';
   function shipPath(id, ship = AG.SHIPS[id]) {
     if (ship.enemyFrame && !ship.alien) return enemyPath(ship.frame[5].toLowerCase() + ship.frame.slice(6));
@@ -147,6 +161,9 @@
       }));
       for (const id of Object.keys(AG.BASE_SHIPS)) loadSprite(shipPath(id));
       for (const profile of Object.values(exhaustProfiles)) loadSprite(profile.file);
+      if (!AG.testGame) {
+        for (const name of Object.values(enemyRevampArt)) loadSprite(enemyRevampPath(name));
+      }
       for (const type of Object.keys(ENEMIES)) {
         if (type === 'alienKing') continue;
         this.images['enemies/' + type] = loadSprite(enemyPath(type));
@@ -339,13 +356,20 @@
       }
       if (enemy.allied || (enemy.alienated && type !== 'alienKing')) ctx.filter = 'sepia(1) hue-rotate(44deg) saturate(2)';
       else if (enemy.flash > 0) ctx.filter = 'brightness(1.9) saturate(.35)';
-      if (type === 'alienKing') {
+      let drawn = false;
+      if (AG.enemyRevampLive() && Object.hasOwn(enemyRevampArt, type)) {
+        ctx.save();
+        if (!AG.BOSSES[type] && !enemy.allied) ctx.rotate(Math.PI);
+        drawn = this.drawSprite(loadSprite(enemyRevampPath(enemyRevampArt[type])), size * 1.25);
+        ctx.restore();
+      }
+      if (!drawn && type === 'alienKing') {
         polygon(ctx, [[-55, -13], [-43, 24], [-20, 39], [0, 45], [20, 39], [43, 24], [55, -13], [27, -4], [0, -24], [-27, -4]], '#246a43');
         polygon(ctx, [[-43, 8], [-34, 26], [-13, 31], [0, 40], [13, 31], [34, 26], [43, 8], [22, 12], [0, -6], [-22, 12]], '#7de256');
         polygon(ctx, [[-28, -10], [-35, -42], [-15, -29], [0, -49], [15, -29], [35, -42], [28, -10]], '#e0ab4b');
         disc(ctx, 0, 9, 12, '#13252f');
         disc(ctx, 0, 9, 7, '#e6ff8a');
-      } else if (!this.sprite('enemies/' + type, size * 1.25)) disc(ctx, 0, 0, size * .65, color);
+      } else if (!drawn && !this.sprite('enemies/' + type, size * 1.25)) disc(ctx, 0, 0, size * .65, color);
       ctx.restore();
       if (AG.BOSSES[type] && enemy.y > 75) {
         ctx.fillStyle = '#131921';

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="armor" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#ffd1fa"/><stop offset="0.5" stop-color="#fc75cd"/><stop offset="1" stop-color="#ac2788"/></linearGradient>
+<linearGradient id="steel" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#7894ab"/><stop offset="0.5" stop-color="#384b68"/><stop offset="1" stop-color="#202942"/></linearGradient>
+<linearGradient id="ice" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#fcffff"/><stop offset="0.5" stop-color="#bce2f6"/><stop offset="1" stop-color="#7693b0"/></linearGradient></defs>
+<path d="M64 6L85 30L122 17L108 62L122 94L78 105L64 120L50 105L6 94L20 62L6 17L43 30Z" fill="url(#steel)" stroke="#0c172b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M10 22L45 34L35 50L23 58Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M118 22L83 34L93 50L105 58Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M10 22L41 36L25 39Z" fill="#ffd1fa"/>
+<path d="M118 22L87 36L103 39Z" fill="#ffd1fa"/>
+<path d="M10 91L25 65L38 79L48 100Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M118 91L103 65L90 79L80 100Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M14 89L25 72L23 85Z" fill="#ffd1fa"/>
+<path d="M114 89L103 72L105 85Z" fill="#ffd1fa"/>
+<path d="M64 10L81 34L64 114L47 34Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M64 17L69 36L64 104L59 36Z" fill="#ffd1fa"/>
+<path d="M23 62L34 54L49 55L48 69L34 71Z" fill="url(#ice)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M105 62L94 54L79 55L80 69L94 71Z" fill="url(#ice)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64" cy="62" r="27" fill="#0c172b"/>
+<circle cx="64" cy="62" r="23" fill="url(#steel)" stroke="#fc75cd" stroke-width="2"/>
+<circle cx="64" cy="62" r="16.56" fill="#ac2788" stroke="#0c172b" stroke-width="1.6"/>
+<circle cx="64" cy="62" r="10.58" fill="#ffd1fa"/>
+<circle cx="63" cy="61" r="5.52" fill="#f3ffff"/>
+<circle cx="83" cy="62" r="1.8" fill="#ffd1fa"/>
+<circle cx="77.44" cy="75.44" r="1.8" fill="#ffd1fa"/>
+<circle cx="64" cy="81" r="1.8" fill="#ffd1fa"/>
+<circle cx="50.56" cy="75.44" r="1.8" fill="#ffd1fa"/>
+<circle cx="45" cy="62" r="1.8" fill="#ffd1fa"/>
+<circle cx="50.56" cy="48.56" r="1.8" fill="#ffd1fa"/>
+<circle cx="64" cy="43" r="1.8" fill="#ffd1fa"/>
+<circle cx="77.44" cy="48.56" r="1.8" fill="#ffd1fa"/>
+</svg>
