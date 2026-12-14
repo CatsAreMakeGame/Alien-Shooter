@@ -285,7 +285,50 @@
         .filter(([, amount]) => amount > 0));
     }
 
+    christmasMilestonePool(wave) {
+      const base = this.waveMilestoneRewards(wave, 'christmas');
+      const credits = base.credit + 500;
+      const gems = (base.gem ?? 0) + (wave % 30 === 0 ? 1 : 2);
+      const seasonal = AG.CHRISTMAS_DROPS;
+      // Each entry gives the roll probability and the inclusive quantity bounds.
+      return {
+        credit: [1, Math.floor(credits / 2), credits],
+        gem: [1, 1, gems],
+        upgradeCrate: [.35, 1, 3],
+        shipCrate: [.2, 1, 3],
+        boostBundle: [.5, 1, 3],
+        upgradeBundle: [.3, 1, 3],
+        snowflake: [1, 14, 27],
+        snowball: [1, 1, 3],
+        snowCrystal: [.1, 1, 3],
+        gingerbread: [seasonal.gingerbread.milestone, 1, 3],
+        candyCane: [seasonal.candyCane.milestone, 1, 3],
+        stocking: [.1, 1, 3],
+        jollyGiftBag: [seasonal.jollyGiftBag.milestone * (wave >= 50 ? 2 : 1), 1, 3],
+        hotChocolate: [seasonal.hotChocolate.snowfall, 1, 1],
+        christmasTrail: [.0005, 1, 1]
+      };
+    }
+
+    awardChristmasMilestone(wave) {
+      const { stats, deployed } = this.run;
+      const targets = deployed - (stats.previousMilestoneSpawns ?? 0);
+      const kills = stats.christmasKills ?? 0;
+      const rate = targets > 0 ? clamp(kills / targets, 0, 1) : 0;
+      const rewards = {};
+      for (const [id, [chance, min, max]] of Object.entries(this.christmasMilestonePool(wave))) {
+        if (rate === 1) rewards[id] = max;
+        else if (chance === 1) rewards[id] = min + Math.floor((max - min) * rate);
+        else if (this.random() < chance) rewards[id] = min + Math.floor(this.random() * (max - min + 1));
+      }
+      this.queueRewards(rewards, false);
+      stats.previousMilestoneSpawns = deployed;
+      stats.christmasKills = 0;
+      this.notify('milestone', 'Wave ' + wave + (rate === 1 ? ' · Perfect clear · Maximum rewards' : ' · Milestone rewards earned'));
+    }
+
     runFinishRewards(wave, mode, activeSeconds) {
+      if (mode === 'christmas') return {};
       if (!Number.isFinite(activeSeconds) || activeSeconds < 10) return {};
       const packs = {
         easy: { credit: 800, gem: 3, upgradeCrate: 1, boostBundle: 1 },
@@ -335,6 +378,7 @@
     }
 
     awardWaveMilestone(wave) {
+      if (this.run.mode === 'christmas') return this.awardChristmasMilestone(wave);
       const { escaped, deployed } = this.run;
       const rate = deployed ? clamp(1 - escaped / deployed, 0, 1) : 1;
       const queue = rewards => this.queueRewards(Object.fromEntries(Object.entries(rewards)
@@ -346,12 +390,11 @@
         if (this.random() < .5) queue({ enemyCrate: Math.max(1, Math.round(scale)) });
         if (this.random() < .12) queue({ beacon: 1 });
       } else if (this.run.mode === 'endless' && this.random() < .1) queue({ enemyCrate: 1 });
-      if (AG.snowSeason(this.now()) || this.run.mode === 'christmas') {
+      if (AG.snowSeason(this.now())) {
         // Seasonal construction materials are guaranteed at milestone clears.
         queue({ snowflake: 27 });
         for (const [id, odds] of Object.entries(AG.CHRISTMAS_DROPS)) {
-          const multiplier = id === 'jollyGiftBag' && this.run.mode === 'christmas' && wave >= 50 && wave <= 60 ? 2 : 1;
-          if (odds.milestone && this.random() < odds.milestone * multiplier) queue({ [id]: 1 });
+          if (odds.milestone && this.random() < odds.milestone) queue({ [id]: 1 });
         }
       }
       if (AG.qolActive(this.now()) && (wave === 10 || wave === 20)) {
@@ -389,11 +432,11 @@
       return 1;
     }
 
-    modeRewardPreview(mode, wave) {
+    modeRewardPreview(mode, wave, rate = 1) {
       const totals = this.runFinishRewards(wave, mode, wave * 3);
       for (let mark = 10; mark <= wave; mark += 10) {
         for (const [id, count] of Object.entries(this.waveMilestoneRewards(mark, mode))) {
-          totals[id] = (totals[id] ?? 0) + count;
+          totals[id] = (totals[id] ?? 0) + Math.floor(count * rate);
         }
       }
       return Object.fromEntries(Object.entries(totals).map(([id, count]) =>
@@ -2593,6 +2636,9 @@
         this.notify('destroy', enemy);
         run.energy = run.energyCap;
         return;
+      }
+      if (!enemy.allied && run.mode === 'christmas') {
+        run.stats.christmasKills = (run.stats.christmasKills ?? 0) + 1;
       }
       if (!enemy.allied) this.recordLifetime('kills');
       this.recordQuest('kills');
