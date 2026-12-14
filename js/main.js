@@ -567,6 +567,28 @@
     slide.onfinish = () => { banner.hidden = true; slide.cancel(); };
   }
 
+  const previewItems = ["JollyGiftBag","AlienCell","AlienChest","AlienCrafter","AlienEgg","AlienEnergyCore","AlienMind","AlienMindSerum","AlienToken","BoostBundle","ChristmasStocking","EnemyCrate","EnergyCore","Slime","Snowball","Snowflake","SpaceshipCrate","UpgradeBundle","UpgradeCrate","UraniumOre","VIPPassVoucher"];
+  const previewShips = ["Aurora","Bastion","Comet","Diver","Eclipse","Falcon","Grunt","Leviathan","Santa","Scout","Shooter","Singularity","SmokeNinja","Snowman","Solaris","Supernova","Tank","Tempest","UFO","Wraith","Zenith"];
+  const previewEnemies = ["Diver","Grunt","Shooter","SmokeNinja","Tank"];
+  const previewIcons = [
+    ...previewItems.map(name => 'items/' + name),
+    ...previewShips.flatMap(name => ['inventory/', 'in-game/'].flatMap(folder =>
+      [name, 'Alienated' + name].map(ship => 'spaceships/' + folder + ship))),
+    ...previewEnemies.map(name => 'enemies/' + name)
+  ].map(path => 'icons/revamp-20261215/' + path + '.svg');
+  const nextPreview = new Image();
+  let previewStart;
+  let previewIndex = -1;
+  function cycleItemIcons(banner, now) {
+    if (banner.hidden || document.hidden) return;
+    previewStart ??= now;
+    const index = Math.floor(Math.max(0, now - previewStart) / 1500) % previewIcons.length;
+    if (index === previewIndex) return;
+    previewIndex = index;
+    banner.querySelector('img').src = previewIcons[index];
+    nextPreview.src = previewIcons[(index + 1) % previewIcons.length];
+  }
+
   function renderReleaseBanners(now) {
     if (testGame) return;
     const fixedLaunches = { fleet: AG.fleetLaunch, enemyRevamp: AG.enemyRevampLaunch, orbit: AG.orbitLaunch };
@@ -574,6 +596,7 @@
       const key = banner.dataset.releaseBanner;
       const launch = fixedLaunches[key] ?? AG.releaseAt(key);
       renderReleaseBanner(banner, banner.querySelector('time, #ufo-update-clock'), launch, now);
+      if (key === 'itemIcons') cycleItemIcons(banner, now);
     }
     if (now >= AG.fleetLaunch) {
       for (const icon of document.querySelectorAll('img[data-fleet-sprite]')) {
