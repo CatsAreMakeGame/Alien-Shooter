@@ -1682,6 +1682,11 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .festive-loot { background: linear-gradient(110deg,#123830,#102331); border-color: #397969; }
 .festive-loot h3 img { width: 28px; height: 28px; object-fit: contain; }
 .festive-loot h3 small { margin-left: auto; padding: 4px 8px; border-radius: 6px; color: #ffedba; background: #813045; }
+.mode-reward-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.mode-reward-rows li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 7px; }
+.mode-reward-rows .item-icon { width: 26px; height: 26px; }
+.mode-reward-rows .item-icon img { width: 18px; height: 18px; object-fit: contain; }
+.mode-reward-rows strong { color: #d3fdb2; white-space: nowrap; }
 .mode-loot { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill,minmax(min(82px,100%),1fr)); gap: 10px 6px; }
 .mode-loot li { display: grid; justify-items: center; gap: 4px; font-variant-numeric: tabular-nums; color: #bce9f3; font-weight: 700; font-size: .85rem; }
 .mode-loot .loot-art { position: relative; display: grid; place-items: center; width: 100%; max-width: 98px; height: 74px; background: #081825a6; border-radius: 9px; }

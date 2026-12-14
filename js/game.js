@@ -418,7 +418,12 @@
         if (this.random() < .5) queue({ enemyCrate: Math.max(1, Math.round(scale)) });
         if (this.random() < .12) queue({ beacon: 1 });
       } else if (this.run.mode === 'endless' && this.random() < .1) queue({ enemyCrate: 1 });
-      if (AG.snowSeason(this.now())) {
+      if (AG.snowSeason(this.now()) && !AG.christmasModeLive()) {
+        queue({ snowflake: 27 });
+        for (const [id, odds] of Object.entries(AG.CHRISTMAS_DROPS)) {
+          if (odds.milestone && this.random() < odds.milestone) queue({ [id]: 1 });
+        }
+      } else if (AG.snowSeason(this.now())) {
         this.rollMilestonePool(this.seasonalMilestonePool(this.run.mode, wave), rate, false);
         for (const id of ['gingerbread', 'candyCane']) {
           if (this.random() < AG.CHRISTMAS_DROPS[id].milestone) queue({ [id]: 1 });

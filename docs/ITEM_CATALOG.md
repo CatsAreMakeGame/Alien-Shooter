@@ -320,7 +320,7 @@ Krampus leads wave 60 and uses the standard scaling boss spread. Every eighth pr
 
 Christmas Mode pays milestones every ten waves. Each block counts enemies killed against enemies deployed. Perfect blocks grant the maximum of all 15 rewards. Other blocks scale guaranteed quantities with kills and roll each optional item independently. Milestones include the run payout.
 
-The table gives base quantities per milestone. During the snow season every mode awards Snowflakes and Snowballs and rolls for Snow Crystals, Christmas Stockings, Jolly Gift Bags and Christmas Trails every ten waves. Christmas Mode doubles the quantities of these six items, including perfect clears. The rewards screen combines milestone quantities through the final wave (Wave 100 for Endless) and shows the chance of at least one drop across those rolls.
+The redesigned rewards menu and seasonal milestone changes launch alongside Christmas Mode. The test game previews them immediately. The table gives base quantities per milestone. During the snow season every mode awards Snowflakes and Snowballs and rolls for Snow Crystals, Christmas Stockings, Jolly Gift Bags and Christmas Trails every ten waves. Christmas Mode doubles the quantities of these six items, including perfect clears. The rewards screen combines milestone quantities through the final wave (Wave 100 for Endless) and shows the chance of at least one drop across those rolls.
 
 | Reward | Chance | Quantity |
 | --- | --- | --- |
