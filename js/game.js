@@ -299,9 +299,18 @@
         if (mode !== 'endless' || wave === 50) pool.christmasTrail = [.0005, 1, 1];
       }
       if (finale || (christmas && wave === 50)) {
-        pool.jollyGiftBag = [AG.CHRISTMAS_DROPS.jollyGiftBag.milestone * amount, amount, amount];
+        const chance = mode === 'easy' ? .05 : AG.CHRISTMAS_DROPS.jollyGiftBag.milestone * amount;
+        pool.jollyGiftBag = [chance, amount, amount];
       }
       return pool;
+    }
+
+    easyFinalePool() {
+      return { upgradeCrate: [.75, 1, 1], boostBundle: [.75, 1, 1] };
+    }
+
+    milestoneQuantity(id, amount) {
+      return Math.floor(AG.christmasModeLive() && (id === 'credit' || id === 'gem') ? amount / 4 : amount);
     }
 
     christmasMilestonePool(wave) {
@@ -311,8 +320,8 @@
       const seasonal = AG.CHRISTMAS_DROPS;
       // Each entry gives the roll probability and the inclusive quantity bounds.
       return {
-        credit: [1, Math.floor(credits / 2), credits],
-        gem: [1, 1, gems],
+        credit: [1, this.milestoneQuantity('credit', Math.floor(credits / 2)), this.milestoneQuantity('credit', credits)],
+        ...(gems >= 4 ? { gem: [1, 0, this.milestoneQuantity('gem', gems)] } : {}),
         upgradeCrate: [.35, 1, 3],
         shipCrate: [.2, 1, 3],
         boostBundle: [.5, 1, 3],
@@ -331,7 +340,7 @@
         if (!perfect && chance < 1 && this.random() >= chance) continue;
         const amount = perfect ? max : chance === 1 ? min + Math.floor((max - min) * rate) :
           min + Math.floor(this.random() * (max - min + 1));
-        rewards[id] = amount;
+        if (amount > 0) rewards[id] = amount;
       }
       this.queueRewards(rewards, false);
     }
@@ -367,7 +376,8 @@
       if (mode === 'christmas') return {};
       if (!Number.isFinite(activeSeconds) || activeSeconds < 10) return {};
       const packs = {
-        easy: { credit: 800, gem: 3, upgradeCrate: 1, boostBundle: 1 },
+        easy: AG.christmasModeLive() ? { credit: 800, gem: 3 } :
+          { credit: 800, gem: 3, upgradeCrate: 1, boostBundle: 1 },
         medium: { credit: 1600, gem: 5, upgradeCrate: 2, shipCrate: 1, boostBundle: 2, upgradeBundle: 1 },
         hard: { credit: 3000, gem: 10, upgradeCrate: 2, shipCrate: 2, boostBundle: 3, upgradeBundle: 2 },
         alienSiege: { credit: 3000, gem: 10, upgradeCrate: 3, shipCrate: 3, boostBundle: 4, upgradeBundle: 2 },
@@ -417,10 +427,13 @@
       if (this.run.mode === 'christmas') return this.awardChristmasMilestone(wave);
       const { escaped, deployed } = this.run;
       const rate = deployed ? clamp(1 - escaped / deployed, 0, 1) : 1;
-      const queue = rewards => this.queueRewards(Object.fromEntries(Object.entries(rewards)
-        .map(([id, quantity]) => [id, Math.floor(quantity * rate)])
+      const queue = (rewards, milestone = false) => this.queueRewards(Object.fromEntries(Object.entries(rewards)
+        .map(([id, quantity]) => [id, milestone ? this.milestoneQuantity(id, quantity * rate) : Math.floor(quantity * rate)])
         .filter(([, quantity]) => quantity > 0)), false);
-      queue(this.waveMilestoneRewards(wave, this.run.mode));
+      queue(this.waveMilestoneRewards(wave, this.run.mode), true);
+      if (AG.christmasModeLive() && this.run.mode === 'easy' && wave === AG.MODES.easy) {
+        this.rollMilestonePool(this.easyFinalePool(), rate, false);
+      }
       if (wave % 100 === 0) {
         const scale = .75 * Math.min(50, wave / 100);
         if (this.random() < .5) queue({ enemyCrate: Math.max(1, Math.round(scale)) });
@@ -456,7 +469,7 @@
         if (AG.contentActive()) rewards.upgradeBundle = 1;
         if (AG.eventActive(this.now())) rewards.alienCell = tier;
       }
-      this.queueRewards(rewards);
+      this.queueRewards(rewards, true, true);
       this.notify('milestone', count + ' waves cleared · Rewards earned');
     }
 
@@ -476,7 +489,7 @@
       const totals = this.runFinishRewards(wave, mode, wave * 3);
       for (let mark = 10; mark <= wave; mark += 10) {
         for (const [id, count] of Object.entries(this.waveMilestoneRewards(mark, mode))) {
-          totals[id] = (totals[id] ?? 0) + Math.floor(count * rate);
+          totals[id] = (totals[id] ?? 0) + this.milestoneQuantity(id, count * rate);
         }
       }
       return Object.fromEntries(Object.entries(totals).map(([id, count]) =>
@@ -484,10 +497,12 @@
         .filter(([, count]) => count > 0));
     }
 
-    queueRewards(rewards, reduce = true) {
+    queueRewards(rewards, reduce = true, milestone = false) {
       const pending = this.profile.pendingMilestones;
       for (const [id, amount] of Object.entries(rewards)) {
-        const quantity = reduce ? Math.max(1, Math.round(amount * 2 / 3)) : amount;
+        const adjusted = reduce ? Math.max(1, Math.round(amount * 2 / 3)) : amount;
+        const quantity = milestone ? this.milestoneQuantity(id, adjusted) : adjusted;
+        if (quantity <= 0 && milestone) continue;
         pending[id] = Math.min(Number.MAX_SAFE_INTEGER, (pending[id] ?? 0) + this.pendingRewardQuantity(id, quantity));
       }
     }
@@ -526,14 +541,14 @@
         const rewards = { credit: wave * 100, gem: previous * 8, upgradeCrate: previous * 4, [boost]: previous * 3, [upgrade]: previous * 2 };
         if (wave % 50 === 0) rewards.shipCrate = previous * 3;
         if (AG.eventActive(this.now())) rewards.alienCell = previous;
-        this.queueRewards(rewards);
+        this.queueRewards(rewards, true, true);
         return;
       }
       const rewards = { credit: scaled(5000), gem: scaled(12), upgradeCrate: scaled(4),
         [boost]: scaled(3), [upgrade]: scaled(2), boostBundle: scaled(2), upgradeBundle: scaled(1) };
       if (wave % 50 === 0) rewards.shipCrate = scaled(3);
       if (AG.eventActive(this.now())) rewards.alienCell = scaled(1);
-      this.queueRewards(rewards, false);
+      this.queueRewards(rewards, false, true);
     }
 
     settleMilestones() {

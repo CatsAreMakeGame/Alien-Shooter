@@ -1105,7 +1105,7 @@
 
   const flightModes = [
     { id: 'alienSiege', name: 'Alien Siege Defense', difficulty: 'Very Hard', waves: '30 waves · Alienated fleet', recommendation: 'Legendary or higher' },
-    { id: 'christmas', name: 'Christmas Mode', difficulty: 'Festive challenge', waves: '60 waves · Krampus finale', recommendation: 'Legendary or higher' },
+    { id: 'christmas', name: 'Christmas Mode', difficulty: 'Festive challenge', waves: '60 waves · Krampus boss', recommendation: 'Legendary or higher' },
     { id: 'easy', name: 'Easy', waves: '20 waves', recommendation: 'Common or higher' },
     { id: 'medium', name: 'Medium', waves: '30 waves', recommendation: 'Rare or higher' },
     { id: 'hard', name: 'Hard', waves: '50 waves', recommendation: 'Epic or higher' },
@@ -1127,10 +1127,11 @@
       tree.src = 'icons/game-icons/vector-icons/events/christmas-tree.png';
       tree.alt = '';
       title.prepend(tree);
-      if (doubled) title.append(element('small', '2× except trail'));
+      if (doubled) title.append(element('small', '2x rewards'));
     }
     const grid = element('ul', '', 'mode-loot');
-    for (const [id, { min, max, chance }] of Object.entries(totals)) {
+    const byChance = Object.entries(totals).sort(([, first], [, second]) => second.chance - first.chance);
+    for (const [id, { min, max, chance }] of byChance) {
       const tile = element('li');
       const art = element('div', '', 'loot-art');
       const amount = min === max ? String(max) : min + '-' + max;
@@ -1179,6 +1180,11 @@
       const lower = game.modeRewardPreview(mode.id, wave, .6);
       totals = Object.fromEntries(Object.entries(upper).map(([id, max]) =>
         [id, { min: lower[id] ?? 0, max, chance: 1 }]));
+    }
+    if (mode.id === 'easy') {
+      for (const [id, [chance, min, max]] of Object.entries(game.easyFinalePool())) {
+        totals[id] = { chance, min, max };
+      }
     }
     if (mode.id === 'alienSiege') totals.alienCore = { min: 1, max: 1, chance: .5 };
     if (mode.id === 'endless') {
