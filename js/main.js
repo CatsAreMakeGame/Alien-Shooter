@@ -467,11 +467,15 @@
     viewReward.setAttribute('aria-controls', 'quest-supernova-reward');
     actions.append(claimAll, viewReward);
     if (AG.orbitLive()) {
-      actions.append(button(daily.resetUsed ? 'Reset used today' : 'Reset quests · 2,000 Credits', () => {
-        if (window.confirm('Spend 2,000 Credits to restart today’s quests? Unclaimed rewards will be lost. Supernova eligibility stays the same.')) {
-          game.resetDailyQuests();
-          renderQuestPanel();
-        }
+      actions.append(button(daily.resetUsed ? 'Reset used today' : 'Reset quests · 2,000 Credits', async () => {
+        if (!await AG.confirmAction({
+          title: 'Reset today’s quests?',
+          message: 'This costs 2,000 Credits. You’ll lose any unclaimed rewards. Supernova eligibility stays the same.',
+          action: 'Reset quests',
+          danger: true
+        })) return;
+        game.resetDailyQuests();
+        renderQuestPanel();
       }, { disabled: daily.resetUsed || game.credits < 2000 || (!completed && !daily.progress) }));
     }
     drawer.append(actions);
@@ -1059,8 +1063,13 @@
     update.className = 'quiet';
     update.type = 'button';
     update.textContent = 'Test update available';
-    update.addEventListener('click', () => {
-      if (!window.confirm('Reload Test game for the latest update? Test progress will reset. Reopen Test game from Admin testing if you need owner access.')) return;
+    update.addEventListener('click', async () => {
+      if (!await AG.confirmAction({
+        title: 'Reload Test game?',
+        message: 'Loading the latest update will reset your test progress. Reopen Test game from Admin testing if you need owner access.',
+        action: 'Reload Test game',
+        danger: true
+      })) return;
       location.replace(testGameUrl());
     });
     actions.append(update);
