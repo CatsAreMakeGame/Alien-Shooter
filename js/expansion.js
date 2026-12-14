@@ -880,7 +880,7 @@
           const maxY = Math.max(anchorY, run.player.y);
           for (const enemy of run.enemies) {
             const radius = enemy.size + 9;
-            if (enemy.allied || enemy.y < 0 || enemy.x < minX - radius || enemy.x > maxX + radius ||
+            if (enemy.type === 'krampus' || enemy.allied || enemy.y < 0 || enemy.x < minX - radius || enemy.x > maxX + radius ||
                 enemy.y < minY - radius || enemy.y > maxY + radius) continue;
             const x = enemy.x - anchorX;
             const y = enemy.y - anchorY;

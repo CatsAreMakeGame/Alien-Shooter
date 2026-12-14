@@ -23,6 +23,21 @@
     (!pulling && drop.fallDelay === undefined && drop.age >= DROP_FALL_AGE - DROP_FLASH_DURATION);
   const touches = (a, b, extraReach = 0) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < (a.size + b.size + extraReach) ** 2;
 
+  function krampusDamage(enemy, incoming) {
+    // Spend a hit across HP bands so large hits cannot skip resistance.
+    let hp = enemy.hp;
+    for (let step = 0; step < 10; step++) {
+      const floor = enemy.maxHp * (9 - step) / 10;
+      if (hp <= floor) continue;
+      const multiplier = (10 - step) / 10;
+      const cost = (hp - floor) / multiplier;
+      if (incoming < cost) return (enemy.hp - hp) + incoming * multiplier;
+      incoming -= cost;
+      hp = floor;
+    }
+    return enemy.hp;
+  }
+
   class Game {
     constructor(storage, notify = () => {}, random = Math.random) {
       this.storage = storage;
@@ -2297,6 +2312,7 @@
           damage = Math.min(damage, Math.max(0, enemy.hp - 1));
         }
       }
+      if (enemy.type === 'krampus' && damage > 0) damage = krampusDamage(enemy, damage);
       enemy.hp -= damage;
       enemy.flash = .09;
       if (source !== 'asteroid') this.alienHit(enemy, source, damage);
@@ -2524,7 +2540,7 @@
       const visible = enemy => enemy && !enemy.allied && enemy.y >= -enemy.size && enemy.hp > 0;
       const effectiveHp = enemy => enemy.hp + (enemy.coreShield ?? 0) + (enemy.formation === 'pair' && !enemy.shieldBroken ? shot.damage : 0);
       const canTarget = enemy => visible(enemy) &&
-        (shot.snowCrystal ? !enemy.snowCrystalFrozen && !(enemy.frozen > 0) :
+        (shot.snowCrystal ? enemy.type !== 'krampus' && !enemy.snowCrystalFrozen && !(enemy.frozen > 0) :
           effectiveHp(enemy) > (reserved.get(enemy) ?? 0));
       let target = shot.target;
       const priority = shot.snowCrystal ? 'hp' : 'y';
@@ -2557,7 +2573,7 @@
       if (this.snowShotHitsAsteroid(shot, shot.vx * travel, shot.vy * travel)) return false;
       if (distance <= speed * dt + shot.size + target.size) {
         if (shot.snowCrystal) {
-          if (!target.snowCrystalFrozen && !(target.frozen > 0)) {
+          if (target.type !== 'krampus' && !target.snowCrystalFrozen && !(target.frozen > 0)) {
             const leadBoss = !target.escort && target.bornWave === run.wave &&
               target.type === AG.mainBoss(run.wave, run.mode);
             target.snowCrystalFrozen = true;

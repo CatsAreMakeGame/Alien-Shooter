@@ -101,7 +101,7 @@
       let target = null;
       let nearest = Infinity;
       for (const enemy of run.enemies) {
-        if (enemy.allied || enemy.hp <= 0 || enemy.y < -enemy.size) continue;
+        if (enemy.type === 'krampus' || enemy.allied || enemy.hp <= 0 || enemy.y < -enemy.size) continue;
         const distance = Math.hypot(point.x - enemy.x, point.y - enemy.y);
         if (distance <= enemy.size + 12 && distance < nearest) { target = enemy; nearest = distance; }
       }
