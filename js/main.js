@@ -2647,12 +2647,28 @@
     updateFleetBanner();
     const enemyBanner = $('enemy-revamp-banner');
     const enemyClock = $('enemy-revamp-clock');
+    const enemyBannerExpires = AG.enemyRevampLaunch + 120000;
     function updateEnemyRevampBanner() {
-      const remaining = AG.enemyRevampLaunch - Date.now();
-      enemyBanner.hidden = remaining <= -86400000;
-      if (enemyBanner.hidden) return;
-      setText(enemyClock, remaining > 0 ? 'In ' + AG.timeRemaining(remaining) : 'Now live');
-      setTimeout(updateEnemyRevampBanner, remaining > 0 ? Math.min(1000, remaining) : 60000);
+      const now = Date.now();
+      const remaining = AG.enemyRevampLaunch - now;
+      const untilExit = enemyBannerExpires - now;
+      if (untilExit <= 0) {
+        if (enemyBanner.hidden || untilExit < -1000 || !enemyBanner.getClientRects().length ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          enemyBanner.hidden = true;
+          return;
+        }
+        const offset = enemyBanner.getBoundingClientRect().bottom + 8;
+        const slide = enemyBanner.animate(
+          [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-' + offset + 'px)', opacity: 0 }],
+          { duration: 650, easing: 'ease-in', fill: 'forwards' }
+        );
+        slide.onfinish = () => { enemyBanner.hidden = true; slide.cancel(); };
+        return;
+      }
+      enemyBanner.hidden = false;
+      setText(enemyClock, remaining > 0 ? 'In ' + AG.timeRemaining(remaining) : 'Now!');
+      setTimeout(updateEnemyRevampBanner, remaining > 0 ? Math.min(1000, remaining) : untilExit);
     }
     updateEnemyRevampBanner();
     const banner = $('orbit-banner');
