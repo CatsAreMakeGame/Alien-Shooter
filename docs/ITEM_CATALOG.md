@@ -314,6 +314,6 @@ The Alien Event menu opens on 29 November 2026 at 17:00 AEDT. Its 15 quests unlo
 
 ### Christmas Mode
 
-Christmas Mode opens at 9:45 pm AEDT on 14 December 2026. It runs for 60 waves. Enemies wear Santa hats and their hostile projectiles appear as snowballs and travel 20% faster. Jolly Gift Bag rolls are doubled on waves 50 through 60.
+The Christmas Mode release is on hold. It runs for 60 waves. Enemies wear Santa hats and their hostile projectiles appear as snowballs and travel 20% faster. Jolly Gift Bag rolls are doubled on waves 50 through 60.
 
 Krampus leads wave 60 and uses the standard scaling boss spread. Every eighth projectile is replaced by three glowing credit stealers. Each stealer that hits deducts 10–30 Credits, capped at the pilot’s current balance.

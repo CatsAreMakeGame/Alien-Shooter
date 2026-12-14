@@ -25,7 +25,7 @@
       const manifest = await response.json();
       if (typeof manifest.revision !== 'string' || typeof manifest.refreshOpenTabs !== 'boolean' ||
           !Object.keys(AG.releaseSchedule).filter(key => key !== 'revision' && key !== 'refreshOpenTabs').every(key =>
-            (key === 'computer' && manifest[key] === null) ||
+            ((key === 'computer' || key === 'christmas') && manifest[key] === null) ||
             typeof manifest[key] === 'string' && Number.isFinite(Date.parse(manifest[key])))) return null;
       return Object.fromEntries(Object.keys(AG.releaseSchedule).map(key => [key, manifest[key]]));
     } catch {
@@ -1933,7 +1933,8 @@
         if (christmas && !AG.christmasModeLive()) {
           actions.firstElementChild.dataset.christmasLaunch = '';
           actions.firstElementChild.disabled = true;
-          setText(actions.firstElementChild, 'Opens at 9:45 pm AEDT');
+          actions.lastElementChild.hidden = true;
+          setText(actions.firstElementChild, AG.releaseSchedule.christmas === null ? 'Release on hold' : 'Coming soon');
         }
         actions.lastElementChild.dataset.modeRewards = mode.id;
         actions.lastElementChild.setAttribute('aria-label', mode.name + ' rewards');
@@ -2695,8 +2696,14 @@
     const christmasBanner = $('christmas-mode-banner');
     const christmasClock = $('christmas-mode-clock');
     function updateChristmasModeBanner() {
-      const remaining = AG.christmasLaunch - Date.now();
       christmasBanner.hidden = false;
+      if (AG.releaseSchedule.christmas === null) {
+        christmasClock.removeAttribute('datetime');
+        setText(christmasClock, 'Release on hold');
+        return;
+      }
+      const remaining = AG.releaseAt('christmas') - Date.now();
+      christmasClock.dateTime = AG.releaseSchedule.christmas;
       setText(christmasClock, remaining > 0 ? 'In ' + AG.timeRemaining(remaining) : 'Now live · 60 waves');
       if (remaining > 0) setTimeout(updateChristmasModeBanner, Math.min(1000, remaining));
       else if (panelKind === 'launchMode' && body.querySelector('[data-christmas-launch]')) drawPanel(true);
