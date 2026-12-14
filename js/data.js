@@ -3,7 +3,7 @@ window.AG = (() => {
 
   const testGame = new URLSearchParams(location.search).get('test') === '1';
   const enemyRevampLaunch = Date.parse('2026-12-14T19:30:00+11:00');
-  const enemyRevampLive = () => !testGame && Date.now() >= enemyRevampLaunch;
+  const enemyRevampLive = () => testGame || Date.now() >= enemyRevampLaunch;
   const orbitLaunch = Date.parse('2026-12-13T20:20:00+11:00');
   const orbitLive = () => !testGame && Date.now() >= orbitLaunch;
   const WIDTH = 900;
