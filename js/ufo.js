@@ -132,14 +132,16 @@
       return true;
     },
 
-    fireUfoPlasma(adminRepeat = false, ultra = false) {
+    fireUfoPlasma(adminRepeat = false, ultra = false, raisedByTap = false) {
       if (!this.canUseUfo()) return false;
       const run = this.run;
       const { ufo, ship, player } = run;
       const spec = ship.ufo.plasma;
-      if (ufo.waveBeam || ufo.plasmaCooldown > epsilon || ufo.shield > 0) return false;
+      const replaceShield = ultra && raisedByTap && AG.orbitLive() && ufo.shield > 0;
+      if (ufo.waveBeam || ufo.plasmaCooldown > epsilon || (ufo.shield > 0 && !replaceShield)) return false;
       if (AG.orbitLive() ? ultra : this.keys.has('e')) {
         if (this.state !== 'playing' || (AG.orbitLive() ? run.energy < spec.beamCost : run.energy !== spec.beamCost)) return false;
+        if (replaceShield) this.lowerUfoShield();
         ufo.waveBeam = AG.orbitLive()
           ? { wave: run.wave, left: 7.5, ultra: true }
           : { wave: run.wave, left: spec.duration };

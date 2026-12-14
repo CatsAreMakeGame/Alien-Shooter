@@ -691,7 +691,7 @@
       const timer = cooldown > 0 ? ' · Cannon ' + (Math.ceil(cooldown * 10) / 10).toFixed(1) + 's' : '';
       setText($('ship-ability'), (factor === 1.6 ? 'Ultra Mode' : 'UFO') + ' · ' + status + ' · ' + factor + '× stats' + timer);
       $('ship-ability').title = AG.showHints(game.profile) ? 'E: Laser · 1: Tractor Beam · 2: Plasma Cannon · ' +
-        (AG.orbitLive() ? 'Release right-click: Shield · Hold right-click + 2 at 300%+ to clear wave' : 'Right-click: Shield · Hold E + 2 at 300% to clear wave') : '';
+        (AG.orbitLive() ? 'Release right-click: Shield · Right-click + 2 within 0.5s at 300%+' : 'Right-click: Shield · Hold E + 2 at 300% to clear wave') : '';
     }
     if (run.ship.ability && !run.ship.alien) {
       const state = !game.nativeUltimateEnabled() ? 'Disabled by fitted ultimate' : run.aegisShield > 0 ? Number(run.aegisShield.toFixed(1)) + ' shield' : run.aegisCooldown > 0 ? Math.ceil(run.aegisCooldown) + 's' : 'Ready';
@@ -1887,7 +1887,7 @@
             'Laser (E) · Requires 100% energy. One beam per projectile, including cannon and cache bonuses. Each beam deals half the current projectile damage every 0.1s before fire-rate boosts. Reduces passive energy gain by 0.5 percentage points per second.',
             'Energy shield · ' + (AG.orbitLive() ? 'Release right-click to toggle. ' : 'Right-click to toggle. ') + 'Absorbs 3× current hull and locks energy and weapons. Starts hull regeneration immediately and rearms after 1s, keeping its remaining shield hull between uses. A full refill takes 30s, or 20s in Ultra Mode.',
             'Tractor beam (1) · Pick an enemy to pull in and stun for 3s. Costs 40% energy.',
-            AG.orbitLive() ? 'Plasma Cannon (2) · 100% energy for 600 base damage. At 300% or more, hold right-click and press 2 to spend 300% energy. After 0.5s, time slows by half. Charge for 3s, then fire for 4s and clear the wave with a shockwave. Movement locks until the blast. Cooldown: 1s.' :
+            AG.orbitLive() ? 'Plasma Cannon (2) · 100% energy for 600 base damage. At 300% or more, hold right-click and press 2, or tap right-click then press 2 within 0.5s, to spend 300% energy. After 0.5s, time slows by half. Charge for 3s, then fire for 4s and clear the wave with a shockwave. Movement locks until the blast. Cooldown: 1s.' :
             'Plasma Cannon (2) · 100% energy for a 600 base damage blast. At exactly 300%, hold E and press 2 to spend all energy on a three-second beam that clears the wave. Each ability has a one-second cooldown.',
             'At 100%, 200% and 300% energy, stats scale to 1.2×, 1.4× and 1.6×. The 1.6× bonus holds down to 285% after reaching 300%.');
           limits.push(AG.christmasModeLive() ? 'The UFO can equip the Golden Trident in its only flight item slot. Use it from Wave 50 with 3 or the slot button.' : 'The UFO uses its own abilities in place of boost slots.');
@@ -2464,8 +2464,18 @@
   });
   // Mouse events also report a second button while the player holds left to steer.
   let shieldPress = null;
+  let plasmaTap = null;
+  // Two-finger taps can send a context menu alone, or release before 2 arrives.
+  const rememberPlasmaTap = raised => {
+    plasmaTap = { run: game.run, until: performance.now() + 500, raised };
+  };
+  canvas.addEventListener('contextmenu', event => {
+    if (event.button === 2 && !shieldPress && !panelKind && AG.orbitLive() && game.canUseUfo() &&
+        (plasmaTap?.run !== game.run || performance.now() > plasmaTap.until)) rememberPlasmaTap(false);
+  });
   canvas.addEventListener('mousedown', event => {
     if (event.button === 2 && AG.orbitLive() && !panelKind && game.canUseUfo()) {
+      plasmaTap = null;
       shieldPress = { run: game.run, used: false };
     }
   });
@@ -2474,10 +2484,11 @@
     const press = shieldPress;
     shieldPress = null;
     if (press && !press.used && press.run === game.run && !panelKind && game.canUseUfo()) {
-      game.toggleUfoShield();
+      const toggled = game.toggleUfoShield();
+      rememberPlasmaTap(toggled && game.run.ufo.shield > 0);
     }
   });
-  window.addEventListener('pointercancel', () => { shieldPress = null; });
+  window.addEventListener('pointercancel', () => { shieldPress = plasmaTap = null; });
   canvas.addEventListener('pointerleave', () => {
     if (hoveredDrop) AG.hideItemTooltip();
     hoveredDrop = null;
@@ -2520,9 +2531,14 @@
         else if (key === '1') game.toggleUfoTractor();
         else if (key === '3' && game.flightSlotItem(0) === 'goldenTrident') game.useBoost('goldenTrident');
         else if (key === '2') {
+          const tap = plasmaTap;
+          plasmaTap = null;
           if (shieldPress?.run === game.run) {
             shieldPress.used = true;
             game.fireUfoPlasma(false, true);
+          } else if (tap?.run === game.run && performance.now() <= tap.until &&
+                     game.run.energy >= game.run.ship.ufo.plasma.beamCost && game.state === 'playing') {
+            game.fireUfoPlasma(false, true, tap.raised);
           } else {
             game.fireUfoPlasma();
             startAdminRepeat(key, () => game.fireUfoPlasma(true));
@@ -2576,7 +2592,7 @@
     if (document.visibilityState === 'hidden') { game.save(); game.storage.flush(); }
   });
   window.addEventListener('blur', () => {
-    shieldPress = null;
+    shieldPress = plasmaTap = null;
     for (const key of adminRepeats.keys()) stopAdminRepeat(key);
     game.releaseInput();
     pointerId = null;
