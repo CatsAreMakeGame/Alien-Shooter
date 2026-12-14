@@ -88,7 +88,8 @@
     "dread": "IronDreadnought",
     "phantom": "PhantomArk",
     "nexus": "NexusOverlord",
-    "alienKing": "AlienKing"
+    "alienKing": "AlienKing",
+    "krampus": "Krampus"
   };
   const enemyRevampPath = name => shipDirectory + 'enemies/revamp/' + name + '.svg';
   const enemyPath = type => shipDirectory + 'enemies/' + assetName(type) + '.svg';
@@ -163,7 +164,7 @@
       for (const profile of Object.values(exhaustProfiles)) loadSprite(profile.file);
       for (const name of Object.values(enemyRevampArt)) loadSprite(enemyRevampPath(name));
       for (const type of Object.keys(ENEMIES)) {
-        if (type === 'alienKing') continue;
+        if (type === 'alienKing' || type === 'krampus') continue;
         this.images['enemies/' + type] = loadSprite(enemyPath(type));
       }
       for (const [id, item] of Object.entries(AG.ITEMS)) {
@@ -330,7 +331,7 @@
       ctx.restore();
     }
 
-    enemy(enemy) {
+    enemy(enemy, festive = false) {
       const ctx = this.ctx;
       const { type, size } = enemy;
       const color = enemy.allied ? '#9ff387' : enemy.flash > 0 ? '#fffaf3' : ENEMIES[type].color;
@@ -368,6 +369,14 @@
         disc(ctx, 0, 9, 12, '#13252f');
         disc(ctx, 0, 9, 7, '#e6ff8a');
       } else if (!drawn && !this.sprite('enemies/' + type, size * 1.25)) disc(ctx, 0, 0, size * .65, color);
+      if (festive) {
+        ctx.filter = 'none';
+        const y = -size * .78, w = size * .44;
+        polygon(ctx, [[-w, y], [-w * .75, y - w * .7], [w * .12, y - w * 1.25], [w * .65, y - w * .72], [w, y]], '#d82943');
+        ctx.fillStyle = '#fff2ed';
+        ctx.fillRect(-w, y - w * .12, w * 2, Math.max(2, w * .25));
+        disc(ctx, w * .63, y - w * .75, Math.max(2, w * .24), '#fff9f0');
+      }
       ctx.restore();
       if (AG.BOSSES[type] && enemy.y > 75) {
         ctx.fillStyle = '#131921';
@@ -873,6 +882,27 @@
         disc(ctx, shot.x + 1, shot.y - 2, 2, '#c4ff8e');
       }
       for (const shot of run.hostile) {
+        if (run.mode === 'christmas') {
+          const radius = shot.size;
+          if (shot.creditStealer) {
+            ctx.save();
+            ctx.strokeStyle = '#ff586b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(shot.x - shot.vx * .13, shot.y - shot.vy * .13);
+            ctx.lineTo(shot.x, shot.y);
+            ctx.stroke();
+            ctx.restore();
+            disc(ctx, shot.x, shot.y, radius + 5, '#ff8e4d77');
+            polygon(ctx, [[shot.x, shot.y - radius], [shot.x + radius, shot.y],
+              [shot.x, shot.y + radius], [shot.x - radius, shot.y]], '#ffd46a');
+            disc(ctx, shot.x, shot.y, radius * .36, '#fff4b7');
+          } else {
+            disc(ctx, shot.x, shot.y, radius, '#c6e9ff');
+            disc(ctx, shot.x - radius * .2, shot.y - radius * .28, radius * .63, '#f8fdff');
+          }
+          continue;
+        }
         if (shot.tendril) {
           ctx.save();
           ctx.strokeStyle = '#8cff57';
@@ -1078,7 +1108,7 @@
           }
           ctx.restore();
         }
-        this.enemy(enemy);
+        this.enemy(enemy, run.mode === 'christmas');
         if (enemy.tendrilCharge) {
           const target = enemy.tendrilCharge;
           ctx.save();
