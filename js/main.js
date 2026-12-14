@@ -1127,7 +1127,7 @@
       tree.src = 'icons/game-icons/vector-icons/events/christmas-tree.png';
       tree.alt = '';
       title.prepend(tree);
-      if (doubled) title.append(element('small', '2× rewards'));
+      if (doubled) title.append(element('small', '2× except trail'));
     }
     const grid = element('ul', '', 'mode-loot');
     for (const [id, { min, max, chance }] of Object.entries(totals)) {
@@ -1188,7 +1188,7 @@
     body.append(rewardGrid('Total through Wave ' + wave, totals));
     const seasonal = game.milestoneTotals(mode.id, wave, true);
     if (Object.keys(seasonal).length) body.append(rewardGrid('Christmas rewards', seasonal, true, christmas));
-    const note = christmas ? 'Odds are for at least one drop across six milestones. Clear all enemies in a 10-wave block to earn every maximum for that block.' :
+    const note = christmas ? 'Odds show the chance of at least one drop by Wave 60. Clear all enemies in a 10-wave block to earn every maximum for that block.' :
       'Amounts assume full playtime bonuses and 60–100% of enemies stopped. Bonus rolls assume no escapes. Seasonal odds show the chance of at least one drop through Wave ' + wave + '.';
     body.append(element('p', note, 'panel-note'), button('Back to modes', dismiss));
   }

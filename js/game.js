@@ -287,14 +287,21 @@
 
     seasonalMilestonePool(mode, wave) {
       if (mode !== 'christmas' && !AG.snowSeason(this.now())) return {};
-      return {
-        snowflake: [1, 14, 27],
-        snowball: [1, 1, 3],
-        snowCrystal: [.1, 1, 3],
-        stocking: [.1, 1, 3],
-        jollyGiftBag: [AG.CHRISTMAS_DROPS.jollyGiftBag.milestone * (mode === 'christmas' && wave >= 50 ? 2 : 1), 1, 3],
-        christmasTrail: [.0005, 1, 1]
-      };
+      const christmas = mode === 'christmas';
+      const finale = mode === 'endless' ? wave % 50 === 0 : wave === AG.MODES[mode];
+      const amount = christmas ? 2 : 1;
+      const pool = { snowflake: [1, amount, 2 * amount] };
+      if (wave % 20 === 0) pool.snowball = [1, amount, amount];
+      if (finale) {
+        pool.snowCrystal = [.1, amount, amount];
+        pool.stocking = [.1, amount, amount];
+        // One roll per run, including repeat runs by players who already own the trail.
+        if (mode !== 'endless' || wave === 50) pool.christmasTrail = [.0005, 1, 1];
+      }
+      if (finale || (christmas && wave === 50)) {
+        pool.jollyGiftBag = [AG.CHRISTMAS_DROPS.jollyGiftBag.milestone * amount, amount, amount];
+      }
+      return pool;
     }
 
     christmasMilestonePool(wave) {
@@ -310,19 +317,21 @@
         shipCrate: [.2, 1, 3],
         boostBundle: [.5, 1, 3],
         upgradeBundle: [.3, 1, 3],
-        gingerbread: [seasonal.gingerbread.milestone, 1, 3],
-        candyCane: [seasonal.candyCane.milestone, 1, 3],
-        hotChocolate: [seasonal.hotChocolate.snowfall, 1, 1]
+        ...(wave % 30 === 0 ? {
+          gingerbread: [seasonal.gingerbread.milestone, 1, 1],
+          candyCane: [seasonal.candyCane.milestone, 1, 1]
+        } : {}),
+        ...(wave === AG.MODES.christmas ? { hotChocolate: [seasonal.hotChocolate.snowfall, 1, 1] } : {})
       };
     }
 
-    rollMilestonePool(pool, rate, perfect, multiplier = 1) {
+    rollMilestonePool(pool, rate, perfect) {
       const rewards = {};
       for (const [id, [chance, min, max]] of Object.entries(pool)) {
         if (!perfect && chance < 1 && this.random() >= chance) continue;
         const amount = perfect ? max : chance === 1 ? min + Math.floor((max - min) * rate) :
           min + Math.floor(this.random() * (max - min + 1));
-        rewards[id] = amount * multiplier;
+        rewards[id] = amount;
       }
       this.queueRewards(rewards, false);
     }
@@ -333,7 +342,7 @@
       const kills = stats.christmasKills ?? 0;
       const rate = targets > 0 ? clamp(kills / targets, 0, 1) : 0;
       this.rollMilestonePool(this.christmasMilestonePool(wave), rate, rate === 1);
-      this.rollMilestonePool(this.seasonalMilestonePool('christmas', wave), rate, rate === 1, 2);
+      this.rollMilestonePool(this.seasonalMilestonePool('christmas', wave), rate, rate === 1);
       stats.previousMilestoneSpawns = deployed;
       stats.christmasKills = 0;
       this.notify('milestone', 'Wave ' + wave + (rate === 1 ? ' · Perfect clear · Maximum rewards' : ' · Milestone rewards earned'));
@@ -341,15 +350,14 @@
 
     milestoneTotals(mode, lastWave, seasonal) {
       const totals = {};
-      const multiple = seasonal && mode === 'christmas' ? 2 : 1;
       for (let wave = 10; wave <= lastWave; wave += 10) {
         const pool = seasonal ? this.seasonalMilestonePool(mode, wave) : this.christmasMilestonePool(wave);
         for (const [id, [chance, min, max]] of Object.entries(pool)) {
           const total = totals[id] ??= { chance: 0, min: 0, max: 0 };
           // Independent rolls. Optional items can drop at just one of the milestones.
           total.chance += (1 - total.chance) * chance;
-          total.min = chance === 1 ? total.min + min * multiple : min * multiple;
-          total.max += max * multiple;
+          total.min = chance === 1 ? total.min + min : min;
+          total.max += max;
         }
       }
       return totals;

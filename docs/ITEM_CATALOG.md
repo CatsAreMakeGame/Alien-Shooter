@@ -318,22 +318,22 @@ Christmas Mode opens at 10:30 pm AEDT on 14 December 2026. It runs for 60 waves.
 
 Krampus leads wave 60 and uses the standard scaling boss spread. Every eighth projectile is replaced by three glowing credit stealers. Each stealer that hits deducts 10–30 Credits, capped at the pilot’s current balance.
 
-Christmas Mode pays milestones every ten waves. Each block counts enemies killed against enemies deployed. Perfect blocks grant the maximum of all 15 rewards. Other blocks scale guaranteed quantities with kills and roll each optional item independently. Milestones include the run payout.
+Christmas Mode pays milestones every ten waves. Each block counts enemies killed against enemies deployed. Perfect blocks grant the maximum for every reward available in that block. Other blocks scale guaranteed quantities with kills and roll each optional item independently. Milestones include the run payout.
 
-The redesigned rewards menu and seasonal milestone changes launch alongside Christmas Mode. The test game previews them immediately. The table gives base quantities per milestone. During the snow season every mode awards Snowflakes and Snowballs and rolls for Snow Crystals, Christmas Stockings, Jolly Gift Bags and Christmas Trails every ten waves. Christmas Mode doubles the quantities of these six items, including perfect clears. The rewards screen combines milestone quantities through the final wave (Wave 100 for Endless) and shows the chance of at least one drop across those rolls.
+The test game previews the Christmas update. The rewards screen combines milestone quantities through the final wave (Wave 100 for Endless). During the snow season, Christmas Mode doubles the base quantities of Snowflakes, Snowballs, Snow Crystals, Stockings and Jolly Gift Bags. The trail can drop once per run, even if already owned. A finale is the last wave of a mode or every 50 waves in Endless.
 
-| Reward | Chance | Quantity |
+| Reward | Chance | Quantity and timing |
 | --- | --- | --- |
 | Credits | 100% | Half to all of 500 plus 32 per milestone wave number |
 | Star Gems | 100% | 1 to the displayed wave maximum |
-| Snowflakes | 100% | 14–27 |
-| Snowballs | 100% | 1–3 |
+| Snowflakes | 100% | 1–2 every 10 waves |
+| Snowballs | 100% | 1 every 20 waves |
 | Upgrade Crate / Ship Crate | 35% / 20% | 1–3 each |
 | Boost Bundle / Upgrade Bundle | 50% / 30% | 1–3 each |
-| Snow Crystal / Christmas Stocking | 10% each | 1–3 each |
-| Gingerbread / Candy Cane | 25% / 20% | 1–3 each |
-| Jolly Gift Bag | 15%, rising to 30% at 50 and 60 | 1–3 |
-| Hot Chocolate | 0.15% | 1 |
-| Christmas Trail | 0.05% | 1 |
+| Snow Crystal / Christmas Stocking | 10% each | 1 each at the finale |
+| Gingerbread / Candy Cane | 25% / 20% | 1 each on Christmas waves 30 and 60 |
+| Jolly Gift Bag | 15%, rising to 30% in Christmas Mode | 1 at the finale and on Christmas wave 50 |
+| Hot Chocolate | 0.15% | 1 on Christmas wave 60 |
+| Christmas Trail | 0.05% | 1 at the first finale of each run |
 
 Scheduled update banners show **Now!** for two minutes at release, then slide upward. For new banners, add a `data-release-banner` attribute with the release manifest key and include a `time` element. Reduced motion uses an immediate hide after two minutes.
