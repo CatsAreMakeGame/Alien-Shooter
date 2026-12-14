@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="armor" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#c5fff8"/><stop offset="0.5" stop-color="#54f7d2"/><stop offset="1" stop-color="#097f91"/></linearGradient>
+<linearGradient id="steel" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#7894ab"/><stop offset="0.5" stop-color="#384b68"/><stop offset="1" stop-color="#202942"/></linearGradient></defs>
+<path d="M5 20L48 39L64 22L80 39L123 20L103 85L64 117L25 85Z" fill="url(#steel)" stroke="#0c172b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M9 25L46 44L33 50L48 94L28 82Z" fill="url(#armor)"/>
+<path d="M119 25L82 44L95 50L80 94L100 82Z" fill="url(#armor)"/>
+<path d="M9 25L32 48L28 80Z" fill="#c5fff8"/>
+<path d="M119 25L96 48L100 80Z" fill="#c5fff8"/>
+<path d="M21 42L29 49L29 64Z" fill="#097f91"/>
+<path d="M107 42L99 49L99 64Z" fill="#097f91"/>
+<path d="M27 36L44 45L39 48Z" fill="#f3ffff"/>
+<path d="M101 36L84 45L89 48Z" fill="#f3ffff"/>
+<path d="M64 26L89 55L64 111L39 55Z" fill="#0c172b" stroke="#54f7d2" stroke-width="2" stroke-linejoin="round"/>
+<path d="M64 35L80 55L64 96L48 55Z" fill="url(#armor)"/>
+<path d="M64 45L72 56L64 78L56 56Z" fill="#0c172b"/>
+<path d="M64 51L67 56L64 67L61 56Z" fill="#c5fff8"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="armor" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#e2ff9b"/><stop offset="0.5" stop-color="#91f05d"/><stop offset="1" stop-color="#23804b"/></linearGradient>
+<linearGradient id="steel" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#7894ab"/><stop offset="0.5" stop-color="#384b68"/><stop offset="1" stop-color="#202942"/></linearGradient>
+<linearGradient id="gold" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#fff3ad"/><stop offset="0.5" stop-color="#ffc24c"/><stop offset="1" stop-color="#b36324"/></linearGradient></defs>
+<path d="M6 47L35 55L64 34L93 55L122 47L108 88L84 108L64 118L44 108L20 88Z" fill="url(#steel)" stroke="#0c172b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M10 52L36 60L48 80L59 110L26 89Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M118 52L92 60L80 80L69 110L102 89Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M12 55L32 66L47 99L27 85Z" fill="#23804b"/>
+<path d="M116 55L96 66L81 99L101 85Z" fill="#23804b"/>
+<path d="M22 66L30 71L39 89L31 82Z" fill="#e2ff9b"/>
+<path d="M106 66L98 71L89 89L97 82Z" fill="#e2ff9b"/>
+<path d="M33 57L26 13L49 30L64 6L79 30L102 13L95 57Z" fill="url(#gold)" stroke="#0c172b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M37 48L34 28L50 40L64 19L78 40L94 28L91 48Z" fill="#23804b"/>
+<path d="M64 20L72 36L64 47L56 36Z" fill="url(#gold)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M32 48L96 48L94 58L34 58Z" fill="url(#gold)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M64 108L39 66L89 66Z" fill="url(#armor)"/>
+<circle cx="64" cy="74" r="22" fill="#0c172b"/>
+<circle cx="64" cy="74" r="18" fill="url(#steel)" stroke="#91f05d" stroke-width="2"/>
+<circle cx="64" cy="74" r="12.959999999999999" fill="#23804b" stroke="#0c172b" stroke-width="1.6"/>
+<circle cx="64" cy="74" r="8.280000000000001" fill="#e2ff9b"/>
+<circle cx="63" cy="73" r="4.32" fill="#f3ffff"/>
+</svg>

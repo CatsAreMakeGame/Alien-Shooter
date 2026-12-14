@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="armor" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#ffb3a0"/><stop offset="0.5" stop-color="#ec364a"/><stop offset="1" stop-color="#811832"/></linearGradient>
+<linearGradient id="steel" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#7894ab"/><stop offset="0.5" stop-color="#384b68"/><stop offset="1" stop-color="#202942"/></linearGradient>
+<linearGradient id="gold" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#fff3ad"/><stop offset="0.5" stop-color="#ffc24c"/><stop offset="1" stop-color="#b36324"/></linearGradient>
+<linearGradient id="ice" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#fcffff"/><stop offset="0.5" stop-color="#bce2f6"/><stop offset="1" stop-color="#7693b0"/></linearGradient></defs>
+<path d="M64 13L76 28L90 41L106 40L120 64L105 94L85 89L64 120L43 89L23 94L8 64L22 40L38 41L52 28Z" fill="url(#steel)" stroke="#0c172b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M10 65L23 46L43 50L49 83L28 97L29 83L18 87Z" fill="url(#armor)" stroke="#0c172b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M118 65L105 46L85 50L79 83L100 97L99 83L110 87Z" fill="url(#armor)" stroke="#0c172b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M13 64L24 48L39 51L25 56Z" fill="#ffb3a0"/>
+<path d="M115 64L104 48L89 51L103 56Z" fill="#ffb3a0"/>
+<path d="M20 67L38 58L37 66L24 76Z" fill="#811832"/>
+<path d="M108 67L90 58L91 66L104 76Z" fill="#811832"/>
+<path d="M22 77L39 68L38 74L25 82Z" fill="url(#gold)"/>
+<path d="M106 77L89 68L90 74L103 82Z" fill="url(#gold)"/>
+<path d="M42 48L25 41L13 25L18 6L23 23L37 30L52 31Z" fill="url(#ice)" stroke="#0c172b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M86 48L103 41L115 25L110 6L105 23L91 30L76 31Z" fill="url(#ice)" stroke="#0c172b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M20 36L27 27L33 30L25 41Z" fill="url(#gold)" stroke="#0c172b" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M108 36L101 27L95 30L103 41Z" fill="url(#gold)" stroke="#0c172b" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M34 45L40 31L48 32L43 48Z" fill="url(#gold)" stroke="#0c172b" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M94 45L88 31L80 32L85 48Z" fill="url(#gold)" stroke="#0c172b" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M64 12L76 31L83 50L64 110L45 50L52 31Z" fill="url(#armor)" stroke="#0c172b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M64 19L69 36L64 96L59 36Z" fill="#811832"/>
+<path d="M64 36L84 54L78 81L64 99L50 81L44 54Z" fill="url(#gold)" stroke="#0c172b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M64 44L78 57L73 78L64 91L55 78L50 57Z" fill="#0c172b"/>
+<path d="M64 49L73 64L64 83L55 64Z" fill="url(#gold)"/>
+<path d="M64 49L64 67L55 64Z" fill="#fff3b0"/>
+<path d="M64 67L73 64L64 83Z" fill="#d35225"/>
+</svg>

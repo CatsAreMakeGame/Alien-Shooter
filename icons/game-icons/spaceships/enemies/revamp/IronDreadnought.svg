@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="armor" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#fff0a7"/><stop offset="0.5" stop-color="#ffb343"/><stop offset="1" stop-color="#b75326"/></linearGradient>
+<linearGradient id="steel" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#7894ab"/><stop offset="0.5" stop-color="#384b68"/><stop offset="1" stop-color="#202942"/></linearGradient>
+<linearGradient id="gold" x1="14%" y1="0%" x2="53%" y2="100%"><stop offset="0" stop-color="#fff3ad"/><stop offset="0.5" stop-color="#ffc24c"/><stop offset="1" stop-color="#b36324"/></linearGradient></defs>
+<path d="M7 35L31 19L97 19L121 35L121 95L99 105L78 105L71 112L57 112L50 105L29 105L7 95Z" fill="url(#steel)" stroke="#0c172b" stroke-width="4" stroke-linejoin="round"/>
+<path d="M10 39L30 25L37 26L37 99L27 99L10 91Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M118 39L98 25L91 26L91 99L101 99L118 91Z" fill="url(#armor)" stroke="#0c172b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M13 48L23 43L23 85L13 82Z" fill="#b75326"/>
+<path d="M115 48L105 43L105 85L115 82Z" fill="#b75326"/>
+<path d="M27 35L33 31L33 91L27 88Z" fill="#fff0a7"/>
+<path d="M101 35L95 31L95 91L101 88Z" fill="#fff0a7"/>
+<path d="M12 51L24 47L24 52L12 56Z" fill="#0c172b"/>
+<path d="M116 51L104 47L104 52L116 56Z" fill="#0c172b"/>
+<path d="M12 62L24 58L24 63L12 67Z" fill="#0c172b"/>
+<path d="M116 62L104 58L104 63L116 67Z" fill="#0c172b"/>
+<path d="M12 73L24 69L24 74L12 78Z" fill="#0c172b"/>
+<path d="M116 73L104 69L104 74L116 78Z" fill="#0c172b"/>
+<path d="M42 23L86 23L86 90L70 106L58 106L42 90Z" fill="#0c172b"/>
+<path d="M45 26L83 26L78 39L50 39Z" fill="url(#armor)"/>
+<path d="M48 85L80 85L69 101L59 101Z" fill="url(#armor)"/>
+<path d="M49 44L79 44L79 51L49 51Z" fill="url(#gold)"/>
+<path d="M49 56L79 56L79 63L49 63Z" fill="url(#gold)"/>
+<path d="M49 68L79 68L79 75L49 75Z" fill="url(#gold)"/>
+</svg>

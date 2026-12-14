@@ -2645,6 +2645,16 @@
       }
     }
     updateFleetBanner();
+    const enemyBanner = $('enemy-revamp-banner');
+    const enemyClock = $('enemy-revamp-clock');
+    function updateEnemyRevampBanner() {
+      const remaining = AG.enemyRevampLaunch - Date.now();
+      enemyBanner.hidden = remaining <= -86400000;
+      if (enemyBanner.hidden) return;
+      setText(enemyClock, remaining > 0 ? 'In ' + AG.timeRemaining(remaining) : 'Now live');
+      setTimeout(updateEnemyRevampBanner, remaining > 0 ? Math.min(1000, remaining) : 60000);
+    }
+    updateEnemyRevampBanner();
     const banner = $('orbit-banner');
     const clock = $('orbit-clock');
     const seenKey = 'alien-shooter.orbit-20261213-2020.' + (cloudAuth.getState().uid || 'guest');
