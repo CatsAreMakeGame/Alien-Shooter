@@ -337,3 +337,19 @@ The test game previews the Christmas update. From this release, wave milestones 
 | Christmas Trail | 0.05% | 1 at the first finale of each run |
 
 Scheduled update banners show **Now!** for two minutes at release, then slide upward. For new banners, add a `data-release-banner` attribute with the release manifest key and include a `time` element. Reduced motion uses an immediate hide after two minutes.
+
+### Test game reward balance
+
+The following run and milestone payouts apply only in the admin Test game. Currency ranges assume full playtime. Wave-clear pay, basic upgrade bonuses and collected battlefield drops are additional.
+
+| Mode | Credits | Star Gems | Upgrade Crates and Boost Bundles, each | Spaceship Crates and Upgrade Bundles, each | Jolly Gift Bag |
+| --- | --- | --- | --- | --- | --- |
+| Easy, 20 waves | 800–1,040 | 3 | 75% for 1 | — | 5% |
+| Medium, 30 waves | 1,500–1,980 | 5 | 1 | 50% for 1 | 10% |
+| Hard, 50 waves | 2,800–4,000 | 10 | 2–3 | 1 | 15% |
+| Endless, per 50 waves | 2,800–4,000 | 10 | 2–3 | 1 | 15% |
+| Christmas, 60 waves | 2,400–4,800 | 9–12 | 2–3 | 2 | 30% for 2 on waves 50 and 60 |
+
+Crates and bundles arrive on cleared milestones. Endless repeats the Hard table and rolls for one Enemy Crate every ten waves at 10%, rising to 50% on each hundredth wave. Each hundredth wave also rolls for one Lightning Beacon at 12%.
+
+During the snow season, Gingerbread and Candy Cane roll at the finale, or every 50 waves in Endless. Christmas Mode rolls for them on waves 30 and 60 and awards the maximum for every perfect ten-wave block. The Christmas Trail is limited to one per run and can be earned again.
