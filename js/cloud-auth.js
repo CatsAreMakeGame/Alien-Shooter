@@ -221,6 +221,16 @@
         return { owner, namespace: accountNamespace(user.uid) + '.' + token,
           prior: resumedToken ? accountNamespace(user.uid) + '.' + resumedToken : null };
       },
+      watchChristmasTime(callback, onError) {
+        const ref = fsApi.doc(db, 'gameSettings', 'christmasRelease');
+        return fsApi.onSnapshot(ref, { includeMetadataChanges: true }, snap => {
+          if (!snap.metadata.hasPendingWrites) callback(snap.data());
+        }, onError);
+      },
+      async setChristmasTime(base, launch) {
+        const ref = fsApi.doc(db, 'gameSettings', 'christmasRelease');
+        await fsApi.setDoc(ref, { base, launch });
+      },
       async findRecipient(username) {
         const snap = await fsApi.getDocFromServer(fsApi.doc(db, 'playerNames', username.toLowerCase()));
         return snap.exists() ? { uid: snap.data().uid, username } : null;
@@ -1105,6 +1115,15 @@
         }
       },
 
+      watchChristmasTime(callback, onError) {
+        if (!provider?.watchChristmasTime) return onError();
+        return provider.watchChristmasTime(callback, onError);
+      },
+      async setChristmasTime(launch) {
+        if (!state.owner || state.mode !== 'account' || !provider?.setChristmasTime) throw new Error('Sign in with the owner account.');
+        if (!Number.isSafeInteger(launch) || launch <= Date.now()) throw new Error('Choose a future time.');
+        await provider.setChristmasTime(Date.parse(AG.releaseSchedule.christmas), launch);
+      },
       async sendOwnerGrant(recipient, grantId, grant) {
         if (!state.owner || !provider?.queueGrant) throw new Error('Sign in with the owner account.');
         if (Object.hasOwn(ownerCommands, grant.kind)) {

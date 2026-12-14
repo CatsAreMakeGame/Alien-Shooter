@@ -393,6 +393,14 @@
         const label = Number(enemy.hp.toFixed(2)) + '/' + enemy.maxHp + ' HP';
         ctx.strokeText(label, enemy.x, enemy.y + size + 10);
         ctx.fillText(label, enemy.x, enemy.y + size + 10);
+        if (type === 'krampus' && enemy.stolen != null) {
+          const rage = enemy.hp <= enemy.maxHp / 2;
+          ctx.fillStyle = rage ? '#ff8574' : '#ffdb69';
+          const info = enemy.stolen + ' Credits stolen' + (rage ? ' · 10x' : '');
+          const x = Math.max(105, Math.min(WIDTH - 105, enemy.x));
+          ctx.strokeText(info, x, enemy.y + size + 26);
+          ctx.fillText(info, x, enemy.y + size + 26);
+        }
         ctx.restore();
       }
     }

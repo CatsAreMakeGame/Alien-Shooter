@@ -2240,6 +2240,8 @@
         const bosses = Object.entries(stats.bossKills).map(([id, count]) => AG.BOSSES[id].name + ' ×' + count).join(' · ');
         const summary = element('ul', '', 'run-summary');
         for (const entry of [game.state === 'gameover' ? 'Final hit · ' + (stats.lastHit || 'Unknown') : '',
+          stats.krampusStolen ? 'Krampus stole · ' + stats.krampusStolen + ' Credits' : '',
+          stats.snowmanRefund ? 'Snowman refund · ' + stats.snowmanRefund + ' Credits' : '',
           'Bosses defeated · ' + (bosses || 'None'), 'Star Gems collected · ' + AG.formatCurrency(stats.gems),
           'Rarest pickup · ' + (stats.rarest ? AG.itemName(stats.rarest) : 'None')]) if (entry) summary.append(element('li', entry));
         body.append(summary);
@@ -2735,6 +2737,23 @@
   $('brand-ship').append(AG.shipGraphic('scout'));
   refreshRecord();
   syncAudio();
+  if (!testGame) {
+    // Use the bundled schedule while offline. A live change also updates open menus.
+    await new Promise(resolve => {
+      const timer = setTimeout(resolve, 2000);
+      const ready = () => { clearTimeout(timer); resolve(); };
+      try {
+        cloudAuth.watchChristmasTime(schedule => {
+          const previous = AG.releaseAt('christmas');
+          AG.applyChristmasTime(schedule);
+          ready();
+          if (previous === AG.releaseAt('christmas')) return;
+          renderReleaseBanners(Date.now());
+          if (panelKind === 'launchMode' || panelKind === 'modeRewards') drawPanel(true);
+        }, ready);
+      } catch { ready(); }
+    });
+  }
   loading.hidden = true;
   document.querySelector('main.console').inert = false;
   document.body.classList.remove('is-game-loading');

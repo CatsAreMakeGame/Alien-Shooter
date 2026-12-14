@@ -71,7 +71,7 @@ window.AG = (() => {
     dread: { name: 'Iron Dreadnought', hp: 280, size: 53, color: '#ffc26e', score: 1150, tier: 2, shots: 8, spread: .22, cadence: 2.7 },
     phantom: { name: 'Phantom Ark', hp: 360, size: 46, color: '#6ef6d9', score: 1500, tier: 3, shots: 4, spread: .1, cadence: 1.6 },
     nexus: { name: 'Nexus Overlord', hp: 500, size: 57, color: '#fa83d9', score: 2100, tier: 4, shots: 9, spread: .27, cadence: 2.45 },
-    krampus: { name: 'Krampus', hp: 650, size: 57, color: '#ed5267', score: 2400, tier: 5, shots: 5, spread: .19, cadence: 2.6 },
+    krampus: { name: 'Krampus', hp: 650, size: 71.25, color: '#ed5267', score: 2400, tier: 5, shots: 5, spread: .19, cadence: 2.6 },
     alienKing: { name: 'The Alien King', hp: 4200, size: 61, color: '#a7f964', score: 2800, tier: 5, shots: 5, spread: .19, cadence: 2.9 }
   };
   function bossLineup(wave, mode) {
@@ -92,9 +92,15 @@ window.AG = (() => {
     smokeNinja: { name: 'Smoke Ninja', hp: 24, size: 24, unlock: 30, speed: .67, color: '#cbb4e5', score: 170 },
     ...BOSSES
   };
-  const releaseSchedule = {"revision":"2026-12-14-christmas-2300","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z"};
+  const releaseSchedule = {"revision":"2026-12-14-krampus-schedule-1","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z"};
+  let christmasOverride;
+  function applyChristmasTime(schedule) {
+    christmasOverride = schedule;
+  }
   function releaseAt(key) {
     const value = releaseSchedule[key];
+    if (key === 'christmas' && christmasOverride?.base === Date.parse(value) &&
+        Number.isSafeInteger(christmasOverride.launch)) return christmasOverride.launch;
     return value === null ? null : Date.parse(value);
   }
   const alienPassActive = (now = Date.now()) => now >= releaseAt('battlePass');
@@ -603,7 +609,10 @@ window.AG = (() => {
       mode: Object.hasOwn(window.AG?.MODES ?? {}, saved?.mode) ? saved.mode : 'hard',
       checkpoint, modeRecords: Object.fromEntries(Object.entries(saved?.modeRecords ?? {}).filter(([mode, wave]) =>
         Object.hasOwn(window.AG?.MODES ?? {}, mode) && Number.isSafeInteger(wave) && wave > 0)),
-      credits: readNumber('credits'), gems: readNumber('gems'), upgrades, loadouts,
+      // Reloading an interrupted fight returns to the last checkpoint.
+      credits: Math.min(Number.MAX_SAFE_INTEGER, readNumber('credits') +
+        (snowmanSnowballs >= window.AG.SNOWMAN_TOTAL ? Math.floor(readNumber('krampusLoss') / 2) : 0)),
+      gems: readNumber('gems'), upgrades, loadouts,
       boosts: boostStock, crates: counts('crates', CRATES), bestScore: readNumber('bestScore'),
       bestWave: Math.min(LAST_WAVE, readNumber('bestWave')),
       tutorialSeen: saved?.tutorialSeen === true,
@@ -644,7 +653,7 @@ window.AG = (() => {
     return String(amount);
   }
 
-  return { testGame, christmasModeLive, enemyRevampLaunch, enemyRevampLive, orbitLaunch, orbitLive, featuredCrate, showHints, get ALIEN_PASS_START() { return releaseAt('battlePass'); }, releaseSchedule, releaseAt, alienPassActive,
+  return { testGame, christmasModeLive, enemyRevampLaunch, enemyRevampLive, orbitLaunch, orbitLive, featuredCrate, showHints, get ALIEN_PASS_START() { return releaseAt('battlePass'); }, releaseSchedule, releaseAt, applyChristmasTime, alienPassActive,
     qolActive, alienRevampActive, ufoUpdateActive, combatLive, rewardsLive, economyLive, hangarLive, siegeLive, hullText, REPAIR_DROP_MULTIPLIER, canAwardItem, isFlightItem, isRelayBoost, CHRISTMAS_DROPS, TRAILS, TRAILS_START, ALIEN_TOKEN_START, ALIEN_TOKEN_DURATION, ALIEN_TOKEN_ODDS, ALIEN_EGG_DROP_ODDS, WISP_TRAIL_ODDS, trailsActive, alienTokenActive, alienChestEvent, QUESTS_START, questsActive, SNOW_START, SNOW_END, snowSeason, BALANCE_START, balanceActive, aegisCapacity, crateUnitPrice, CONTENT_START, LAUNCH_DEALS_END, SHIP_CRATE_OFFER_PRICE, launchDealsActive, enemyCrateDealActive, boxingDaySaleActive, BOXING_DAY_END, PREMIUM_PURCHASE_COOLDOWN, updateGiftDay, nextDailyReset, timeRemaining, CURRENCIES, CRATE_BUY_AMOUNTS, VIP_VOUCHER_CLAIM_ENABLED, VIP_VOUCHER_LEVEL, VIP_GEM_DISCOUNT, SUPERNOVA_SHOP_LISTED, SHOP_ACCESS, gemBasePrice, creditShipPrice, UPDATE_GIFTS, contentActive, itemAvailable, liveCrate, merchantCatalog, formatCurrency, energyCapacity, sleighEnergyDescription, formatFireRate, itemName, slotAvailable, fitLoadout, SHIP_ORDER, MERCHANT, BOOST_LOCK, WIDTH, HEIGHT, LAST_WAVE, MAX_WAVE, TARGET_MODES, BOSSES, bossLineup, RARITIES, CRATES, ITEMS, SLOTS, SUPPLY_LEVEL, STACKED_TEST_PICKUP_MIN, MAX_TEST_PICKUP_COUNT, AUTO_SKIP_AT, ICONS, SHIPS, ENEMIES,
     BOOSTS, UPGRADES, SUPPLIES, clamp, difficultyFor, siegeDifficulty, xpForLevel, readProfile };
 })();
