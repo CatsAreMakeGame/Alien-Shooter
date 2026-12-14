@@ -1685,5 +1685,6 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .mode-loot { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill,minmax(min(82px,100%),1fr)); gap: 10px 6px; }
 .mode-loot li { display: grid; justify-items: center; gap: 4px; font-variant-numeric: tabular-nums; color: #bce9f3; font-weight: 700; font-size: .85rem; }
 .mode-loot .loot-art { position: relative; display: grid; place-items: center; width: 100%; max-width: 98px; height: 74px; background: #081825a6; border-radius: 9px; }
-.mode-loot .item-icon, .mode-loot .item-icon img { height: 56px; width: 56px; object-fit: contain; }
+.mode-loot .item-icon { height: 56px; width: 56px; }
+.mode-loot .item-icon img { height: 40px; width: 40px; object-fit: contain; }
 .mode-loot strong { pointer-events: none; position: absolute; right: 1px; bottom: 1px; padding: 2px 4px; background: #06111bea; color: #fff; border-radius: 5px; font-size: .76rem; white-space: nowrap; }
