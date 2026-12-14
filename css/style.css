@@ -438,9 +438,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid #d5fa74; outline-
 .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
 .mode-grid .mode-card { grid-template-rows: auto 1fr auto auto; }
 .mode-grid .mode-card h3 { color: #bbf2ff; }
-.milestone-picker { display: flex; gap: 6px; flex-wrap: wrap; }
-.milestone-picker button { flex: 1 0 72px; padding: 7px; }
-.milestone-picker [aria-pressed="true"] { color: #092c25; background: #9bf5cd; }
+
 @media (max-width: 500px) { .mode-grid { grid-template-columns: 1fr; } }
 .mode-card { scroll-snap-align: start; display: grid; align-content: start; gap: 6px; padding: 12px;
   background: #10212a; border: 1px solid var(--line); border-radius: 9px; }
@@ -455,14 +453,10 @@ input:focus-visible, select:focus-visible { outline: 2px solid #d5fa74; outline-
 .mode-difficulty { color: #a8fa7d; font-weight: 700; }
 .mode-card-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
 .mode-card-actions button { flex: 1; padding: 7px 8px; font-size: .9rem; }
-.mode-reward-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); gap: 10px; }
+
 .mode-reward-section { border: 1px solid var(--line); border-radius: 10px; background: #122831; padding: 10px; }
 .mode-reward-section h3 { margin: 0 0 8px; }
-.mode-reward-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-.mode-reward-rows li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 7px; }
-.mode-reward-rows .item-icon { width: 26px; height: 26px; }
-.mode-reward-rows .item-icon img { width: 18px; height: 18px; object-fit: contain; }
-.mode-reward-rows strong { color: #d3fdb2; white-space: nowrap; }
+
 .ship-picker { display: grid; gap: 7px; margin-bottom: 12px; }
 .ship-picker button { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 8px; text-align: left; }
 .rarity-outline { border-color: var(--rarity); }
@@ -1287,7 +1281,6 @@ body.is-site-locked main.console {
   color: #d9f3db;
 }
 
-
 .game-confirm { width: min(420px, calc(100% - 32px)); }
 .game-confirm .home-actions { justify-content: flex-end; }
 .game-confirm .danger-action { background: #ffb6a8; color: #231416; border-color: #ffb6a8; }
@@ -1677,11 +1670,20 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .christmas-mode-card h3, .christmas-mode-card p { grid-column: 1; }
 .christmas-mode-card .mode-card-actions { grid-area: 1 / 2 / 5 / 3; display: grid; }
 .christmas-mode-card .mode-difficulty { display: none; }
-.mode-reward-rows.christmas-rewards li { grid-template-columns: auto minmax(0, 1fr) auto minmax(4ch, auto); }
-.christmas-rewards small { color: #a9dfeb; }
-.christmas-rewards strong { text-align: right; }
+
 @media (max-width: 500px) {
   .christmas-mode-card { display: flex; flex-direction: column; align-items: stretch; }
   .christmas-mode-card .mode-card-actions { display: flex; }
-  .christmas-rewards small { font-size: .72rem; }
+
 }
+
+.mode-reward-section + .mode-reward-section { margin-top: 12px; }
+.mode-reward-section h3 { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.festive-loot { background: linear-gradient(110deg,#123830,#102331); border-color: #397969; }
+.festive-loot h3 img { width: 28px; height: 28px; object-fit: contain; }
+.festive-loot h3 small { margin-left: auto; padding: 4px 8px; border-radius: 6px; color: #ffedba; background: #813045; }
+.mode-loot { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill,minmax(min(82px,100%),1fr)); gap: 10px 6px; }
+.mode-loot li { display: grid; justify-items: center; gap: 4px; font-variant-numeric: tabular-nums; color: #bce9f3; font-weight: 700; font-size: .85rem; }
+.mode-loot .loot-art { position: relative; display: grid; place-items: center; width: 100%; max-width: 98px; height: 74px; background: #081825a6; border-radius: 9px; }
+.mode-loot .item-icon, .mode-loot .item-icon img { height: 56px; width: 56px; object-fit: contain; }
+.mode-loot strong { pointer-events: none; position: absolute; right: 1px; bottom: 1px; padding: 2px 4px; background: #06111bea; color: #fff; border-radius: 5px; font-size: .76rem; white-space: nowrap; }

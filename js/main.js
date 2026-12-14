@@ -1109,68 +1109,68 @@
     { id: 'easy', name: 'Easy', waves: '20 waves', recommendation: 'Common or higher' },
     { id: 'medium', name: 'Medium', waves: '30 waves', recommendation: 'Rare or higher' },
     { id: 'hard', name: 'Hard', waves: '50 waves', recommendation: 'Epic or higher' },
-    { id: 'endless', name: 'Endless', waves: 'Unlimited waves', recommendation: 'Legendary or higher' }
+    { id: 'endless', name: 'Endless ∞', waves: 'Unlimited waves', recommendation: 'Legendary or higher' }
   ];
 
   function rewardChance(chance) {
-    if (chance < .001) return '??';
     if (chance === 1) return '100%';
-    return Number((chance * 100).toFixed(3)) + '% chance';
+    if (chance < .001) return '??';
+    return Math.min(99.99, Number((chance * 100).toFixed(2))) + '%';
   }
 
-  function rewardRow(id, min, max, chance) {
-    const row = element('li');
-    const amount = min === max ? String(max) : min + '-' + max;
-    row.append(AG.itemGraphic(id), element('span', AG.itemName(id)));
-    if (chance != null) row.append(element('small', rewardChance(chance)));
-    row.append(element('strong', amount));
-    return row;
+  function rewardGrid(heading, totals, festive = false, doubled = false) {
+    const section = element('section', '', 'mode-reward-section');
+    const title = element('h3', heading);
+    if (festive) {
+      section.classList.add('festive-loot');
+      const tree = element('img');
+      tree.src = 'icons/game-icons/vector-icons/events/christmas-tree.png';
+      tree.alt = '';
+      title.prepend(tree);
+      if (doubled) title.append(element('small', '2× rewards'));
+    }
+    const grid = element('ul', '', 'mode-loot');
+    for (const [id, { min, max, chance }] of Object.entries(totals)) {
+      const tile = element('li');
+      const art = element('div', '', 'loot-art');
+      const amount = min === max ? String(max) : min + '-' + max;
+      const odds = rewardChance(chance);
+      tile.setAttribute('aria-label', AG.itemName(id) + ', ' + amount + ', ' + odds);
+      art.append(AG.itemGraphic(id), element('strong', amount));
+      tile.append(art, element('span', odds));
+      grid.append(tile);
+    }
+    section.append(title, grid);
+    return section;
   }
 
   function renderModeRewards(title, mode) {
     setText(title, mode.name + ' rewards');
-    if (mode.id === 'christmas') {
-      if (!AG.christmasModeLive()) {
-        body.replaceChildren(button('Back to modes', dismiss));
-        return;
-      }
-      const picker = element('div', '', 'milestone-picker');
-      const rows = element('ul', '', 'mode-reward-rows christmas-rewards');
-      const section = element('section', '', 'mode-reward-section');
-      const heading = element('h3');
-      function preview(wave) {
-        heading.textContent = 'Waves ' + (wave - 9) + '–' + wave;
-        rows.replaceChildren();
-        for (const [id, [chance, min, max]] of Object.entries(game.christmasMilestonePool(wave))) {
-          rows.append(rewardRow(id, min, max, chance));
-        }
-        for (const control of picker.children) {
-          control.setAttribute('aria-pressed', String(control.dataset.wave === String(wave)));
-        }
-      }
-      for (let wave = 10; wave <= 60; wave += 10) {
-        const control = button('Wave ' + wave, () => preview(wave));
-        control.dataset.wave = String(wave);
-        picker.append(control);
-      }
-      preview(10);
-      section.append(heading, rows);
-      body.append(picker, element('p', 'Every 10 waves, kills increase guaranteed payouts. Kill every enemy in that block to earn the maximum of every item, including rare drops.', 'panel-note'),
-        section, button('Back to modes', dismiss));
+    const christmas = mode.id === 'christmas';
+    if (christmas && !AG.christmasModeLive()) {
+      body.replaceChildren(button('Back to modes', dismiss));
       return;
     }
     const wave = mode.id === 'endless' ? 100 : AG.MODES[mode.id];
-    const totals = game.modeRewardPreview(mode.id, wave);
-    const lower = game.modeRewardPreview(mode.id, wave, .6);
-    const section = element('section', '', 'mode-reward-section');
-    const rows = element('ul', '', 'mode-reward-rows');
-    for (const [id, count] of Object.entries(totals)) {
-      rows.append(rewardRow(id, lower[id] ?? 0, count));
+    let totals;
+    if (christmas) totals = game.milestoneTotals(mode.id, wave, false);
+    else {
+      const upper = game.modeRewardPreview(mode.id, wave);
+      const lower = game.modeRewardPreview(mode.id, wave, .6);
+      totals = Object.fromEntries(Object.entries(upper).map(([id, max]) =>
+        [id, { min: lower[id] ?? 0, max, chance: 1 }]));
     }
-    section.append(element('h3', 'Run and milestones through wave ' + wave), rows);
-    body.append(section, element('p', 'Examples for 60%–100% of enemies stopped and full playtime bonuses. Earlier exits and shorter runs pay less. Random drops are extra.', 'panel-note'));
-    if (mode.id === 'alienSiege') body.append(element('p', 'Alien Chests drop at triple odds. Every clear has a 50% chance to award 1 Alien Energy Core.', 'panel-note'));
-    body.append(button('Back to modes', dismiss));
+    if (mode.id === 'alienSiege') totals.alienCore = { min: 1, max: 1, chance: .5 };
+    if (mode.id === 'endless') {
+      totals.enemyCrate = { min: 1, max: 10, chance: 1 - .9 ** 9 * .5 };
+      totals.beacon = { min: 1, max: 1, chance: .12 };
+    }
+    body.append(rewardGrid('Total through Wave ' + wave, totals));
+    const seasonal = game.milestoneTotals(mode.id, wave, true);
+    if (Object.keys(seasonal).length) body.append(rewardGrid('Christmas rewards', seasonal, true, christmas));
+    const note = christmas ? 'Odds are for at least one drop across six milestones. Clear all enemies in a 10-wave block to earn every maximum for that block.' :
+      'Amounts assume full playtime bonuses and 60–100% of enemies stopped. Bonus rolls assume no escapes. Seasonal odds show the chance of at least one drop through Wave ' + wave + '.';
+    body.append(element('p', note, 'panel-note'), button('Back to modes', dismiss));
   }
 
   function appendRewards(milestones, drops) {

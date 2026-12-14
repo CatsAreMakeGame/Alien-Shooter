@@ -104,7 +104,7 @@
   ITEMS.alienEgg.icon = 'icons/game-icons/items/alien_egg.svg?v=classic-restored';
   ITEMS.alienToken.icon = 'icons/game-icons/items/alien_token.svg';
   if (AG.testGame) {
-    AG.testArtworkRevision = '2026-12-14-test-christmas-1';
+    AG.testArtworkRevision = '2026-12-14-test-loot-grid-1';
     const artworkVersion = '?v=' + AG.testArtworkRevision;
     const testIcons = {
       alienMind: 'AlienBrain',
