@@ -568,14 +568,7 @@
   }
 
   const previewItems = ["JollyGiftBag","AlienCell","AlienChest","AlienCrafter","AlienEgg","AlienEnergyCore","AlienMind","AlienMindSerum","AlienToken","BoostBundle","ChristmasStocking","EnemyCrate","EnergyCore","Slime","Snowball","Snowflake","SpaceshipCrate","UpgradeBundle","UpgradeCrate","UraniumOre","VIPPassVoucher"];
-  const previewShips = ["Aurora","Bastion","Comet","Diver","Eclipse","Falcon","Grunt","Leviathan","Santa","Scout","Shooter","Singularity","SmokeNinja","Snowman","Solaris","Supernova","Tank","Tempest","UFO","Wraith","Zenith"];
-  const previewEnemies = ["Diver","Grunt","Shooter","SmokeNinja","Tank"];
-  const previewIcons = [
-    ...previewItems.map(name => 'items/' + name),
-    ...previewShips.flatMap(name => ['inventory/', 'in-game/'].flatMap(folder =>
-      [name, 'Alienated' + name].map(ship => 'spaceships/' + folder + ship))),
-    ...previewEnemies.map(name => 'enemies/' + name)
-  ].map(path => 'icons/revamp-20261215/' + path + '.svg');
+  const previewIcons = previewItems.map(name => 'icons/revamp-20261215/items/' + name + '.svg');
   const nextPreview = new Image();
   let previewStart;
   let previewIndex = -1;
