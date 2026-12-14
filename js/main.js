@@ -228,7 +228,6 @@
   const eventArmory = { inventoryTab: 'items', alienEventView: true, grid: Array(9).fill(null) };
   let rewardTab = 'milestone';
   let modeForRewards = '';
-  let modeScroll = 0;
   let snowmanAnimatedFrom = null;
   let snowmanRewardScroll = 0;
   let hitFlashUntil = 0;
@@ -1079,26 +1078,63 @@
     { id: 'endless', name: 'Endless', waves: 'Unlimited waves', recommendation: 'Legendary or higher' }
   ];
 
+  function rewardChance(chance) {
+    if (chance < .001) return '??';
+    if (chance === 1) return '100%';
+    return Number((chance * 100).toFixed(3)) + '% chance';
+  }
+
+  function rewardRow(id, min, max, chance) {
+    const row = element('li');
+    const amount = min === max ? String(max) : min + '-' + max;
+    row.append(AG.itemGraphic(id), element('span', AG.itemName(id)));
+    if (chance != null) row.append(element('small', rewardChance(chance)));
+    row.append(element('strong', amount));
+    return row;
+  }
+
   function renderModeRewards(title, mode) {
     setText(title, mode.name + ' rewards');
-    const endless = mode.id === 'endless';
-    const wave = endless ? 100 : AG.MODES[mode.id];
-    body.append(element('p', endless ? 'Preview through wave 100. Rewards continue to scale after that.' :
-      'Preview through wave ' + wave + '.', 'panel-note'));
-    const panels = element('div', '', 'mode-reward-panels');
-    function addRewards(name, totals) {
-      const section = element('section', '', 'mode-reward-section');
-      const rows = element('ul', '', 'mode-reward-rows');
-      for (const [id, count] of Object.entries(totals)) {
-        const row = element('li');
-        row.append(AG.itemGraphic(id), element('span', AG.itemName(id)), element('strong', '0–' + count.toLocaleString()));
-        rows.append(row);
+    if (mode.id === 'christmas') {
+      if (!AG.christmasModeLive()) {
+        body.replaceChildren(button('Back to modes', dismiss));
+        return;
       }
-      section.append(element('h3', name), rows);
-      panels.append(section);
+      const picker = element('div', '', 'milestone-picker');
+      const rows = element('ul', '', 'mode-reward-rows christmas-rewards');
+      const section = element('section', '', 'mode-reward-section');
+      const heading = element('h3');
+      function preview(wave) {
+        heading.textContent = 'Waves ' + (wave - 9) + '–' + wave;
+        rows.replaceChildren();
+        for (const [id, [chance, min, max]] of Object.entries(game.christmasMilestonePool(wave))) {
+          rows.append(rewardRow(id, min, max, chance));
+        }
+        for (const control of picker.children) {
+          control.setAttribute('aria-pressed', String(control.dataset.wave === String(wave)));
+        }
+      }
+      for (let wave = 10; wave <= 60; wave += 10) {
+        const control = button('Wave ' + wave, () => preview(wave));
+        control.dataset.wave = String(wave);
+        picker.append(control);
+      }
+      preview(10);
+      section.append(heading, rows);
+      body.append(picker, element('p', 'Every 10 waves, kills increase guaranteed payouts. Kill every enemy in that block to earn the maximum of every item, including rare drops.', 'panel-note'),
+        section, button('Back to modes', dismiss));
+      return;
     }
-    addRewards('Run and milestone payouts', game.modeRewardPreview(mode.id, wave));
-    body.append(panels, element('p', 'Payouts depend on progress, time played, and how many enemies escape. Enemy drops and random bonuses are extra.', 'panel-note'));
+    const wave = mode.id === 'endless' ? 100 : AG.MODES[mode.id];
+    const totals = game.modeRewardPreview(mode.id, wave);
+    const lower = game.modeRewardPreview(mode.id, wave, .6);
+    const section = element('section', '', 'mode-reward-section');
+    const rows = element('ul', '', 'mode-reward-rows');
+    for (const [id, count] of Object.entries(totals)) {
+      rows.append(rewardRow(id, lower[id] ?? 0, count));
+    }
+    section.append(element('h3', 'Run and milestones through wave ' + wave), rows);
+    body.append(section, element('p', 'Examples for 60%–100% of enemies stopped and full playtime bonuses. Earlier exits and shorter runs pay less. Random drops are extra.', 'panel-note'));
     if (mode.id === 'alienSiege') body.append(element('p', 'Alien Chests drop at triple odds. Every clear has a 50% chance to award 1 Alien Energy Core.', 'panel-note'));
     body.append(button('Back to modes', dismiss));
   }
@@ -1901,7 +1937,7 @@
         open: navigate, refresh: () => drawPanel(true) });
     } else if (panelKind === 'launchMode') {
       setText(title, 'Choose a mode');
-      const modes = element('div', '', 'mode-carousel');
+      const modes = element('div', '', 'mode-grid');
       let christmasCard;
       for (const mode of flightModes) {
         const christmas = mode.id === 'christmas';
@@ -1921,16 +1957,15 @@
         if (mode.difficulty) card.append(element('p', mode.difficulty, 'mode-difficulty'));
         card.append(element('p', mode.waves), element('p', 'Recommended ship · ' + mode.recommendation));
         const actions = element('div', '', 'mode-card-actions');
-        actions.append(button(siege ? 'Launch' : 'Launch ' + mode.name, () => {
+        actions.append(button('Launch', () => {
           game.profile.mode = mode.id;
-          modeScroll = 0;
           start();
         }, { primary: true }), button('Rewards', () => {
           modeForRewards = mode.id;
-          modeScroll = modes.scrollLeft;
           navigate('modeRewards');
         }));
         if (christmas && !AG.christmasModeLive()) {
+          actions.lastElementChild.hidden = true;
           actions.firstElementChild.dataset.christmasLaunch = '';
           actions.firstElementChild.disabled = true;
           setText(actions.firstElementChild, 'Opens at 9:45 pm AEDT');
@@ -1941,20 +1976,8 @@
         if (christmas) christmasCard = card;
         else modes.append(card);
       }
-      modes.tabIndex = 0;
-      modes.addEventListener('wheel', event => {
-        if (modes.scrollWidth <= modes.clientWidth || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-        event.preventDefault();
-        const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? modes.clientWidth : 1;
-        modes.scrollLeft += event.deltaY * scale;
-      }, { passive: false });
-      modes.setAttribute('aria-label', 'Flight modes, scroll sideways');
-      const arrows = element('div', '', 'home-actions');
-      arrows.append(button('← Previous', () => modes.scrollBy({ left: -215, behavior: 'smooth' })),
-        button('Next →', () => modes.scrollBy({ left: 215, behavior: 'smooth' })), button('Back', dismiss));
-      body.append(modes, arrows);
       if (christmasCard) body.append(christmasCard);
-      modes.scrollLeft = modeScroll;
+      body.append(modes, button('Back', dismiss));
     } else if (panelKind === 'modeRewards') {
       renderModeRewards(title, flightModes.find(mode => mode.id === modeForRewards));
     } else if (panelKind === 'settings') {
