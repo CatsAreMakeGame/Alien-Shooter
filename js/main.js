@@ -1109,7 +1109,7 @@
     { id: 'easy', name: 'Easy', waves: '20 waves', recommendation: 'Common or higher' },
     { id: 'medium', name: 'Medium', waves: '30 waves', recommendation: 'Rare or higher' },
     { id: 'hard', name: 'Hard', waves: '50 waves', recommendation: 'Epic or higher' },
-    { id: 'endless', name: 'Endless ∞', waves: 'Unlimited waves', recommendation: 'Legendary or higher' }
+    { id: 'endless', get name() { return AG.christmasModeLive() ? 'Endless ∞' : 'Endless'; }, waves: 'Unlimited waves', recommendation: 'Legendary or higher' }
   ];
 
   function rewardChance(chance) {
@@ -1144,10 +1144,30 @@
     return section;
   }
 
+  function renderClassicRewards(mode) {
+    const wave = mode.id === 'endless' ? 100 : AG.MODES[mode.id];
+    const totals = game.modeRewardPreview(mode.id, wave);
+    const lower = game.modeRewardPreview(mode.id, wave, .6);
+    const section = element('section', '', 'mode-reward-section');
+    const rows = element('ul', '', 'mode-reward-rows');
+    for (const [id, count] of Object.entries(totals)) {
+      const row = element('li');
+      const min = lower[id] ?? 0;
+      row.append(AG.itemGraphic(id), element('span', AG.itemName(id)),
+        element('strong', min === count ? String(count) : min + '-' + count));
+      rows.append(row);
+    }
+    section.append(element('h3', 'Run and milestones through wave ' + wave), rows);
+    body.append(section, element('p', 'Examples for 60%–100% of enemies stopped and full playtime bonuses. Earlier exits and shorter runs pay less. Random drops are extra.', 'panel-note'));
+    if (mode.id === 'alienSiege') body.append(element('p', 'Alien Chests drop at triple odds. Every clear has a 50% chance to award 1 Alien Energy Core.', 'panel-note'));
+    body.append(button('Back to modes', dismiss));
+  }
+
   function renderModeRewards(title, mode) {
     setText(title, mode.name + ' rewards');
     const christmas = mode.id === 'christmas';
-    if (christmas && !AG.christmasModeLive()) {
+    if (!AG.christmasModeLive()) {
+      if (!christmas) return renderClassicRewards(mode);
       body.replaceChildren(button('Back to modes', dismiss));
       return;
     }
@@ -2585,6 +2605,7 @@
     }
     const dt = Math.min(0.05, (now - previous) / 1000);
     previous = now;
+    if (panelKind === 'modeRewards' && AG.christmasModeLive() && body.querySelector('.mode-reward-rows')) drawPanel(true);
     if (panelKind === 'launchMode' && AG.christmasModeLive() && body.querySelector('[data-christmas-launch]')) drawPanel(true);
     const wallTime = Date.now();
     if ((panelKind === 'alienEvent' && !AG.eventActive(game.now())) ||
