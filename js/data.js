@@ -609,10 +609,7 @@ window.AG = (() => {
       mode: Object.hasOwn(window.AG?.MODES ?? {}, saved?.mode) ? saved.mode : 'hard',
       checkpoint, modeRecords: Object.fromEntries(Object.entries(saved?.modeRecords ?? {}).filter(([mode, wave]) =>
         Object.hasOwn(window.AG?.MODES ?? {}, mode) && Number.isSafeInteger(wave) && wave > 0)),
-      // Reloading an interrupted fight returns to the last checkpoint.
-      credits: Math.min(Number.MAX_SAFE_INTEGER, readNumber('credits') +
-        (snowmanSnowballs >= window.AG.SNOWMAN_TOTAL ? Math.floor(readNumber('krampusLoss') / 2) : 0)),
-      gems: readNumber('gems'), upgrades, loadouts,
+      credits: readNumber('credits'), gems: readNumber('gems'), upgrades, loadouts,
       boosts: boostStock, crates: counts('crates', CRATES), bestScore: readNumber('bestScore'),
       bestWave: Math.min(LAST_WAVE, readNumber('bestWave')),
       tutorialSeen: saved?.tutorialSeen === true,

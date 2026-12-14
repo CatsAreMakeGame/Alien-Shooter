@@ -651,7 +651,7 @@
       run.missiles = [];
       run.hostile = [];
       run.allyShots = [];
-      if (run.krampus) this.settleKrampus(false);
+      if (run.krampus) this.settleKrampus(false, state === 'gameover');
       this.profile.bestScore = Math.max(this.profile.bestScore, run.score);
       this.profile.bestWave = Math.max(this.profile.bestWave, Math.min(LAST_WAVE, run.wave));
       this.profile.modeRecords[run.mode] = Math.max(this.profile.modeRecords[run.mode] ?? 0, run.wave);
@@ -2656,7 +2656,6 @@
               this.profile.credits -= stolen;
               boss.stolen += stolen;
               run.stats.krampusStolen = boss.stolen;
-              this.profile.krampusLoss = boss.stolen;
               this.notify('upgrade', 'Krampus stole ' + stolen + ' Credits');
               this.save();
             }
@@ -2731,15 +2730,14 @@
       if (playHitFeedback) this.notify('hit');
     }
 
-    settleKrampus(killed) {
+    settleKrampus(killed, playerDied = false) {
       const run = this.run;
       const boss = run.krampus;
       if (!boss) return;
       run.krampus = null;
-      delete this.profile.krampusLoss;
       if (!boss.stolen) return;
       if (!killed) {
-        if (this.profile.snowmanSnowballs >= AG.SNOWMAN_TOTAL) {
+        if (playerDied && this.profile.snowmanSnowballs >= AG.SNOWMAN_TOTAL) {
           const refund = Math.floor(boss.stolen / 2);
           this.profile.credits = Math.min(Number.MAX_SAFE_INTEGER, this.credits + refund);
           run.stats.snowmanRefund = refund;
