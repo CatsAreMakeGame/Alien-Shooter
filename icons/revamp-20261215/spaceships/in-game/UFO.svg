@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="armor" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#d0ff9c"/><stop offset="0.5" stop-color="#7bfa39"/><stop offset="1" stop-color="#249551"/></linearGradient>
+<linearGradient id="rim" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#68b5ec"/><stop offset="0.5" stop-color="#234669"/><stop offset="1" stop-color="#101d38"/></linearGradient>
+<linearGradient id="glass" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#5acfff"/><stop offset="0.5" stop-color="#1c4c85"/><stop offset="1" stop-color="#0d1836"/></linearGradient>
+<linearGradient id="ice" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#dcf5fb"/><stop offset="1" stop-color="#8fbcdd"/></linearGradient>
+<linearGradient id="dome" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#c8ffff"/><stop offset="0.5" stop-color="#60ebed"/><stop offset="1" stop-color="#2a92aa"/></linearGradient>
+<linearGradient id="band" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#69ac99"/><stop offset="0.5" stop-color="#488177"/><stop offset="1" stop-color="#0f3a47"/></linearGradient></defs>
+<g>
+<ellipse cx="256" cy="298" rx="208" ry="80" fill="url(#rim)" stroke="#101d38" stroke-width="6"/>
+<ellipse cx="256" cy="278" rx="216" ry="78" fill="#249551" stroke="#101d38" stroke-width="5"/>
+<ellipse cx="256" cy="259" rx="224" ry="86" fill="url(#armor)" stroke="#101d38" stroke-width="5"/>
+<ellipse cx="256" cy="247" rx="194" ry="54" fill="url(#band)" stroke="#d0ff9c" stroke-width="3"/>
+<path d="M89 235L108 230L113 236L94 241Z" fill="#d0ff9c"/>
+<path d="M54 242L73 237L78 243L59 248Z" fill="#d0ff9c"/>
+<path d="M399 235L418 230L423 236L404 241Z" fill="#d0ff9c"/>
+<path d="M434 242L453 237L458 243L439 248Z" fill="#d0ff9c"/>
+<ellipse cx="256" cy="203" rx="106" ry="79" fill="#09244d" stroke="#254660" stroke-width="5"/>
+<ellipse cx="256" cy="190" rx="85" ry="63" fill="url(#dome)" stroke="#488177" stroke-width="5"/>
+<ellipse cx="232" cy="167" rx="32" ry="15" fill="#c8ffff"/>
+<ellipse cx="276" cy="153" rx="8" ry="6" fill="#e4ffff"/>
+<ellipse cx="106" cy="296" rx="18" ry="14" fill="#101d38"/>
+<ellipse cx="106" cy="296" rx="12" ry="9" fill="#e4d2ff"/>
+<ellipse cx="103" cy="293" rx="5" ry="3" fill="#ffffff"/>
+<ellipse cx="181" cy="312.5" rx="18" ry="14" fill="#101d38"/>
+<ellipse cx="181" cy="312.5" rx="12" ry="9" fill="#e4d2ff"/>
+<ellipse cx="178" cy="309.5" rx="5" ry="3" fill="#ffffff"/>
+<ellipse cx="256" cy="318" rx="18" ry="14" fill="#101d38"/>
+<ellipse cx="256" cy="318" rx="12" ry="9" fill="#e4d2ff"/>
+<ellipse cx="253" cy="315" rx="5" ry="3" fill="#ffffff"/>
+<ellipse cx="331" cy="312.5" rx="18" ry="14" fill="#101d38"/>
+<ellipse cx="331" cy="312.5" rx="12" ry="9" fill="#e4d2ff"/>
+<ellipse cx="328" cy="309.5" rx="5" ry="3" fill="#ffffff"/>
+<ellipse cx="406" cy="296" rx="18" ry="14" fill="#101d38"/>
+<ellipse cx="406" cy="296" rx="12" ry="9" fill="#e4d2ff"/>
+<ellipse cx="403" cy="293" rx="5" ry="3" fill="#ffffff"/>
+</g></svg>

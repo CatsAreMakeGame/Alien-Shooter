@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<title>Energy Core</title>
+<defs>
+<linearGradient id="power" x1="0%" y1="10%" x2="95%" y2="50%">
+<stop stop-color="#ff8064"/><stop offset=".32" stop-color="#ff354b"/><stop offset=".72" stop-color="#ee2142"/><stop offset="1" stop-color="#a7113d"/>
+</linearGradient>
+<linearGradient id="steel">
+<stop stop-color="#8ab5cb"/><stop offset=".28" stop-color="#527d96"/><stop offset=".74" stop-color="#355470"/><stop offset="1" stop-color="#213452"/>
+</linearGradient>
+</defs>
+<g transform="rotate(22.5 64 64)" stroke="#101c35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<rect x="40" y="9" width="48" height="110" rx="16" fill="#344f65"/>
+<path d="M38 29H90V98H38Z" fill="url(#power)"/>
+<path d="M40 80Q77 88 88 43V94H40Z" fill="#c31039" stroke="none"/>
+<path d="M44 41V57" stroke="#ffac88" stroke-width="3.5"/>
+<path d="M34 18Q64 13 94 18Q98 19 98 23V35Q98 39 94 38Q64 32 34 38Q30 39 30 35V23Q30 19 34 18Z" fill="url(#steel)"/>
+<path d="M34 90Q64 96 94 90Q98 89 98 93V105Q98 109 94 110Q64 115 34 110Q30 109 30 105V93Q30 89 34 90Z" fill="url(#steel)"/>
+<path d="M37 23Q47 21 57 21M37 97L50 99" fill="none" stroke="#bde8f8" stroke-width="3"/>
+<path d="M69 44L49 68H62L60 85L81 59H68Z" fill="#a70e36" stroke="#a70e36" stroke-width="3"/>
+<path d="M68 43L48 65H61L59 82L80 56H67Z" fill="#fffef2" stroke="#fffef2" stroke-width="3"/>
+</g>
+</svg>

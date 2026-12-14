@@ -584,6 +584,10 @@
   }
 
   function renderHUD(now) {
+    if (!AG.itemIconsActive && AG.applyItemIcons()) {
+      pendingRelease ??= AG.releaseSchedule;
+      applyPendingRelease();
+    }
     syncUiScale();
     const snowmanClock = $('snowman-end-clock');
     if (snowmanClock) setText(snowmanClock, 'Ends in ' + snowmanTimeLeft(game.now()));

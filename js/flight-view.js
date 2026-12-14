@@ -22,6 +22,7 @@
   const fleetLaunch = Date.parse(document.getElementById('fleet-clock').dateTime);
   const fleetLive = () => AG.testGame || Date.now() >= fleetLaunch;
   const shipDirectory = 'icons/game-icons/spaceships/';
+  const revamped = 'icons/revamp-20261215/';
   const artRevision = '?v=2026-12-13-test-full-fleet-1';
   function nozzles(points, width, sideLength, centreLength) {
     return points.map(([x, y]) =>
@@ -32,8 +33,11 @@
   const snowmanEngines = nozzles([[168, 435], [256, 435], [344, 435]], 28, 33, 43);
   function shipArt(name, emitters, flame, core, inventoryName = name) {
     return {
-      file: shipDirectory + 'in-game/' + name + '.svg' + artRevision,
-      inventory: shipDirectory + 'inventory/' + inventoryName + '.svg' + artRevision,
+      get file() { return AG.itemIconsActive && name !== 'AlienatedSupernova-v1'
+        ? revamped + 'spaceships/in-game/' + name + '.svg'
+        : shipDirectory + 'in-game/' + name + '.svg' + artRevision; },
+      get inventory() { return AG.itemIconsActive ? revamped + 'spaceships/inventory/' + inventoryName + '.svg'
+        : shipDirectory + 'inventory/' + inventoryName + '.svg' + artRevision; },
       viewBox: [0, 0, 512, 512], emitters, flame, core
     };
   }
@@ -91,7 +95,8 @@
     "alienKing": "AlienKing",
     "krampus": "Krampus"
   };
-  const enemyRevampPath = name => shipDirectory + 'enemies/revamp/' + name + '.svg';
+  const enemyRevampPath = name => AG.itemIconsActive && ['Grunt', 'Shooter', 'Diver', 'Tank', 'SmokeNinja'].includes(name)
+    ? revamped + 'enemies/' + name + '.svg' : shipDirectory + 'enemies/revamp/' + name + '.svg';
   const enemyPath = type => shipDirectory + 'enemies/' + assetName(type) + '.svg';
   function shipPath(id, ship = AG.SHIPS[id]) {
     if (ship.enemyFrame && !ship.alien) return enemyPath(ship.frame[5].toLowerCase() + ship.frame.slice(6));
@@ -132,7 +137,7 @@
       return image;
     }
     if (!profile) image.src = shipPath(id, ship);
-    else if (!AG.testGame || artwork === 'flight') image.src = profile.file;
+    else if ((!AG.itemIconsActive && !AG.testGame) || artwork === 'flight') image.src = profile.file;
     else {
       image.src = profile.inventory;
       image.classList.add('test-inventory-ship');
@@ -235,7 +240,7 @@
 
     sprite(key, size) {
       const path = AG.ITEMS[key]?.icon;
-      const image = this.images[key] ?? (path ? this.images[key] = loadSprite(path) : undefined);
+      const image = path ? loadSprite(path) : this.images[key];
       return this.drawSprite(image, size);
     }
 
@@ -1250,7 +1255,7 @@
           ctx.shadowBlur = 0;
           ctx.globalAlpha = 1;
         }
-        if (drop.type === 'snowflake' && AG.testGame && this.sprite('snowflake', 16)) {
+        if (drop.type === 'snowflake' && (AG.itemIconsActive || AG.testGame) && this.sprite('snowflake', 16)) {
           // Use the supplied artwork when loaded.
         } else if (drop.type === 'snowflake') {
           ctx.strokeStyle = '#fff';

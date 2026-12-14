@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="base" x1="15%" y1="0%" x2="48%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#eafaff"/><stop offset="1" stop-color="#a1daff"/></linearGradient></defs>
+<path d="M13 51 Q15 39 25 32 Q29 22 41 19 Q52 10 66 13 Q77 10 87 18 Q97 20 102 30 Q113 38 113 51 Q120 62 114 76 Q115 85 105 94 Q101 105 89 108 Q80 117 64 115 Q54 118 42 112 Q29 111 24 101 Q15 96 14 84 Q7 75 12 61 Q10 55 13 51 Z" fill="url(#base)" stroke="#111b36" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M16 80 Q24 86 35 84 Q52 96 66 85 Q81 85 84 71 Q107 63 103 35 Q112 44 111 52 Q117 65 112 75 Q112 87 103 93 Q99 104 88 106 Q77 115 65 113 Q53 116 43 110 Q32 110 25 99 Q16 94 16 80Z" fill="#96d6ff" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M22 75 Q36 73 42 62 Q44 71 38 75 Q30 80 22 75Z M68 32 Q79 36 85 30 Q84 41 76 40 Q71 39 68 32Z M54 54 Q62 57 66 51 Q65 62 54 54Z" fill="#c4eaff" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M27 48 Q31 39 40 36 Q43 30 53 29" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M80 97 Q92 93 96 85" fill="none" stroke="#d7f5ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="49" cy="72" r="2.5" fill="#ffffff" stroke="none"/>
+<circle cx="74" cy="63" r="3" fill="#b9e5ff" stroke="none"/>
+<circle cx="84" cy="57" r="1.8" fill="#b9e5ff" stroke="none"/>
+</svg>

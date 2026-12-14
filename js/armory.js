@@ -129,7 +129,7 @@
       tooltip.className = 'item-tooltip';
       tooltip.setAttribute('role', 'tooltip');
       tooltip.style.setProperty('--rarity', RARITIES[tier]);
-      if (item.icon?.startsWith('icons/game-icons/items/test/')) {
+      if (item.icon?.startsWith('icons/revamp-20261215/items/') || item.icon?.startsWith('icons/game-icons/items/test/')) {
         const header = document.createElement('div');
         header.className = 'updated-item-tooltip-heading';
         header.append(graphic(id, false), label);

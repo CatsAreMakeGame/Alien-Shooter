@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="armor" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#edffaf"/><stop offset="0.5" stop-color="#bef338"/><stop offset="1" stop-color="#519627"/></linearGradient>
+<linearGradient id="rim" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#68b5ec"/><stop offset="0.5" stop-color="#234669"/><stop offset="1" stop-color="#101d38"/></linearGradient>
+<linearGradient id="ice" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#dcf5fb"/><stop offset="1" stop-color="#8fbcdd"/></linearGradient>
+<linearGradient id="glass" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#5acfff"/><stop offset="0.5" stop-color="#1c4c85"/><stop offset="1" stop-color="#0d1836"/></linearGradient></defs>
+<g>
+<path d="M234 372L278 372L274 445L238 445Z" fill="#101d38"/>
+<path d="M237 425L275 425L272 441L240 441Z" fill="url(#rim)"/>
+<path d="M240 439L272 439L271 445L241 445Z" fill="#edffaf"/>
+<path d="M256 25.4L346.2 238.6L461 386.2L346.2 353.4L256 394.4L165.8 353.4L51 386.2L165.8 238.6Z" fill="url(#rim)" stroke="#101d38" stroke-width="6" stroke-linejoin="round"/>
+<path d="M256 47.05L330.87 232.53L426.15 360.94L330.87 332.41L256 368.08L181.13 332.41L85.85 360.94L181.13 232.53Z" fill="url(#armor)" stroke="#edffaf" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M198.6 214L174 263.2L100.2 345.2L182.2 328.8L198.6 353.4Z" fill="#519627"/>
+<path d="M198.6 214L174 263.2L100.2 345.2Z" fill="#bef338"/>
+<path d="M194.17 222.86L179.41 252.38L189.25 261.23L204.01 231.71Z" fill="#edffaf"/>
+<path d="M313.4 214L338 263.2L411.8 345.2L329.8 328.8L313.4 353.4Z" fill="#519627"/>
+<path d="M313.4 214L338 263.2L411.8 345.2Z" fill="#bef338"/>
+<path d="M317.83 222.86L332.59 252.38L322.75 261.23L307.99 231.71Z" fill="#edffaf"/>
+<path d="M256 58.2L321.6 238.6L313.4 378L256 419L198.6 378L190.4 238.6Z" fill="url(#ice)" stroke="#9bc6df" stroke-width="3" stroke-linejoin="round"/>
+<path d="M256 123.8L297 222.2L256 279.6L215 222.2Z" fill="url(#glass)" stroke="#101d38" stroke-width="4" stroke-linejoin="round"/>
+<path d="M256 132L222.38 222.2L233.04 230.4L252.72 164.8Z" fill="#8fd9fa"/>
+</g></svg>

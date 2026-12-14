@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="armor" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#ffc8b5"/><stop offset="0.5" stop-color="#ff6046"/><stop offset="1" stop-color="#b52c50"/></linearGradient>
+<linearGradient id="rim" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#68b5ec"/><stop offset="0.5" stop-color="#234669"/><stop offset="1" stop-color="#101d38"/></linearGradient>
+<linearGradient id="ice" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#dcf5fb"/><stop offset="1" stop-color="#8fbcdd"/></linearGradient>
+<linearGradient id="glass" x1="0%" y1="0%" x2="80%" y2="100%"><stop offset="0" stop-color="#5acfff"/><stop offset="0.5" stop-color="#1c4c85"/><stop offset="1" stop-color="#0d1836"/></linearGradient></defs>
+<g>
+<path d="M195 325L239 325L235 398L199 398Z" fill="#101d38"/>
+<path d="M198 378L236 378L233 394L201 394Z" fill="url(#rim)"/>
+<path d="M201 392L233 392L232 398L202 398Z" fill="#ffc8b5"/>
+<path d="M273 325L317 325L313 398L277 398Z" fill="#101d38"/>
+<path d="M276 378L314 378L311 394L279 394Z" fill="url(#rim)"/>
+<path d="M279 392L311 392L310 398L280 398Z" fill="#ffc8b5"/>
+<path d="M256 39.65L370.4 196.95L477.65 411.45L256 332.8L34.35 411.45L141.6 196.95Z" fill="url(#rim)" stroke="#101d38" stroke-width="6" stroke-linejoin="round"/>
+<path d="M256 59.46L350.95 196.31L439.97 382.92L256 314.5L72.03 382.92L161.05 196.31Z" fill="url(#armor)" stroke="#ffc8b5" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M191.65 168.35L163.05 204.1L84.4 361.4L191.65 318.5Z" fill="#b52c50"/>
+<path d="M191.65 168.35L163.05 204.1L84.4 361.4Z" fill="#ff6046"/>
+<path d="M186.5 174.78L169.34 196.24L177.92 203.96L195.08 182.51Z" fill="#ffc8b5"/>
+<path d="M320.35 168.35L348.95 204.1L427.6 361.4L320.35 318.5Z" fill="#b52c50"/>
+<path d="M320.35 168.35L348.95 204.1L427.6 361.4Z" fill="#ff6046"/>
+<path d="M325.5 174.78L342.66 196.24L334.08 203.96L316.92 182.51Z" fill="#ffc8b5"/>
+<path d="M256 75.4L313.2 232.7L306.05 354.25L256 390L205.95 354.25L198.8 232.7Z" fill="url(#ice)" stroke="#9bc6df" stroke-width="3" stroke-linejoin="round"/>
+<path d="M256 132.6L291.75 218.4L256 268.45L220.25 218.4Z" fill="url(#glass)" stroke="#101d38" stroke-width="4" stroke-linejoin="round"/>
+<path d="M256 139.75L226.69 218.4L235.98 225.55L253.14 168.35Z" fill="#8fd9fa"/>
+</g></svg>
