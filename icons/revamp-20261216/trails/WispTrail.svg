@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<defs><linearGradient id="wind" x1="0%" y1="0%" x2="65%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b5efff"/><stop offset="1" stop-color="#4bbaff"/></linearGradient></defs>
+<path d="M6 74 C40 72 48 23 82 18 C116 13 124 51 98 57 C79 61 76 38 90 36 C83 46 99 52 101 40 C101 25 77 25 62 45 C46 65 32 81 6 74Z" fill="url(#wind)"/>
+<path d="M12 91 C54 87 62 49 76 51 C62 58 67 81 110 60 C100 72 87 77 72 76 C55 75 45 102 12 91Z" fill="url(#wind)"/>
+<path d="M37 110 C63 102 69 78 94 79 C118 80 117 106 100 109 C88 111 83 97 93 93 C90 101 103 104 103 95 C102 84 84 87 73 96 C61 106 51 111 37 110Z" fill="url(#wind)"/>
+<path d="M13 57 Q28 52 38 33 Q42 25 55 24 Q36 54 13 57Z" fill="#9be6ff"/>
+</svg>

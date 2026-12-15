@@ -1610,15 +1610,15 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .updated-item-tooltip-heading { display: flex; gap: 6px; align-items: center; }
 .updated-item-tooltip-heading .item-icon img { width: 100%; height: 100%; object-fit: contain; }
 
-:is(#fleet-banner, #orbit-banner, #enemy-revamp-banner, #christmas-mode-banner):not([hidden]) {
+:is(#fleet-banner, #trail-icons-banner, #orbit-banner, #enemy-revamp-banner, #christmas-mode-banner):not([hidden]) {
   display: flex; align-items: center; gap: 6px; max-width: 100%; box-sizing: border-box;
   padding: 3px 12px 3px 4px; border: 1px solid #a79bfa; border-radius: 10px;
   background: radial-gradient(circle at 15% 70%, #514084, transparent 48%), linear-gradient(115deg,#221d48,#121a35);
   box-shadow: inset 0 1px #ffffff25, 0 0 14px #967cff33; color: #faf7ff;
 }
-:is(#fleet-banner, #orbit-banner, #enemy-revamp-banner, #christmas-mode-banner) img { width: clamp(46px, 7vw, 64px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 5px #b1aaff88); }
-:is(#fleet-banner, #orbit-banner, #enemy-revamp-banner, #christmas-mode-banner) strong { display: block; font-size: clamp(.75rem, 1.6vw, .95rem); line-height: 1.1; }
-:is(#fleet-banner, #orbit-banner, #enemy-revamp-banner, #christmas-mode-banner) time { display: block; margin-top: 4px; font-size: .78rem; color: #a3edff; font-variant-numeric: tabular-nums; }
+:is(#fleet-banner, #trail-icons-banner, #orbit-banner, #enemy-revamp-banner, #christmas-mode-banner) img { width: clamp(46px, 7vw, 64px); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 5px #b1aaff88); }
+:is(#fleet-banner, #trail-icons-banner, #orbit-banner, #enemy-revamp-banner, #christmas-mode-banner) strong { display: block; font-size: clamp(.75rem, 1.6vw, .95rem); line-height: 1.1; }
+:is(#fleet-banner, #trail-icons-banner, #orbit-banner, #enemy-revamp-banner, #christmas-mode-banner) time { display: block; margin-top: 4px; font-size: .78rem; color: #a3edff; font-variant-numeric: tabular-nums; }
 
 #orbit-banner:not([hidden]) {
   border-color: #84eabc;
@@ -1650,7 +1650,7 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
     linear-gradient(115deg, #38203d, #181d3c);
   box-shadow: 0 0 14px #ed78964d;
 }
-#enemy-revamp-banner img { transform: scale(0.6); filter: drop-shadow(0 0 5px #ffaacb99); }
+#trail-icons-banner img, #enemy-revamp-banner img { transform: scale(0.6); filter: drop-shadow(0 0 5px #ffaacb99); }
 #enemy-revamp-banner time { color: #ffd0df; }
 
 #christmas-mode-banner:not([hidden]), .christmas-mode-card {

@@ -600,7 +600,8 @@
   }
 
   function renderHUD(now) {
-    if (!AG.itemIconsActive && AG.applyItemIcons()) {
+    if ((!AG.itemIconsActive && AG.applyItemIcons()) ||
+        (!AG.trailIconsActive && AG.applyTrailIcons())) {
       pendingRelease ??= AG.releaseSchedule;
       applyPendingRelease();
     }

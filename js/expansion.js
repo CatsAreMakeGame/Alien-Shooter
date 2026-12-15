@@ -167,6 +167,16 @@
   };
   ITEMS.coreRegen.icon = ITEMS.energyCore.icon;
   AG.applyItemIcons();
+  AG.applyTrailIcons = function () {
+    if (AG.trailIconsActive || Date.now() < AG.releaseAt('trailIcons')) return false;
+    for (const name of ['BubbleTrail', 'ChristmasTrail', 'RainbowTrail', 'RocketTrail', 'WispTrail']) {
+      const id = name[0].toLowerCase() + name.slice(1);
+      ITEMS[id].icon = 'icons/revamp-20261216/trails/' + name + '.svg';
+    }
+    AG.trailIconsActive = true;
+    return true;
+  };
+  AG.applyTrailIcons();
   const clone = value => JSON.parse(JSON.stringify(value));
   const checkpointKeys = ['level', 'xp', 'score', 'energy', 'ufo', 'shieldHp', 'shieldCooldowns', 'escaped', 'deployed', 'serumCooldown', 'total', 'spawned', 'resolved', 'killed', 'targetMode', 'boosts', 'aegisCooldown', 'aegisShield', 'mindCooldown', 'stats', 'drops', 'boostCycleOn', 'boostCycleDelay', 'cleared', 'activeSeconds', 'loadout', 'energyOverdrive', 'overdriveTick', 'overdriveSuppressed', 'controlSequence', 'enemySmoke', 'smokeDamageIn', 'asteroidDelay', 'asteroidField', 'asteroids', 'barrage', 'sleighs', 'sleighDraining', 'sleighChargeCount', 'sleighChargeSlow', 'snowfall', 'snowCooldown', 'snowShotCount', 'tridentCooldown', 'tridentWave50Used', 'tridentWave50Queued'];
   const eventActive = (time = Date.now()) => time < EVENT_END;
