@@ -1708,12 +1708,12 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 .inventory-tile.blinker-inventory-tile,
 .inventory-tile.blinker-inventory-tile:hover:not(:disabled),
 .inventory-tile.blinker-inventory-tile[aria-pressed=true] {
-  border: 1px solid #526372;
+  border: 1px solid color-mix(in srgb, var(--rarity) 72%, #526372);
   background: #0b1822;
   box-shadow: none;
 }
 .inventory-tile.blinker-inventory-tile:hover:not(:disabled),
 .inventory-tile.blinker-inventory-tile[aria-pressed=true] {
-  border-color: #8799a8;
+  border-color: var(--rarity);
   background: #233340;
 }
