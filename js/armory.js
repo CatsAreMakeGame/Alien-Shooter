@@ -1376,7 +1376,6 @@
       tile.className = 'inventory-tile';
       tile.style.setProperty('--rarity', RARITIES[rarity]);
       decorateRarity(tile, item);
-      if (item.frame === 'enemyBlinker') tile.classList.add('blinker-inventory-tile');
       itemHover(tile, id, false);
       tile.setAttribute('aria-label', AG.itemName(id) + ', ' + rarity + (copy && count === 1 ? ', copy ' + copy : ', quantity ' + (count || 1)));
       const artwork = AG.testGame && kind === 'inventory' && SHIPS[id] ? 'flight' : 'inventory';

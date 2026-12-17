@@ -462,42 +462,13 @@ input:focus-visible, select:focus-visible { outline: 2px solid #d5fa74; outline-
 .rarity-outline { border-color: var(--rarity); }
 .alien-rarity { border: 2px solid transparent; background: linear-gradient(#11232b, #11232b) padding-box,
   linear-gradient(130deg, #9cff57, var(--donor-rarity), #51c968) border-box; }
+.inventory-tile.alien-rarity {
+  border: 1px solid var(--rarity);
+  background: #0b1822;
+}
 .inventory-tile.alien-rarity:hover:not(:disabled), .inventory-tile.alien-rarity[aria-pressed=true] {
-  border-color: transparent; background: linear-gradient(#263d3a, #15252f) padding-box,
-  linear-gradient(130deg, #9cff57, var(--donor-rarity), #51c968) border-box; }
-.inventory-preview small { color: var(--muted); }
-.inventory-subsection { margin: 0; font-size: .9rem; }
-.boost-assign { display: flex; gap: 6px; margin-bottom: 5px; }
-.boost-assign button { display: grid; place-items: center; min-width: 57px; min-height: 55px; padding: 4px; }
-.boost-assign .item-icon { width: 27px; height: 27px; }
-.boost-assign img { width: 21px; height: 21px; }
-.outfit-layout { align-items: start; }
-.ship-diagram { min-height: 0; align-self: start; grid-template-rows: auto clamp(66px, 13vw, 106px) auto auto auto;
-  align-items: center; row-gap: 5px; }
-.ship-diagram .diagram-art { grid-area: 2 / 1 / 3 / 4; position: static; translate: none; justify-self: center;
-  width: clamp(65px, 21vw, 133px); height: min(100%, 104px); object-fit: contain; }
-.mount-nose { grid-area: 1 / 2; }
-.mount-leftWing { grid-area: 3 / 1; }
-.mount-special { grid-area: 3 / 2; }
-.mount-rightWing { grid-area: 3 / 3; }
-.mount-engine1 { grid-area: 4 / 2; }
-.mount-engine2 { grid-area: 4 / 1; }
-.mount-engine3 { grid-area: 4 / 3; }
-.mount-ability1 { grid-area: 5 / 1; }
-.mount-ability2 { grid-area: 5 / 2; }
-.outfit-parts { max-height: min(330px, 48dvh); overflow-y: auto; padding: 3px; }
-.loadout-presets { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0; }
-.loadout-presets > div { display: flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; }
-.loadout-presets button { min-height: 32px; padding: 3px 6px; }
-@media (max-width: 620px) {
-  .flight-layout { gap: 4px; }
-  .boost-dock { padding: 3px; gap: 4px; margin-top: 49px; }
-  .boost-dock button { min-height: 32px; }
-  .wave-actions { top: 5px; right: 4px; gap: 2px; }
-  .wave-actions button { min-width: 26px; min-height: 26px; padding: 0 2px; }
-  .stage:has(.wave-actions:not([hidden])) .hud { right: 61px; }
-  .hud .wallet { display: none; }
-  .merchant-teaser { top: auto; bottom: 8px; }
+  border-color: var(--rarity);
+  background: #233340;
 }
 
 .inventory-preview { min-height: 4.6em; }
@@ -1705,15 +1676,3 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 #crown-claim img { width: 42px; height: 42px; object-fit: contain; }
 #cosmetics-preview-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
 
-.inventory-tile.blinker-inventory-tile,
-.inventory-tile.blinker-inventory-tile:hover:not(:disabled),
-.inventory-tile.blinker-inventory-tile[aria-pressed=true] {
-  border: 1px solid color-mix(in srgb, var(--rarity) 72%, #526372);
-  background: #0b1822;
-  box-shadow: none;
-}
-.inventory-tile.blinker-inventory-tile:hover:not(:disabled),
-.inventory-tile.blinker-inventory-tile[aria-pressed=true] {
-  border-color: var(--rarity);
-  background: #233340;
-}
