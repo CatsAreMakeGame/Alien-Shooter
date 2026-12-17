@@ -2934,6 +2934,7 @@
     }
 
     dropItem(type, x, y, amount = 1, enemyDrop = false) {
+      if (type === 'fieldChest' && this.random() < .4) type = 'alienChest';
       this.run.drops.push({ type, amount, x: clamp(x, 22, WIDTH - 22),
         y: clamp(y, 22, HEIGHT - 22), age: 0, size: 16, enemyDrop });
     }

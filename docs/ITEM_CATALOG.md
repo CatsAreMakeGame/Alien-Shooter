@@ -192,8 +192,8 @@ The Trails Update starts 28 November 2026 at 10:53 p.m. AEDT. Trails are cosmeti
 
 ## Alien Chest and Alien Token
 
-- **Chest:** Rare battlefield pickup. Each enemy rolls at 1 ÷ (5 × the number of enemies scheduled for its wave). A Chest opens on pickup and spills only 12–28 Credits and an independent 3% chance for one Star Gem. Alien Siege Defense rolls at triple the normal rate for an Alien Chest instead.
-- **Alien Chest:** Battlefield drops open on pickup and spill their rewards in flight. Alien Battle Pass rewards stay sealed until opened in Inventory → Crates. Contains 25–75 Credits, a 12% chance for 1–3 Star Gems, a 1 in 2,500 chance for an Alien Token, and a 30% seasonal reward roll when applicable.
+- **Chest:** Rare battlefield pickup. Each enemy rolls at 1 ÷ (5 × the number of enemies scheduled for its wave). Each normal Chest drop has a 40% chance to become an Alien Chest. A normal Chest opens on pickup and spills only 12–28 Credits and an independent 3% chance for one Star Gem. Alien Siege Defense rolls at triple the normal rate for an Alien Chest instead.
+- **Alien Chest:** Battlefield drops open on pickup and spill their rewards in flight. Alien Battle Pass rewards stay sealed until opened in Inventory → Crates. Contains 25–75 Credits, a 12% chance for 1–3 Star Gems, a 1 in 4,975 chance for an Alien Token, and a 30% seasonal reward roll when applicable.
 - **Alien Token:** Godly. Confirm use in Inventory → Items for 72 hours of free daily redemptions. Each gem-priced shop option is claimable once per Australian Eastern calendar day, including Buy 1, Buy 4 and Buy 10 separately for each crate. While active, it skips the waits for all three daily gifts, bypasses each eligible listing’s cooldown once per Australian Eastern day, and respects permanent retirement. The Rocket Trail remains Credits-priced. Using a second token extends the expiry by 72 hours and preserves that day’s redemptions.
 
 ## Christmas boosts and seasonal loot
