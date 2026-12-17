@@ -1704,3 +1704,16 @@ body:not(.flight-ui) #flight-layout > .stage:has(.overlay:not([hidden]) .screen:
 @media (prefers-reduced-motion: reduce) { #cosmetics-banner img { animation: none; } }
 #crown-claim img { width: 42px; height: 42px; object-fit: contain; }
 #cosmetics-preview-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+.inventory-tile.blinker-inventory-tile,
+.inventory-tile.blinker-inventory-tile:hover:not(:disabled),
+.inventory-tile.blinker-inventory-tile[aria-pressed=true] {
+  border: 1px solid #526372;
+  background: #0b1822;
+  box-shadow: none;
+}
+.inventory-tile.blinker-inventory-tile:hover:not(:disabled),
+.inventory-tile.blinker-inventory-tile[aria-pressed=true] {
+  border-color: #8799a8;
+  background: #233340;
+}
