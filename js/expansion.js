@@ -13,7 +13,7 @@
     vipPassVoucher: { name: 'VIP Pass Voucher', rarity: 'exclusive', icon: 'icons/game-icons/items/vip_pass_voucher.svg', glyph: '◆', description: 'Redeem to unlock Premium Shop access, or VIP Shopper if you already have Premium Shop access.' + (AG.VIP_VOUCHER_CLAIM_ENABLED ? ' Earn one from your Pilot Profile at level ' + AG.VIP_VOUCHER_LEVEL + '.' : '') },
     snowball: { name: 'Snowball', rarity: 'common', icon: 'icons/game-icons/vector-icons/source-pack/Holiday/Snowball/Snowball%2064.png', glyph: AG.testGame ? '✦' : '❄', description: 'Crafted from nine Snowflakes. Spend it to build the giant Christmas snowman.' },
     snowflake: { name: 'Snowflake', rarity: 'common', glyph: AG.testGame ? '✦' : '❄', description: 'Craft a Snow Crystal with four Snowflakes and a Snowball, or use a Snowflake in flight for a 10% combat stat boost for 8 seconds. Energy is unaffected.' },
-    slime: { name: 'Slime', rarity: 'common', glyph: '●', description: 'Dropped by green Grunts. Used to craft a Slime Cannon.' },
+    slime: { name: 'Slime', rarity: 'common', glyph: '●', description: 'Dropped by green Grunts. Crafts a Slime Cannon. In flight, fling Slime to slow movement and fire rate by 15% for 4 seconds. Cooldown 8 seconds.' },
     uranium: { name: 'Uranium Ore', rarity: 'epic', glyph: '◆', description: 'Found in green asteroids. Used to craft a Radioactive Smoke Bomb.' },
     alienCell: { name: 'Alien Cell', rarity: 'rare', description: 'Used in both Alien recipes.' },
     alienMind: { name: 'Alien Mind', rarity: 'legendary', description: 'Crafted from nine Alien Cells. Place below the ship used in the recipe to craft an Alien Ship.' },
@@ -178,7 +178,7 @@
   };
   AG.applyTrailIcons();
   const clone = value => JSON.parse(JSON.stringify(value));
-  const checkpointKeys = ['blinkLeft', 'blinkCooldown', 'level', 'xp', 'score', 'energy', 'ufo', 'shieldHp', 'shieldCooldowns', 'escaped', 'deployed', 'serumCooldown', 'total', 'spawned', 'resolved', 'killed', 'targetMode', 'boosts', 'aegisCooldown', 'aegisShield', 'mindCooldown', 'stats', 'drops', 'boostCycleOn', 'boostCycleDelay', 'cleared', 'activeSeconds', 'loadout', 'energyOverdrive', 'overdriveTick', 'overdriveSuppressed', 'controlSequence', 'enemySmoke', 'smokeDamageIn', 'asteroidDelay', 'asteroidField', 'asteroids', 'barrage', 'sleighs', 'sleighDraining', 'sleighChargeCount', 'sleighChargeSlow', 'snowfall', 'snowCooldown', 'snowShotCount', 'tridentCooldown', 'tridentWave50Used', 'tridentWave50Queued'];
+  const checkpointKeys = ['hatSnow', 'slimeItemCooldown', 'blinkLeft', 'blinkCooldown', 'level', 'xp', 'score', 'energy', 'ufo', 'shieldHp', 'shieldCooldowns', 'escaped', 'deployed', 'serumCooldown', 'total', 'spawned', 'resolved', 'killed', 'targetMode', 'boosts', 'aegisCooldown', 'aegisShield', 'mindCooldown', 'stats', 'drops', 'boostCycleOn', 'boostCycleDelay', 'cleared', 'activeSeconds', 'loadout', 'energyOverdrive', 'overdriveTick', 'overdriveSuppressed', 'controlSequence', 'enemySmoke', 'smokeDamageIn', 'asteroidDelay', 'asteroidField', 'asteroids', 'barrage', 'sleighs', 'sleighDraining', 'sleighChargeCount', 'sleighChargeSlow', 'snowfall', 'snowCooldown', 'snowShotCount', 'tridentCooldown', 'tridentWave50Used', 'tridentWave50Queued'];
   const eventActive = (time = Date.now()) => time < EVENT_END;
   const siegeModeAvailable = (time = Date.now()) => eventActive(time) && AG.siegeLive(time);
   const mainBoss = (wave, mode) => wave >= 10 && wave % 10 === 0 ?
@@ -733,7 +733,7 @@
 
     alienHit(enemy, source, damage) {
       if (!this.run.practice && eventActive(this.now()) && BOSSES[enemy.type] && damage > 0 &&
-          source !== 'ally' && this.rollLoot(.009)) this.dropItem('alienCell', enemy.x, enemy.y);
+          source !== 'ally' && this.rollLoot(AG.cosmeticsLive(this.now()) ? .0009 : .009)) this.dropItem('alienCell', enemy.x, enemy.y);
     },
 
     rewardAlien(enemy) {
@@ -750,17 +750,18 @@
           this.notify('upgrade', boss.name + ' first defeat · +' + amount + ' Star Gems');
         }
       }
+      const dropScale = AG.cosmeticsLive(this.now()) ? .1 : 1;
       if (eventActive(this.now())) {
-        if (this.rollLoot(boss ? .06 : .0015)) this.dropItem('alienCell', x, y);
+        if (this.rollLoot((boss ? .06 : .0015) * dropScale)) this.dropItem('alienCell', x, y);
         if (!boss) return;
-        if (this.rollLoot(.01)) this.dropItem('alienMind', x - 20, y);
-        if (run.wave === 50 && enemy.type === 'nexus' && !this.profile.serumUsed && this.rollLoot(.005)) {
+        if (this.rollLoot(.01 * dropScale)) this.dropItem('alienMind', x - 20, y);
+        if (run.wave === 50 && enemy.type === 'nexus' && !this.profile.serumUsed && this.rollLoot(.005 * dropScale)) {
           this.dropItem('alienSerum', x + 20, y);
         }
       } else if (boss) {
-        this.dropItem('alienCell', x, y, 6);
-        if (enemy.type === mainBoss(run.wave, run.mode) && this.rollLoot(.5)) this.dropItem('alienMind', x - 20, y);
-        if (enemy.type === 'nexus') this.dropItem('alienSerum', x + 20, y);
+        if (dropScale === 1 || this.rollLoot(dropScale)) this.dropItem('alienCell', x, y, 6);
+        if (enemy.type === mainBoss(run.wave, run.mode) && this.rollLoot(.5 * dropScale)) this.dropItem('alienMind', x - 20, y);
+        if (enemy.type === 'nexus' && (dropScale === 1 || this.rollLoot(dropScale))) this.dropItem('alienSerum', x + 20, y);
       }
     },
 

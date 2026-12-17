@@ -98,7 +98,7 @@
   const $ = id => document.getElementById(id);
   const loading = $('game-loading');
   const loadingStatus = $('game-loading-status');
-  if (testGame && !adminUnlocked) {
+  if (testGame && !adminUnlocked && !AG.cosmeticsPreview) {
     loadingStatus.textContent = 'Open Test game from the unlocked Admin testing panel.';
     $('game-loading-progress').hidden = true;
     return;
@@ -154,7 +154,7 @@
       form.addEventListener('submit', onSubmit);
     });
   }
-  await waitForSiteUnlock();
+  if (!AG.cosmeticsPreview) await waitForSiteUnlock();
   loadingStatus.textContent = 'Preparing the flight deck…';
   const canvas = $('sky');
   const view = new AG.FlightView(canvas);
@@ -176,7 +176,7 @@
     document.body.classList.add('test-game');
     document.title = 'Alien Shooter · Test game';
     const brand = $('brand-ship').closest('a');
-    brand.href = '?test=1';
+    brand.href = AG.cosmeticsPreview ? '?preview=cosmetics' : '?test=1';
     brand.setAttribute('aria-label', 'Alien Shooter test game home');
     brand.querySelector('.brand-end').textContent = '/TEST GAME';
   }
@@ -536,6 +536,7 @@
   });
 
   let blinkerPreviewStart;
+  let cosmeticsReleased = AG.cosmeticsLive();
   let blinkerReleased = AG.blinkerLive();
   const releaseBanners = document.querySelectorAll('[data-release-banner]');
   const bannerSlides = new WeakMap();
@@ -585,12 +586,14 @@
   }
 
   function renderReleaseBanners(now) {
-    if (testGame) return;
+    if (testGame && !AG.cosmeticsPreview) return;
     const fixedLaunches = { fleet: AG.fleetLaunch, enemyRevamp: AG.enemyRevampLaunch, orbit: AG.orbitLaunch };
     for (const banner of releaseBanners) {
       const key = banner.dataset.releaseBanner;
+      if (AG.cosmeticsPreview && key !== 'cosmetics') continue;
       const launch = fixedLaunches[key] ?? AG.releaseAt(key);
-      renderReleaseBanner(banner, banner.querySelector('time, #ufo-update-clock'), launch, now);
+      renderReleaseBanner(banner, banner.querySelector('time, #ufo-update-clock'), launch,
+        AG.cosmeticsPreview ? Math.min(now, launch - 1000) : now);
       if (key === 'itemIcons') cycleItemIcons(banner, now);
       if (key === 'blinker' && !banner.hidden) {
         blinkerPreviewStart ??= now;
@@ -606,7 +609,16 @@
     }
   }
 
+  $('claim-paper-crown').addEventListener('click', () => game.claimPaperCrown());
+
   function renderHUD(now) {
+    $('crown-claim').hidden = !atMainMenu() || !AG.cosmeticsLive(game.now()) ||
+      game.profile.bestPilotLevel < 5 || game.itemCount('paperCrown') > 0;
+    if (!cosmeticsReleased && AG.cosmeticsLive()) {
+      cosmeticsReleased = true;
+      pendingRelease ??= AG.releaseSchedule;
+      applyPendingRelease();
+    }
     if (!blinkerReleased && AG.blinkerLive()) {
       blinkerReleased = true;
       pendingRelease ??= AG.releaseSchedule;
@@ -617,6 +629,11 @@
       pendingRelease ??= AG.releaseSchedule;
       applyPendingRelease();
     }
+    const slimeStatus = $('slime-item-status');
+    slimeStatus.hidden = !isFlight(game.state) || !game.profile.boostSlots.includes('slime');
+    if (!slimeStatus.hidden) setText(slimeStatus, game.run.slimeItemCooldown > 0
+      ? 'Slime cooldown · ' + Math.ceil(game.run.slimeItemCooldown) + 's'
+      : 'Slime ready · ' + game.itemCount('slime') + ' left');
     syncUiScale();
     const snowmanClock = $('snowman-end-clock');
     if (snowmanClock) setText(snowmanClock, 'Ends in ' + snowmanTimeLeft(game.now()));
@@ -2827,6 +2844,63 @@
         }, ready);
       } catch { ready(); }
     });
+  }
+  if (AG.cosmeticsPreview) {
+    const controls = element('div');
+    controls.id = 'cosmetics-preview-controls';
+    const result = element('output');
+    const describe = element('p', 'Preview progress is temporary. Choose a scenario or launch a normal run to test the natural drop rates.');
+    const scenario = (mode, hat, roll, wave, enemy) => {
+      game.profile.hat = hat;
+      game.profile.materials.slime = 20;
+      game.profile.boostSlots[0] = 'slime';
+      game.start(mode, 'scout', false);
+      game.run.previewDrop = roll;
+      game.beginWave(wave);
+      if (enemy) {
+        game.run.pending = [enemy];
+        game.run.total = 1;
+      }
+      resumeFlight();
+    };
+    controls.append(
+      button('Open Cosmetics', () => {
+        armory.inventoryTab = 'trails';
+        armory.cosmeticCategory = 'Hats';
+        navigate('inventory');
+      }),
+      button('Test Pilot Level 5 claim', () => {
+        delete game.profile.hats.paperCrown;
+        if (game.profile.hat === 'paperCrown') game.profile.hat = '';
+        game.profile.bestPilotLevel = 5;
+      }),
+      button('Santa Hat and snowfall', () => scenario('christmas', 'santaHat', 'santaSnow', 1)),
+      button('Santa Hat drop', () => scenario('christmas', '', 'santaHat', 1, 'grunt')),
+      button('Slime and boss drop', () => scenario('hard', '', 'slimeBuddy', 10, 'boss')),
+      button('Slime Buddy slow', () => scenario('hard', 'slimeBuddy', '', 10, 'boss')),
+      button('Rubber Duck drop', () => {
+        game.profile.lifetime.bossKills = 9;
+        scenario('hard', '', 'rubberDuck', 10, 'boss');
+      }),
+      button('Rubber Duck double coins', () => scenario('easy', 'rubberDuck', 'duckCoins', 1)),
+      button('Check milestone filtering', () => {
+        const now = game.now;
+        try {
+          game.now = () => Date.parse('2027-01-02T00:00:00+11:00');
+          const winter = game.milestoneItemAvailable('hotChocolate');
+          const alien = game.milestoneItemAvailable('alienCell');
+          game.now = () => Date.parse('2026-12-18T15:00:00+11:00');
+          const active = game.milestoneItemAvailable('hotChocolate');
+          result.textContent = !winter && !alien && active
+            ? 'Passed. Inactive event rewards are blocked. Active Christmas rewards are allowed.'
+            : 'Milestone filtering failed.';
+        } finally { game.now = now; }
+      })
+    );
+    game.profile.hats = { santaHat: 1, slimeBuddy: 1, rubberDuck: 1 };
+    game.profile.materials.slime = 20;
+    game.profile.boostSlots[0] = 'slime';
+    $('home').append(describe, controls, result);
   }
   loading.hidden = true;
   document.querySelector('main.console').inert = false;

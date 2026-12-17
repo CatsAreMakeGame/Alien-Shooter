@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<title>Santa Hat - Legendary</title>
+<defs><linearGradient id="b" x1="15%" y1="0%" x2="50%" y2="100%"><stop offset="0" stop-color="#ff7075"/><stop offset="0.5" stop-color="#f4233d"/><stop offset="1" stop-color="#b20737"/></linearGradient><linearGradient id="t" x1="15%" y1="0%" x2="50%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#f7fcff"/><stop offset="1" stop-color="#b7d6ef"/></linearGradient></defs>
+<path d="M15 86 Q20 49 45 24 Q62 7 81 19 Q98 29 106 56 L90 66 L76 48 Q90 65 92 87Z" fill="url(#b)" stroke="#111b34" stroke-width="5" stroke-linejoin="round"/>
+<path d="M53 60 Q57 40 71 40 L67 30 Q82 42 90 76 L73 74 Q69 45 53 60Z" fill="#bb1037"/>
+<path d="M30 60 Q37 34 57 25 Q41 42 38 60Z" fill="#ff9990"/>
+<path d="M86 62a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z" fill="url(#t)" stroke="#111b34" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M8 85 Q8 77 17 75 Q53 68 91 75 Q100 77 100 85 V99 Q100 109 90 108 Q54 103 18 109 Q8 110 8 100Z" fill="url(#t)" stroke="#111b34" stroke-width="5" stroke-linejoin="round"/>
+</svg>

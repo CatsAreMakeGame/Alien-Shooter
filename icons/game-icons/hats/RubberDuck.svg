@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<title>Rubber Duck - Rare</title>
+<defs><linearGradient id="b" x1="15%" y1="0%" x2="50%" y2="100%"><stop offset="0" stop-color="#fff98d"/><stop offset="0.5" stop-color="#ffda1c"/><stop offset="1" stop-color="#ff9a0d"/></linearGradient><linearGradient id="t" x1="15%" y1="0%" x2="50%" y2="100%"><stop offset="0" stop-color="#ffb033"/><stop offset="0.5" stop-color="#ff7921"/><stop offset="1" stop-color="#e94710"/></linearGradient></defs>
+<path d="M46 61 C35 37 48 14 74 14 Q104 14 105 45 Q105 59 95 66 C113 90 93 112 60 112 C25 112 7 94 7 60 Q7 54 14 57 Q30 67 46 61Z" fill="url(#b)" stroke="#111b34" stroke-width="5" stroke-linejoin="round"/>
+<path d="M94 42 Q105 45 117 41 Q124 40 122 49 Q120 63 100 64 Q89 62 88 52Z" fill="url(#t)" stroke="#111b34" stroke-width="4" stroke-linejoin="round"/>
+<path d="M70 37a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" fill="#111b34"/>
+<path d="M77.5 34a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z" fill="#ffffff"/>
+<path d="M24 73 Q36 77 51 70 C78 59 86 96 56 98 Q31 99 24 73Z" fill="#f59b0b"/>
+<path d="M24 71 Q36 75 51 68 C75 59 81 89 55 91 Q33 92 24 71Z" fill="#ffe850"/>
+<path d="M51 37 Q54 22 69 22 Q60 27 58 37Z" fill="#fffdd7"/>
+</svg>

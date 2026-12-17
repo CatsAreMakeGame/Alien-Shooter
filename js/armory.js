@@ -1748,7 +1748,7 @@
       const tab = alienInventory ? 'items' : state.inventoryTab;
       if (!alienInventory) {
         const tabs = element('div', '', 'inventory-tabs inventory-category-tabs');
-        for (const [id, label] of [['ships', 'Spaceships'], ['upgrades', 'Upgrades'], ['boosts', 'Boosts'], ['items', 'Items'], ['crates', 'Crates'], ...(AG.trailsActive(game.now()) ? [['trails', 'Trails']] : [])]) {
+        for (const [id, label] of [['ships', 'Spaceships'], ['upgrades', 'Upgrades'], ['boosts', 'Boosts'], ['items', 'Items'], ['crates', 'Crates'], ...(AG.trailsActive(game.now()) ? [['trails', AG.cosmeticsLive(game.now()) ? 'Cosmetics' : 'Trails']] : [])]) {
           const control = menuIcon(button(label, () => { state.inventoryTab = id; state.selectedItem = ''; refresh(); }), id);
           control.setAttribute('aria-pressed', String(tab === id));
           tabs.append(control);
@@ -1825,6 +1825,25 @@
           card(id, UPGRADES[id].description, outfit, profile.upgrades[id]);
         }
       } else if (tab === 'trails') {
+        if (AG.cosmeticsLive(game.now())) {
+          const categories = element('div', '', 'inventory-tabs');
+          for (const label of ['Trails', 'Hats']) {
+            const control = button(label, () => { state.cosmeticCategory = label; refresh(); });
+            control.setAttribute('aria-pressed', String((state.cosmeticCategory ?? 'Trails') === label));
+            categories.append(control);
+          }
+          body.insertBefore(categories, tiles.parentNode === body ? tiles : null);
+        }
+        if (AG.cosmeticsLive(game.now()) && state.cosmeticCategory === 'Hats') {
+          for (const [id, hat] of Object.entries(AG.HATS)) {
+            const count = game.itemCount(id);
+            const equipped = profile.hat === id;
+            const action = count ? button(equipped ? 'Unequip hat' : 'Equip hat', () => {
+              if (game.selectHat(equipped ? '' : id)) refresh();
+            }, { disabled: !base }) : button('Locked', () => {}, { disabled: true });
+            card(id, hat.description, action, count);
+          }
+        } else
         for (const id of sortItems(AG.TRAILS, () => 0)) {
           if (!profile.trails[id]) continue;
           card(id, ITEMS[id].description, button(profile.trail === id ? 'Unequip trail' : 'Equip trail', () => {

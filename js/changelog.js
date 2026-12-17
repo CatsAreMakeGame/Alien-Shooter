@@ -1,4 +1,5 @@
 window.AG.CHANGELOG = [
+  ["release:cosmetics","Cosmetics Update\nEquip Trails and Hats from Inventory. Try Slime in a flight item slot, and claim the Paper Crown at Pilot Level 5.",null],
   ["release:blinker","New Spaceship\nFrom Wave 35, watch for an orange flash before Blinker disappears. Dodge its three laser bolts and find the playable ship in Enemy Crates. Right-click to cloak for 3 seconds at 60% of maximum energy or higher.",null],
   ["release:trailIcons","Trails Icon Revamp\nNew icons for Wisp, Bubble, Christmas, Rainbow and Rocket trails.",null],
   ["release:itemIcons","Item Icons Revamp\nNew artwork for 21 items and more vibrant in-game ship artwork across the game. Boss artwork stays the same.",null],

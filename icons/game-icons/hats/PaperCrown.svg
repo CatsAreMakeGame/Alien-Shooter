@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+<title>Paper Crown - Common</title>
+<defs><linearGradient id="b" x1="15%" y1="0%" x2="50%" y2="100%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fafcff"/><stop offset="1" stop-color="#d6e2ee"/></linearGradient><linearGradient id="t" x1="15%" y1="0%" x2="50%" y2="100%"><stop offset="0" stop-color="#f1f6ff"/><stop offset="0.5" stop-color="#dce6f2"/><stop offset="1" stop-color="#9cb0c8"/></linearGradient></defs>
+<path d="M15 69 L23 30 L49 52 L79 52 L105 30 L113 69 L106 100 H22Z" fill="url(#t)" stroke="#121c36" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M9 42 L39 65 L64 22 L89 65 L119 42 L107 101 L64 107 L21 101Z" fill="url(#b)" stroke="#121c36" stroke-width="4" stroke-linejoin="round"/>
+<path d="M64 26 L87 66 L64 87Z" fill="#cdd9e9"/>
+<path d="M12 47 L39 67 L24 91Z M116 47 L89 67 L104 91Z" fill="#ffffff"/>
+<path d="M19 82 L64 88 L109 82 L106 101 L64 107 L22 101Z" fill="url(#t)" stroke="#121c36" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M21 84 L64 90 L107 84 L106 88 L64 94 L22 88Z" fill="#ffffff"/>
+<path d="M64 90 L107 84 L104 99 L64 105Z" fill="#c5d3e4"/>
+</svg>

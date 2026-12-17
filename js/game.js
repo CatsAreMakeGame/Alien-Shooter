@@ -189,6 +189,8 @@
       number = clamp(Math.trunc(number) || 1, 1, this.waveLimit);
       const diff = run.mode === 'alienSiege' ? AG.siegeDifficulty(number) : difficultyFor(number);
       run.wave = number;
+      run.hatSnow = !run.practice && this.equippedHat() === 'santaHat' &&
+        (run.previewDrop === 'santaSnow' || this.random() < .01) ? 0 : null;
       run.diff = diff;
       run.pending = AG.bossLineup(number, run.mode);
       const lead = AG.mainBoss(number, run.mode);
@@ -389,15 +391,27 @@
       return pool;
     }
 
+    milestoneItemAvailable(id) {
+      if (!AG.cosmeticsLive(this.now())) return true;
+      if (Object.hasOwn(AG.CHRISTMAS_DROPS, id) ||
+          ['snowflake', 'snowball', 'snowCrystal', 'santa', 'christmasTrail', 'santaHat'].includes(id)) {
+        return AG.snowSeason(this.now());
+      }
+      if (['alienCell', 'alienMind', 'alienSerum', 'alienCore', 'alienEgg', 'alienChest', 'alienToken',
+           'alienPermit', 'ufo', 'goldenTrident'].includes(id)) return AG.eventActive(this.now());
+      return true;
+    }
+
     rollMilestonePool(pool, rate, perfect) {
       const rewards = {};
       for (const [id, [chance, min, max]] of Object.entries(pool)) {
+        if (!this.milestoneItemAvailable(id)) continue;
         if (!perfect && chance < 1 && this.random() >= chance) continue;
         const amount = perfect ? max : chance === 1 ? min + Math.floor((max - min) * rate) :
           min + Math.floor(this.random() * (max - min + 1));
         if (amount > 0) rewards[id] = amount;
       }
-      this.queueRewards(rewards, false);
+      this.queueRewards(rewards, false, false, true);
     }
 
     awardChristmasMilestone(wave) {
@@ -424,6 +438,7 @@
         const pool = seasonal ? this.seasonalMilestonePool(mode, wave) :
           this.modeMilestonePool(mode, wave);
         for (const [id, [chance, min, max]] of Object.entries(pool)) {
+          if (!this.milestoneItemAvailable(id)) continue;
           const total = totals[id] ??= { chance: 0, min: 0, max: 0 };
           // Independent rolls. Optional items can drop at just one of the milestones.
           total.chance += (1 - total.chance) * chance;
@@ -491,7 +506,7 @@
       const rate = deployed ? clamp(1 - escaped / deployed, 0, 1) : 1;
       const queue = (rewards, milestone = false) => this.queueRewards(Object.fromEntries(Object.entries(rewards)
         .map(([id, quantity]) => [id, milestone ? this.milestoneQuantity(id, quantity * rate) : Math.floor(quantity * rate)])
-        .filter(([, quantity]) => quantity > 0)), false);
+        .filter(([, quantity]) => quantity > 0)), false, false, true);
       if (livePayouts(mode)) {
         this.rollMilestonePool(this.modeMilestonePool(mode, wave), rate, false);
         this.rollMilestonePool(this.seasonalMilestonePool(mode, wave), rate, false);
@@ -564,9 +579,10 @@
         .filter(([, count]) => count > 0));
     }
 
-    queueRewards(rewards, reduce = true, milestone = false) {
+    queueRewards(rewards, reduce = true, milestone = false, filterEvent = milestone) {
       const pending = this.profile.pendingMilestones;
       for (const [id, amount] of Object.entries(rewards)) {
+        if (filterEvent && !this.milestoneItemAvailable(id)) continue;
         const adjusted = reduce ? Math.max(1, Math.round(amount * 2 / 3)) : amount;
         const quantity = milestone ? this.milestoneQuantity(id, adjusted) : adjusted;
         if (quantity <= 0 && milestone) continue;
@@ -889,6 +905,7 @@
       if (UPGRADES[type]) return profile.upgrades;
       if (BOOSTS[type]) return profile.boosts;
       if (AG.MATERIALS[type]) return profile.materials;
+      if (AG.HATS[type]) return profile.hats;
       if (AG.TRAILS[type]) return profile.trails;
       return profile.crates;
     }
@@ -1372,7 +1389,27 @@
       return AG.christmasModeLive() && index === 0 && this.profile.boostSlots.includes('goldenTrident') ? 'goldenTrident' : '';
     }
 
+    equippedHat() {
+      return AG.cosmeticsLive(this.now()) && this.profile.hats[this.profile.hat] ? this.profile.hat : '';
+    }
+
+    selectHat(id) {
+      if (!this.canVisitBase() || !AG.cosmeticsLive(this.now()) ||
+          (id && (!Object.hasOwn(AG.HATS, id) || !this.itemCount(id)))) return false;
+      this.profile.hat = id;
+      this.save();
+      return true;
+    }
+
+    claimPaperCrown() {
+      if (!this.canVisitBase() || !AG.cosmeticsLive(this.now()) || this.profile.bestPilotLevel < 5 ||
+          this.itemCount('paperCrown')) return false;
+      return this.grantItem('paperCrown', 1, true);
+    }
+
     canUseBoost(type) {
+      if (type === 'slime') return AG.cosmeticsLive(this.now()) && this.state === 'playing' &&
+        this.run.player.hp > 0 && !this.run.practice && this.itemCount(type) > 0 && !(this.run.slimeItemCooldown > 0);
       if (this.run?.ufo && !this.canVisitBase() && (type !== 'goldenTrident' || !this.flightSlotItem(0))) return false;
       if (type === 'alienSerum' || type === 'energyCore' || type === 'snowflake') {
         const run = this.run;
@@ -1389,6 +1426,14 @@
 
     useBoost(type) {
       if (!this.canUseBoost(type)) return false;
+      if (type === 'slime') {
+        const run = this.run;
+        run.slimeShots.push({ x: run.player.x, y: run.player.y - 13, size: 8, activeSlime: true });
+        run.slimeItemCooldown = 8;
+        this.profile.materials.slime--;
+        this.save();
+        return true;
+      }
       if (type === 'alienSerum') {
         this.run.serumAim = !this.run.serumAim;
         this.notify('upgrade', this.run.serumAim ? 'Select an enemy to use Alien Mind Serum' : 'Alien Mind Serum cancelled');
@@ -1704,6 +1749,8 @@
       if (this.ultraSlowMotion()) dt *= .5;
       this.tickBlinker(dt);
       this.updateSnowfall(dt);
+      if (run.hatSnow != null) run.hatSnow += dt;
+      if (run.slimeItemCooldown > 0) run.slimeItemCooldown = Math.max(0, run.slimeItemCooldown - dt);
       run.tridentCooldown = Math.max(0, (run.tridentCooldown ?? 0) - dt);
       if (run.coreBeam) run.coreBeam.life = Math.max(0, run.coreBeam.life - dt);
       run.aegisCooldown = Math.max(0, run.aegisCooldown - dt);
@@ -1867,8 +1914,11 @@
           enemy.coreShieldIn += 35;
         }
         if (enemy.tridentBar) enemy.tridentBar.time = Math.max(0, enemy.tridentBar.time - dt);
+        const slowFraction = Math.min(dt, Math.max(0, enemy.hatSlimeTime ?? 0));
+        const fireDt = dt - slowFraction * .15;
+        enemy.hatSlimeTime = Math.max(0, (enemy.hatSlimeTime ?? 0) - dt);
         enemy.slimeTime = Math.max(0, (enemy.slimeTime ?? 0) - dt);
-        const travel = dt * enemySpeed * (enemy.slimeTime > 0 ? .5 : 1);
+        const travel = fireDt * enemySpeed * (enemy.slimeTime > 0 ? .5 : 1);
         enemy.age += enemy.allied ? dt : travel;
         if (enemy.type === 'blinker' && !enemy.allied) enemy.blinkAge = (enemy.blinkAge ?? 0) + dt; // Independent of movement slows.
         enemy.flash -= dt;
@@ -1906,7 +1956,7 @@
         const recognized = !(run.blinkLeft > 0) && (!AG.balanceActive(this.now()) || Math.hypot(enemy.x - player.x, enemy.y - player.y) <=
           Math.hypot(WIDTH, HEIGHT) * (run.ship.enemyFrame ? .5 : 1));
         if (enemy.type === 'smokeNinja' && enemy.y > 45 && recognized) {
-          enemy.smokeIn -= dt;
+          enemy.smokeIn -= fireDt;
           if (enemy.smokeIn <= 0) { this.spreadEnemySmoke(enemy); enemy.smokeIn = 12; }
         }
         if (enemy.y > HEIGHT + enemy.size) {
@@ -1920,17 +1970,17 @@
           continue;
         }
         if (enemy.type === 'blinker') {
-          if (!blinking && recognized && enemy.y >= 45 && (enemy.fireIn -= dt) <= 0) {
+          if (!blinking && recognized && enemy.y >= 45 && (enemy.fireIn -= fireDt) <= 0) {
             this.fireAtPlayer(enemy, 3);
             enemy.fireIn = 2;
           }
           continue;
         }
-        if (enemy.type === 'alienKing' && enemy.y >= 75 && this.updateAlienKing(enemy, dt)) continue;
-        if (enemy.coreCharged && enemy.y >= 75 && this.updateNexusBarrage(enemy, dt)) continue;
+        if (enemy.type === 'alienKing' && enemy.y >= 75 && this.updateAlienKing(enemy, fireDt)) continue;
+        if (enemy.coreCharged && enemy.y >= 75 && this.updateNexusBarrage(enemy, fireDt)) continue;
         if (!recognized || enemy.y < 75 || !boss && !['shooter', 'tank'].includes(enemy.type)) continue;
-        if (boss && enemy.type !== 'alienKing' && this.updateBossEnergyBlast(enemy, boss, dt)) continue;
-        enemy.fireIn -= dt;
+        if (boss && enemy.type !== 'alienKing' && this.updateBossEnergyBlast(enemy, boss, fireDt)) continue;
+        enemy.fireIn -= fireDt;
         if (enemy.fireIn <= 0) {
           const phase = enemy.hp / enemy.maxHp < 0.45;
           this.fireAtPlayer(enemy, boss ? Math.round((boss.shots + (phase ? 2 : 0)) * (enemy.coreCharged ? 1.5 : 1)) : 1);
@@ -2102,7 +2152,8 @@
         for (let i = enemies.length - 1; i >= 0; i--) {
           const enemy = enemies[i];
           if (enemy.allied || (enemy.x - shot.x) ** 2 + (enemy.y - shot.y) ** 2 > (radius + enemy.size) ** 2) continue;
-          enemy.slimeTime = 6;
+          if (shot.activeSlime) enemy.hatSlimeTime = Math.max(4, enemy.hatSlimeTime ?? 0);
+          else enemy.slimeTime = 6;
           if (shot.damage) this.hitEnemy(i, shot.damage, 'slime');
         }
         this.notify('blast', { x: shot.x, y: shot.y, radius, color: '#7bfa65' });
@@ -2346,6 +2397,8 @@
         }
       }
       if (enemy.type === 'krampus' && damage > 0) damage = krampusDamage(enemy, damage);
+      if (damage > 0 && !enemy.allied && ['shot', 'slime', 'missile', 'laser', 'plasma', 'ufoBeam'].includes(source) &&
+          this.equippedHat() === 'slimeBuddy') enemy.hatSlimeTime = 5;
       enemy.hp -= damage;
       enemy.flash = .09;
       if (source !== 'asteroid') this.alienHit(enemy, source, damage);
@@ -2838,6 +2891,22 @@
       if (!enemy.allied) this.recordLifetime('kills');
       this.recordQuest('kills');
       if (boss) this.recordQuest('bosses');
+      if (!enemy.allied) {
+        if (boss) this.recordLifetime('bossKills');
+        if (AG.cosmeticsLive(this.now())) {
+          if (run.mode === 'christmas' && (run.previewDrop === 'santaHat' || this.random() < .001)) {
+            this.dropItem('santaHat', enemy.x, enemy.y);
+          }
+          if (boss && (enemy.slimeTime > 0 || enemy.hatSlimeTime > 0) &&
+              (run.previewDrop === 'slimeBuddy' || this.random() < .01)) {
+            this.dropItem('slimeBuddy', enemy.x + 20, enemy.y);
+          }
+          if (boss && this.profile.lifetime.bossKills % 10 === 0 &&
+              (run.previewDrop === 'rubberDuck' || this.random() < .1)) {
+            this.dropItem('rubberDuck', enemy.x - 20, enemy.y);
+          }
+        }
+      }
       if (enemy.coreCharged) {
         this.dropEnergyCore(enemy);
         const center = clamp(enemy.x, 100, WIDTH - 100);
@@ -3068,6 +3137,11 @@
             this.claimPendingAlienEnergyCores();
             if (!previouslyCollected) this.notify('upgrade', 'Energy Cores unlocked from other rewards');
           }
+        }
+        if (drop.type === 'credit' && this.equippedHat() === 'rubberDuck' &&
+            (run.previewDrop === 'duckCoins' || this.random() < .05) && Number.isSafeInteger(drop.amount * 2 + this.credits)) {
+          drop.amount *= 2;
+          this.notify('upgrade', 'Rubber Duck doubled the Credits');
         }
         const qol = AG.qolActive(this.now());
         if (qol) this.notify('pickup-' + (drop.type === 'credit' ? 'credit' : drop.type === 'gem' ? 'gem' : 'item'));

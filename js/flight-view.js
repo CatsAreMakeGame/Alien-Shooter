@@ -332,7 +332,16 @@
       ctx.restore();
     }
 
-    enemy(enemy, festive = false) {
+    drawHat(id, x, y, size) {
+      const icon = AG.HATS[id]?.icon;
+      if (!icon) return;
+      this.ctx.save();
+      this.ctx.translate(x, y);
+      this.drawSprite(loadSprite(icon), size);
+      this.ctx.restore();
+    }
+
+    enemy(enemy, festive = false, hatsLive = false) {
       const ctx = this.ctx;
       const { type, size } = enemy;
       const color = enemy.allied ? '#9ff387' : enemy.flash > 0 ? '#fffaf3' : ENEMIES[type].color;
@@ -344,7 +353,7 @@
         ctx.restore();
       }
       ctx.translate(enemy.x, enemy.y);
-      if (!enemy.allied && (enemy.slimeTime > 0 || enemy.poisonTime > 0)) {
+      if (!enemy.allied && (enemy.slimeTime > 0 || enemy.hatSlimeTime > 0 || enemy.poisonTime > 0)) {
         disc(ctx, 0, 0, size + 6, enemy.poisonTime > 0 ? '#9aff514d' : '#5ddf4f4d');
       }
       if ((enemy.formation === 'pair' && !enemy.shieldBroken) || enemy.allied || enemy.coreTime > 0) {
@@ -370,7 +379,10 @@
         disc(ctx, 0, 9, 12, '#13252f');
         disc(ctx, 0, 9, 7, '#e6ff8a');
       } else if (!drawn && !this.sprite('enemies/' + type, size * 1.25)) disc(ctx, 0, 0, size * .65, color);
-      if (festive) {
+      if (festive && hatsLive) {
+        ctx.filter = 'none';
+        this.drawHat('santaHat', 0, -size * .87, size * .62);
+      } else if (festive) {
         ctx.filter = 'none';
         const y = -size * .78, w = size * .44;
         polygon(ctx, [[-w, y], [-w * .75, y - w * .7], [w * .12, y - w * 1.25], [w * .65, y - w * .72], [w, y]], '#d82943');
@@ -1143,7 +1155,7 @@
           ctx.shadowColor = '#ff7100';
           ctx.shadowBlur = 20;
         }
-        this.enemy(enemy, run.mode === 'christmas');
+        this.enemy(enemy, run.mode === 'christmas', AG.cosmeticsLive(game.now()));
         ctx.restore();
         if (enemy.tendrilCharge) {
           const target = enemy.tendrilCharge;
@@ -1371,6 +1383,12 @@
         ctx.stroke();
         ctx.restore();
       }
+      if (run.hatSnow >= 4) {
+        const flake = Math.floor(run.hatSnow / 4);
+        const x = 18 + (flake * 137) % (WIDTH - 36);
+        const y = (run.hatSnow % 4) * HEIGHT / 4;
+        disc(ctx, x, y, 2, '#e4f4ffb0');
+      }
       for (const sleigh of run.sleighs) this.drawSantaSleigh(sleigh);
       ctx.save();
       if (run.blinkLeft > 0) ctx.globalAlpha = .22;
@@ -1379,6 +1397,7 @@
       if (fleetLive()) this.drawExhaustTrail(run, exhaust, .84, dt, game.overdriveStacks() > 0);
       if (player.hp > 0 && (player.invulnerable <= 0 || Math.floor(player.invulnerable * 12) % 2 === 0)) {
         this.ship(player.x, player.y, run.ship.color, .84, run.shipId, exhaust);
+        this.drawHat(game.equippedHat(), player.x, player.y - 22, 16);
       }
       ctx.restore();
       this.effects = this.effects.filter(particle => {
