@@ -189,8 +189,8 @@
       number = clamp(Math.trunc(number) || 1, 1, this.waveLimit);
       const diff = run.mode === 'alienSiege' ? AG.siegeDifficulty(number) : difficultyFor(number);
       run.wave = number;
-      run.hatSnow = !run.practice && this.equippedHat() === 'santaHat' &&
-        (run.previewDrop === 'santaSnow' || this.random() < .01) ? 0 : null;
+      if (!run.practice && this.equippedHat() === 'santaHat' &&
+          (run.previewDrop === 'santaSnow' || this.random() < .01)) this.startHatSnowfall();
       run.diff = diff;
       run.pending = AG.bossLineup(number, run.mode);
       const lead = AG.mainBoss(number, run.mode);
@@ -391,15 +391,27 @@
       return pool;
     }
 
-    milestoneItemAvailable(id) {
-      if (!AG.cosmeticsLive(this.now())) return true;
+    milestoneEvent(id) {
       if (Object.hasOwn(AG.CHRISTMAS_DROPS, id) ||
           ['snowflake', 'snowball', 'snowCrystal', 'santa', 'christmasTrail', 'santaHat'].includes(id)) {
-        return AG.snowSeason(this.now());
+        return 'winter';
       }
       if (['alienCell', 'alienMind', 'alienSerum', 'alienCore', 'alienEgg', 'alienChest', 'alienToken',
-           'alienPermit', 'ufo', 'goldenTrident'].includes(id)) return AG.eventActive(this.now());
+           'alienPermit', 'ufo', 'goldenTrident'].includes(id)) return 'alien';
+      return '';
+    }
+
+    milestoneItemAvailable(id) {
+      if (!AG.cosmeticsLive(this.now())) return true;
+      const event = this.milestoneEvent(id);
+      if (event === 'winter') return AG.snowSeason(this.now());
+      if (event === 'alien') return AG.eventActive(this.now());
       return true;
+    }
+
+    milestoneRewardMultiplier(id) {
+      if (!AG.cosmeticsLive(this.now())) return 1;
+      return this.milestoneEvent(id) ? 3 : 5;
     }
 
     rollMilestonePool(pool, rate, perfect) {
@@ -442,8 +454,9 @@
           const total = totals[id] ??= { chance: 0, min: 0, max: 0 };
           // Independent rolls. Optional items can drop at just one of the milestones.
           total.chance += (1 - total.chance) * chance;
-          total.min = chance === 1 ? total.min + min : min;
-          total.max += max;
+          const multiplier = this.milestoneRewardMultiplier(id);
+          total.min = chance === 1 ? total.min + min * multiplier : min * multiplier;
+          total.max += max * multiplier;
         }
       }
       return totals;
@@ -571,7 +584,8 @@
       const totals = this.runFinishRewards(wave, mode, wave * 3);
       for (let mark = 10; mark <= wave; mark += 10) {
         for (const [id, count] of Object.entries(this.waveMilestoneRewards(mark, mode))) {
-          totals[id] = (totals[id] ?? 0) + this.milestoneQuantity(id, count * rate);
+          if (!this.milestoneItemAvailable(id)) continue;
+          totals[id] = (totals[id] ?? 0) + this.milestoneQuantity(id, count * rate) * this.milestoneRewardMultiplier(id);
         }
       }
       return Object.fromEntries(Object.entries(totals).map(([id, count]) =>
@@ -584,7 +598,8 @@
       for (const [id, amount] of Object.entries(rewards)) {
         if (filterEvent && !this.milestoneItemAvailable(id)) continue;
         const adjusted = reduce ? Math.max(1, Math.round(amount * 2 / 3)) : amount;
-        const quantity = milestone ? this.milestoneQuantity(id, adjusted) : adjusted;
+        const baseQuantity = milestone ? this.milestoneQuantity(id, adjusted) : adjusted;
+        const quantity = filterEvent ? baseQuantity * this.milestoneRewardMultiplier(id) : baseQuantity;
         if (quantity <= 0 && milestone) continue;
         pending[id] = Math.min(Number.MAX_SAFE_INTEGER, (pending[id] ?? 0) + this.pendingRewardQuantity(id, quantity));
       }
@@ -808,7 +823,7 @@
     }
 
     snowflakeMultiplier() {
-      return 1 + .1 * this.boostCount('snowflake');
+      return (1 + .1 * this.boostCount('snowflake')) * (this.run.hatSnow > 0 ? 1.5 : 1);
     }
 
     projectileSpeed() {
@@ -1749,7 +1764,7 @@
       if (this.ultraSlowMotion()) dt *= .5;
       this.tickBlinker(dt);
       this.updateSnowfall(dt);
-      if (run.hatSnow != null) run.hatSnow += dt;
+      this.updateHatSnowfall(dt);
       if (run.slimeItemCooldown > 0) run.slimeItemCooldown = Math.max(0, run.slimeItemCooldown - dt);
       run.tridentCooldown = Math.max(0, (run.tridentCooldown ?? 0) - dt);
       if (run.coreBeam) run.coreBeam.life = Math.max(0, run.coreBeam.life - dt);
@@ -1917,6 +1932,7 @@
         const slowFraction = Math.min(dt, Math.max(0, enemy.hatSlimeTime ?? 0));
         const fireDt = dt - slowFraction * .15;
         enemy.hatSlimeTime = Math.max(0, (enemy.hatSlimeTime ?? 0) - dt);
+        enemy.slimeItemVisualTime = Math.max(0, (enemy.slimeItemVisualTime ?? 0) - dt);
         enemy.slimeTime = Math.max(0, (enemy.slimeTime ?? 0) - dt);
         const travel = fireDt * enemySpeed * (enemy.slimeTime > 0 ? .5 : 1);
         enemy.age += enemy.allied ? dt : travel;
@@ -2152,8 +2168,17 @@
         for (let i = enemies.length - 1; i >= 0; i--) {
           const enemy = enemies[i];
           if (enemy.allied || (enemy.x - shot.x) ** 2 + (enemy.y - shot.y) ** 2 > (radius + enemy.size) ** 2) continue;
-          if (shot.activeSlime) enemy.hatSlimeTime = Math.max(4, enemy.hatSlimeTime ?? 0);
-          else enemy.slimeTime = 6;
+          const buddy = this.equippedHat() === 'slimeBuddy';
+          if (shot.activeSlime) {
+            enemy.hatSlimeTime = Math.max(4, enemy.hatSlimeTime ?? 0);
+            enemy.slimeItemVisualTime = Math.max(4, enemy.slimeItemVisualTime ?? 0);
+          } else {
+            enemy.slimeTime = 6;
+            if (buddy) {
+              enemy.hatSlimeTime = 5;
+              enemy.slimeItemVisualTime = 5;
+            }
+          }
           if (shot.damage) this.hitEnemy(i, shot.damage, 'slime');
         }
         this.notify('blast', { x: shot.x, y: shot.y, radius, color: '#7bfa65' });
@@ -2894,7 +2919,7 @@
       if (!enemy.allied) {
         if (boss) this.recordLifetime('bossKills');
         if (AG.cosmeticsLive(this.now())) {
-          if (run.mode === 'christmas' && (run.previewDrop === 'santaHat' || this.random() < .001)) {
+          if (run.mode === 'christmas' && (run.previewDrop === 'santaHat' || this.random() < AG.SANTA_HAT_DROP_ODDS)) {
             this.dropItem('santaHat', enemy.x, enemy.y);
           }
           if (boss && (enemy.slimeTime > 0 || enemy.hatSlimeTime > 0) &&
@@ -3016,30 +3041,51 @@
       return this.run.ship.hull * (this.run.ufo?.hullMultiplier ?? 1) * this.snowmanMultiplier() * this.snowflakeMultiplier();
     }
 
+    startHatSnowfall() {
+      const run = this.run;
+      const previousHull = this.maxHull();
+      run.hatSnow = AG.SNOWFALL_SECONDS;
+      run.hatFlakeIn = 0;
+      run.hatFlake = null;
+      this.repair(this.maxHull() - previousHull, false);
+      this.notify('upgrade', 'Santa Hat snowfall · 1.5× ship stats');
+    }
+
+    updateHatSnowfall(dt) {
+      const run = this.run;
+      if (run.hatFlake) run.hatFlake.age += dt;
+      if (!(run.hatSnow > 0)) return;
+      run.hatSnow = Math.max(0, run.hatSnow - dt);
+      if (run.hatSnow === 0) {
+        run.player.hp = Math.min(run.player.hp, this.maxHull());
+        return;
+      }
+      run.hatFlakeIn = (run.hatFlakeIn ?? 0) - dt;
+      if (run.hatFlakeIn <= 0) {
+        run.hatFlake = { x: run.player.x, y: run.player.y - 22, age: 0 };
+        run.hatFlakeIn += 4;
+      }
+    }
+
     startSnowfall() {
       const run = this.run;
       if (!AG.snowSeason(this.now()) || run.snowfall > 0 || run.practice) return false;
       const previousHull = this.maxHull();
-      const isBlizzard = this.random() < .10;
-      run.snowfall = 18;
+      const isBlizzard = run.previewDrop === 'blizzard' || (run.previewDrop !== 'snowfall' && this.random() < .10);
+      run.snowfall = AG.SNOWFALL_SECONDS;
       this.repair(this.maxHull() - previousHull, false);
       const add = (type, delay, size, amount = 1) => run.drops.push({
         type, x: 25 + this.random() * (WIDTH - 50), y: -size, size, fallDelay: delay, age: 0, amount
       });
-      const stackSize = () => {
-        if (!isBlizzard) return 1;
-        const roll = this.random();
-        return roll < .30 ? 2 : roll < .72 ? 3 : roll < .93 ? 4 : 5;
-      };
       const flakes = 20 + Math.floor(this.random() * 17);
       const snowballs = 2 + Math.floor(this.random() * 3);
-      for (let i = 0; i < flakes; i++) add('snowflake', i * .16, 12, stackSize());
-      for (let i = 0; i < snowballs; i++) add('snowball', 1 + 4 * i / snowballs, 16, stackSize());
+      for (let i = 0; i < flakes; i++) add('snowflake', i * .16, 12);
+      for (let i = 0; i < snowballs; i++) add('snowball', 1 + 4 * i / snowballs, 16);
       for (const [id, odds] of Object.entries(AG.CHRISTMAS_DROPS)) {
         const multiplier = id === 'jollyGiftBag' && run.mode === 'christmas' && run.wave >= 50 && run.wave <= 60 ? 2 : 1;
         if (odds.snowfall && this.random() < odds.snowfall * multiplier) add(id, 3.8, SHIPS[id] ? 20 : 18);
       }
-      this.notify('upgrade', isBlizzard ? 'Blizzard! Catch stacks of Snowflakes and Snowballs' : 'Snowfall · Catch the winter drops');
+      this.notify('upgrade', isBlizzard ? 'Blizzard! Catch Snowflakes and Snowballs' : 'Snowfall · Catch the winter drops');
       return true;
     }
 

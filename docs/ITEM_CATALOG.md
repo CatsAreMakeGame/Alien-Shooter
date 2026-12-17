@@ -344,13 +344,15 @@ Crates and bundles arrive on cleared milestones. Endless repeats the Hard table 
 
 During the snow season, Gingerbread and Candy Cane roll at the finale, or every 50 waves in Endless. Christmas Mode rolls for them on waves 30 and 60 and awards the maximum for every perfect ten-wave block. The Christmas Trail is limited to one per run and can be earned again.
 
+Snowflake and Snowball pickups from both snowfall and blizzards contain exactly one item each.
+
 ## Cosmetics Update
 
 Releases Friday, 18 December 2026 at 3:00 pm AEDT. Equip one hat from Inventory → Cosmetics → Hats.
 
 | Hat | Rarity | Unlock | Effect |
 |---|---|---|---|
-| Santa Hat | Legendary | 1 in 1,000 from a hatted Christmas Mode enemy | 1% per wave for decorative snowfall in any season. One small flake every four seconds. |
+| Santa Hat | Legendary | 1 in 3,000 from a hatted Christmas Mode enemy | 1% per wave for 18 seconds of decorative snowfall and 1.5× ship stats except energy. One large flake falls from the hat every four seconds. No pickups spawn. |
 | Slime Buddy | Epic | 1% from a defeated slime-covered boss | Player shots slow movement and fire rate by 15% for five seconds. |
 | Rubber Duck | Rare | 10% roll on every tenth boss kill, counting from the first kill after release | 5% per collected Credit token to double its value. |
 | Paper Crown | Common | Claim popup after reaching Pilot Level 5 | Decorative. |
@@ -359,4 +361,4 @@ Slime remains a crafting material and can be equipped in a flight item slot. A s
 
 Alien Cell, Alien Mind and Alien Serum drop probabilities from enemies are one tenth of their previous values. A post-event boss has a 10% chance to drop its six-cell bundle. Lead bosses have a 5% chance to drop Alien Mind, and Nexus Overlord has a 10% chance to drop Alien Serum.
 
-Milestone rewards only roll eligible items from active events.
+Milestone rewards award 5× ordinary quantities and 3× event quantities across all modes. Event rewards require an active event.

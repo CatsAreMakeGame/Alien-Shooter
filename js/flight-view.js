@@ -353,6 +353,14 @@
         ctx.restore();
       }
       ctx.translate(enemy.x, enemy.y);
+      if (!enemy.allied && enemy.slimeItemVisualTime > 0) {
+        disc(ctx, 0, 0, size + 9, '#73fb3260');
+        ctx.strokeStyle = '#a2ff51';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, size + 9, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       if (!enemy.allied && (enemy.slimeTime > 0 || enemy.hatSlimeTime > 0 || enemy.poisonTime > 0)) {
         disc(ctx, 0, 0, size + 6, enemy.poisonTime > 0 ? '#9aff514d' : '#5ddf4f4d');
       }
@@ -1383,11 +1391,24 @@
         ctx.stroke();
         ctx.restore();
       }
-      if (run.hatSnow >= 4) {
-        const flake = Math.floor(run.hatSnow / 4);
-        const x = 18 + (flake * 137) % (WIDTH - 36);
-        const y = (run.hatSnow % 4) * HEIGHT / 4;
-        disc(ctx, x, y, 2, '#e4f4ffb0');
+      const flake = run.hatFlake;
+      if (flake && flake.age < 4) {
+        ctx.save();
+        ctx.translate(flake.x + Math.sin(flake.age * 2) * 9, flake.y + flake.age * 64);
+        ctx.strokeStyle = '#d9f5ff';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (let spoke = 0; spoke < 6; spoke++) {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -10);
+          ctx.moveTo(-3, -8);
+          ctx.lineTo(0, -5);
+          ctx.lineTo(3, -8);
+          ctx.stroke();
+          ctx.rotate(Math.PI / 3);
+        }
+        ctx.restore();
       }
       for (const sleigh of run.sleighs) this.drawSantaSleigh(sleigh);
       ctx.save();

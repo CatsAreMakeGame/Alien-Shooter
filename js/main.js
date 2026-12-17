@@ -629,6 +629,9 @@
       pendingRelease ??= AG.releaseSchedule;
       applyPendingRelease();
     }
+    const hatStatus = $('santa-hat-status');
+    hatStatus.hidden = !isFlight(game.state) || !(game.run?.hatSnow > 0);
+    if (!hatStatus.hidden) setText(hatStatus, 'Santa Hat · 1.5× ship stats · ' + Math.ceil(game.run.hatSnow) + 's');
     const slimeStatus = $('slime-item-status');
     slimeStatus.hidden = !isFlight(game.state) || !game.profile.boostSlots.includes('slime');
     if (!slimeStatus.hidden) setText(slimeStatus, game.run.slimeItemCooldown > 0
@@ -2874,16 +2877,28 @@
         if (game.profile.hat === 'paperCrown') game.profile.hat = '';
         game.profile.bestPilotLevel = 5;
       }),
-      button('Santa Hat and snowfall', () => scenario('christmas', 'santaHat', 'santaSnow', 1)),
+      button('Santa Hat snowfall and buff', () => scenario('easy', 'santaHat', 'santaSnow', 1)),
+      button('Snowfall tokens', () => {
+        scenario('christmas', '', 'snowfall', 1);
+        game.startSnowfall();
+      }),
+      button('Blizzard tokens', () => {
+        scenario('christmas', '', 'blizzard', 1);
+        game.startSnowfall();
+      }),
       button('Santa Hat drop', () => scenario('christmas', '', 'santaHat', 1, 'grunt')),
       button('Slime and boss drop', () => scenario('hard', '', 'slimeBuddy', 10, 'boss')),
-      button('Slime Buddy slow', () => scenario('hard', 'slimeBuddy', '', 10, 'boss')),
+      button('Slime Buddy refresh', () => {
+        game.profile.upgrades.slimeCannon = 1;
+        scenario('hard', 'slimeBuddy', '', 10, 'boss');
+        game.run.loadout.leftWing = 'slimeCannon';
+      }),
       button('Rubber Duck drop', () => {
         game.profile.lifetime.bossKills = 9;
         scenario('hard', '', 'rubberDuck', 10, 'boss');
       }),
       button('Rubber Duck double coins', () => scenario('easy', 'rubberDuck', 'duckCoins', 1)),
-      button('Check milestone filtering', () => {
+      button('Check milestone multipliers', () => {
         const now = game.now;
         try {
           game.now = () => Date.parse('2027-01-02T00:00:00+11:00');
@@ -2891,9 +2906,15 @@
           const alien = game.milestoneItemAvailable('alienCell');
           game.now = () => Date.parse('2026-12-18T15:00:00+11:00');
           const active = game.milestoneItemAvailable('hotChocolate');
-          result.textContent = !winter && !alien && active
-            ? 'Passed. Inactive event rewards are blocked. Active Christmas rewards are allowed.'
-            : 'Milestone filtering failed.';
+          const original = game.profile.pendingMilestones;
+          try {
+            game.profile.pendingMilestones = {};
+            game.rollMilestonePool({ credit: [1, 100, 100], hotChocolate: [1, 1, 1] }, 1, true);
+            const { credit, hotChocolate } = game.profile.pendingMilestones;
+            result.textContent = !winter && !alien && active && credit === 500 && hotChocolate === 3
+              ? 'Passed. 100 Credits became 500 and 1 Hot Chocolate became 3. Inactive event items are blocked.'
+              : 'Milestone check failed.';
+          } finally { game.profile.pendingMilestones = original; }
         } finally { game.now = now; }
       })
     );
