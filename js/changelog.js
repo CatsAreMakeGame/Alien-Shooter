@@ -1,5 +1,5 @@
 window.AG.CHANGELOG = [
-  ["release:blinker","Blinker\nFrom Wave 35, watch for an orange flash before Blinker disappears. Dodge its three laser bolts and find the playable ship in Enemy Crates. Right-click to cloak for 3 seconds at 60% of maximum energy or higher.",null],
+  ["release:blinker","New Spaceship\nFrom Wave 35, watch for an orange flash before Blinker disappears. Dodge its three laser bolts and find the playable ship in Enemy Crates. Right-click to cloak for 3 seconds at 60% of maximum energy or higher.",null],
   ["release:trailIcons","Trails Icon Revamp\nNew icons for Wisp, Bubble, Christmas, Rainbow and Rocket trails.",null],
   ["release:itemIcons","Item Icons Revamp\nNew artwork for 21 items and more vibrant in-game ship artwork across the game. Boss artwork stays the same.",null],
   ["2026-12-12T15:14:11.714Z","Crafter shortcut\nRecipe Book is now in the top-right corner beside Close. On narrow screens, tap the book icon.",null],

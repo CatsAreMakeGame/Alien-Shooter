@@ -135,7 +135,7 @@
         header.append(graphic(id, false), label);
         tooltip.append(header, rarity);
       } else tooltip.append(label, rarity);
-      if (['alienCell', 'alienMind', 'alienSerum'].includes(id) ||
+      if (['alienCell', 'alienMind', 'alienSerum', 'gingerbread', 'candyCane', 'hotChocolate', 'snowCrystal'].includes(id) ||
           AG.orbitLive() && (id.startsWith('alien') && !SHIPS[id] ||
             ['snowball', 'snowflake', 'stocking', 'jollyGiftBag', 'christmasTrail'].includes(id))) {
         const eventTag = document.createElement('span');

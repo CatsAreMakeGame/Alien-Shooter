@@ -1754,7 +1754,7 @@
         this.collectDrops(dt);
         run.breakTime -= dt;
         const waitingForLoot = run.drops.some(drop => (run.wave === 50 && drop.type === 'energyCore') ||
-          (run.wave >= this.waveLimit && (drop.waveBeamLoot || drop.chestReward || drop.type === 'fieldChest')));
+          (run.wave >= this.waveLimit && (drop.waveBeamLoot || drop.chestReward || drop.type === 'fieldChest' || drop.type === 'alienChest')));
         const waitingForEvents = run.wave >= this.waveLimit &&
           (run.asteroidDelay != null || run.asteroidField || run.asteroids.length > 0 || run.snowfall > 0);
         if (run.breakTime <= 0 && !waitingForLoot && !waitingForEvents && !instaSkip) {
@@ -2871,7 +2871,7 @@
       const siegeChest = run.mode === 'alienSiege';
       const chestOdds = (siegeChest ? 3 : 1) / (5 * Math.max(1, enemy.waveEnemyCount ?? run.total));
       if ((siegeChest || AG.alienChestEvent(cosmeticTime)) && this.rollLoot(chestOdds)) {
-        this.dropItem('fieldChest', enemy.x - 42, enemy.y + 15);
+        this.dropItem(siegeChest ? 'alienChest' : 'fieldChest', enemy.x - 42, enemy.y + 15);
       }
       if (AG.snowSeason(cosmeticTime) || run.mode === 'christmas') {
         for (const [id, odds] of Object.entries(AG.CHRISTMAS_DROPS)) {
@@ -3074,15 +3074,18 @@
         if (drop.type === 'gem') run.stats.gems += drop.amount;
         const boost = BOOSTS[drop.type];
         const usesOnPickup = boost && drop.enemyDrop;
-        if (drop.type !== 'fieldChest' && !usesOnPickup) {
+        const chest = drop.type === 'fieldChest' || drop.type === 'alienChest';
+        if (!chest && !usesOnPickup) {
           const totals = run.stats.drops ??= {};
           totals[drop.type] = Math.min(Number.MAX_SAFE_INTEGER, (totals[drop.type] ?? 0) + drop.amount);
         }
         const ranks = Object.keys(AG.RARITIES);
         const rank = id => ranks.indexOf(AG.ITEMS[id]?.rarity ?? 'common');
         if (!run.stats.rarest || rank(drop.type) > rank(run.stats.rarest)) run.stats.rarest = drop.type;
-        if (drop.type === 'fieldChest') {
-          const rewards = AG.fieldChestRewards(this.random, drop.amount);
+        if (chest) {
+          const rewards = drop.type === 'alienChest'
+            ? AG.sealedAlienChestTotals(drop.amount, this.random, this.now())
+            : AG.fieldChestRewards(this.random, drop.amount);
           const tokens = Object.entries(rewards);
           const center = clamp(drop.x, 94, WIDTH - 94);
           tokens.forEach(([type, amount], i) => {
@@ -3092,7 +3095,7 @@
             const targetX = center + (i - (tokens.length - 1) / 2) * 52;
             token.spill = { vx: (targetX - drop.x) / .36, vy: -125 - i % 2 * 35 };
           });
-          this.notify('upgrade', 'Chest opened');
+          this.notify('upgrade', AG.ITEMS[drop.type].name + ' opened');
         } else if (usesOnPickup) {
           this.discoverItem(drop.type, true);
           for (let i = 0; i < drop.amount; i++) {

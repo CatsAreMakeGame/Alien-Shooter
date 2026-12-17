@@ -94,7 +94,7 @@ window.AG = (() => {
     smokeNinja: { name: 'Smoke Ninja', hp: 24, size: 24, unlock: 30, speed: .67, color: '#cbb4e5', score: 170 },
     ...BOSSES
   };
-  const releaseSchedule = {"revision":"2026-12-17-blinker-1","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z","itemIcons":"2026-12-15T13:00:00+11:00","trailIcons":"2026-12-16T17:00:00+11:00","blinker":"2026-12-17T15:00:00+11:00"};
+  const releaseSchedule = {"revision":"2026-12-17-chest-loot-1","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z","itemIcons":"2026-12-15T13:00:00+11:00","trailIcons":"2026-12-16T17:00:00+11:00","blinker":"2026-12-17T15:00:00+11:00"};
   let christmasOverride;
   function applyChristmasTime(schedule) {
     christmasOverride = schedule;
@@ -225,7 +225,7 @@ window.AG = (() => {
   };
   const CRATES = {
     alienChest: { name: 'Alien Chest', rarity: 'rare', glyph: '▣', sealedChest: true,
-      description: 'Open in Inventory for 25–75 Credits, with chances for Star Gems, seasonal loot and an Alien Token.' },
+      description: 'Battlefield drops open on pickup. Open sealed rewards in Inventory. Contains 25–75 Credits with chances for Star Gems, seasonal loot and an Alien Token.' },
     alienEgg: { name: 'Alien Egg', rarity: 'epic', glyph: testGame ? '⬭' : '🥚',
       egg: { mindChance: .40, serumChance: .10, fallbackXp: 60 },
       description: 'Contains 3–5 Alien Cells. Independent rolls: 40% for an Alien Mind and 10% for Alien Mind Serum. Each missed roll grants 60 Pilot XP.' },
@@ -262,7 +262,7 @@ window.AG = (() => {
     gem: { name: 'Star Gems', rarity: 'legendary', glyph: '◆', file: 'icons/game-icons/vector-icons/currencies/star-gems.png' }
   };
   const ITEMS = { ...SHIPS, ...UPGRADES, ...BOOSTS, ...CRATES, ...CURRENCIES, ...TRAILS,
-    fieldChest: { name: 'Chest', rarity: 'rare', icon: 'icons/game-icons/vector-icons/crates/alien-chest.png', glyph: '▣', description: 'Spills 12–28 Credits, with a 3% chance for a Star Gem and a 1 in 2,500 chance for an Alien Token.' },
+    fieldChest: { name: 'Chest', rarity: 'rare', icon: 'icons/game-icons/vector-icons/crates/alien-chest.png', glyph: '▣', description: 'Spills 12–28 Credits with a 3% chance for one Star Gem.' },
     coreRegen: { name: 'Core Regeneration', rarity: 'mythical', glyph: '+', description: 'Restores 6 hull per second for 15 seconds.' },
     energyOverdrive: { name: 'Energy Overdrive', rarity: 'epic', glyph: testGame ? 'ϟ' : '⚡',
       description: 'At full energy, grants 40% more movement speed and a faster fire rate until 25% of energy capacity remains.' }
@@ -360,8 +360,8 @@ window.AG = (() => {
     id === 'shipCrate' && !contentActive(now) ? 3 : CRATES[id]?.price ?? 0, now);
   // Shared by the flight renderer, enemy AI and the countdown preview.
   const blinkerLive = (now = Date.now()) => now >= releaseAt('blinker');
-  function blinkerPhase(seconds) {
-    const ms = Math.floor(seconds * 1000 + 1e-6) % 8500;
+  function blinkerPhase(seconds, hiddenMs = 3000) {
+    const ms = Math.floor(seconds * 1000 + 1e-6) % (5500 + hiddenMs);
     if (ms < 5000) return 'visible';
     if (ms >= 5500) return 'hidden';
     return (ms - 5000) % 250 < 125 ? 'flash' : 'dim';
@@ -514,7 +514,7 @@ window.AG = (() => {
     if (Array.isArray(checkpoint?.drops)) {
       checkpoint.drops = checkpoint.drops.filter(drop => drop && Number.isFinite(drop.x) && Number.isFinite(drop.y) &&
         Number.isSafeInteger(drop.amount) && drop.amount > 0 && Object.hasOwn(ITEMS, canonicalMaterial(drop.type)))
-        .map(drop => ({ ...drop, type: drop.type === 'alienChest' ? 'fieldChest' : canonicalMaterial(drop.type) }));
+        .map(drop => ({ ...drop, type: canonicalMaterial(drop.type) }));
     }
     if (checkpoint?.stats?.rarest) checkpoint.stats.rarest = canonicalMaterial(checkpoint.stats.rarest);
     const discoveries = new Set((Array.isArray(saved?.discoveries) ? saved.discoveries : [])

@@ -147,6 +147,7 @@ From the Alien Event Revamp, use **Alien Event → Alien Crafter** for Alien Shi
 - **Falling loot:** Pickups that time out flash for the last 3 seconds before they start to fall and continue flashing until caught or offscreen. Pickups that fall immediately, including snowfall and the Energy Core, flash throughout their fall.
 - **Energy Core:** Mythical material with the original vector pack Power Cell 1 icon. Drops from the lead Nexus Overlord after Golden Trident exposure. Catch it before it falls offscreen. That first pickup permanently unlocks Energy Cores from other sources. Alien Battle Pass quest 10 pays its Credits and Star Gems as usual and holds its Energy Cores until the unlock. Wave 50 waits for the core to be caught or leave the playfield.
 - **Quest Supernova:** Once Premium Shop stock ends on 1 December, claim a Supernova for 3 Energy Cores after completing all 30 quests on the same Australian Eastern day. 24-hour cooldown between claims.
+- **Event tags** appear on Gingerbread, Candy Cane, Hot Chocolate and Snow Crystal.
 - **Snow Crystal recipe:** Appears in the main-menu Crafter’s Recipes from 1 December 2026 onward.
 
 ## Quest and gift payouts
@@ -191,8 +192,8 @@ The Trails Update starts 28 November 2026 at 10:53 p.m. AEDT. Trails are cosmeti
 
 ## Alien Chest and Alien Token
 
-- **Chest:** Rare battlefield pickup. Each enemy rolls at 1 ÷ (5 × the number of enemies scheduled for its wave). Alien Siege Defense triples the normal rate. A Chest opens on pickup and spills 12–28 Credits, with an independent 3% chance for one Star Gem and a 1 in 2,500 chance for an Alien Token.
-- **Alien Chest:** Sealed reward earned from the Alien Battle Pass and opened in Inventory → Crates. Contains 25–75 Credits, a 12% chance for 1–3 Star Gems, a 1 in 2,500 chance for an Alien Token, and a 30% seasonal reward roll when applicable.
+- **Chest:** Rare battlefield pickup. Each enemy rolls at 1 ÷ (5 × the number of enemies scheduled for its wave). A Chest opens on pickup and spills only 12–28 Credits and an independent 3% chance for one Star Gem. Alien Siege Defense rolls at triple the normal rate for an Alien Chest instead.
+- **Alien Chest:** Battlefield drops open on pickup and spill their rewards in flight. Alien Battle Pass rewards stay sealed until opened in Inventory → Crates. Contains 25–75 Credits, a 12% chance for 1–3 Star Gems, a 1 in 2,500 chance for an Alien Token, and a 30% seasonal reward roll when applicable.
 - **Alien Token:** Godly. Confirm use in Inventory → Items for 72 hours of free daily redemptions. Each gem-priced shop option is claimable once per Australian Eastern calendar day, including Buy 1, Buy 4 and Buy 10 separately for each crate. While active, it skips the waits for all three daily gifts, bypasses each eligible listing’s cooldown once per Australian Eastern day, and respects permanent retirement. The Rocket Trail remains Credits-priced. Using a second token extends the expiry by 72 hours and preserves that day’s redemptions.
 
 ## Christmas boosts and seasonal loot

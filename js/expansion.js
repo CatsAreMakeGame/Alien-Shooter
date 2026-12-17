@@ -340,18 +340,9 @@
   }
 
   function fieldChestRewards(random, count = 1) {
-    if (count > 1) {
-      const rewards = { credit: uniformLootTotal(12, 28, count, random) };
-      const gems = binomial(count, .03, random);
-      const tokens = binomial(count, AG.ALIEN_TOKEN_ODDS, random);
-      if (gems) rewards.gem = gems;
-      if (tokens) rewards.alienToken = tokens;
-      return rewards;
-    }
-    const rewards = { credit: 12 + Math.floor(random() * 17) };
-    if (random() < .03) rewards.gem = 1;
-    if (random() < AG.ALIEN_TOKEN_ODDS) rewards.alienToken = 1;
-    return rewards;
+    const credit = count === 1 ? 12 + Math.floor(random() * 17) : uniformLootTotal(12, 28, count, random);
+    const gem = count === 1 ? Number(random() < .03) : binomial(count, .03, random);
+    return gem ? { credit, gem } : { credit };
   }
 
   function uniformLootTotal(min, max, count, random, quantity = amount => amount) {

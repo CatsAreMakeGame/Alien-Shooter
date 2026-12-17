@@ -594,7 +594,7 @@
       if (key === 'itemIcons') cycleItemIcons(banner, now);
       if (key === 'blinker' && !banner.hidden) {
         blinkerPreviewStart ??= now;
-        const phase = AG.blinkerPhase(Math.max(0, now - blinkerPreviewStart) / 1000);
+        const phase = AG.blinkerPhase(Math.max(0, now - blinkerPreviewStart) / 1000, 1000);
         if (banner.dataset.phase !== phase) banner.dataset.phase = phase;
       }
     }
