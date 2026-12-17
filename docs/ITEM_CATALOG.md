@@ -361,4 +361,4 @@ Slime remains a crafting material and can be equipped in a flight item slot. A s
 
 Alien Cell, Alien Mind and Alien Serum drop probabilities from enemies are one tenth of their previous values. A post-event boss has a 10% chance to drop its six-cell bundle. Lead bosses have a 5% chance to drop Alien Mind, and Nexus Overlord has a 10% chance to drop Alien Serum.
 
-Milestone rewards award 5× ordinary quantities and 3× event quantities across all modes. Event rewards require an active event.
+Milestone rewards award 5× ordinary quantities and 3× event quantities across all modes. Event rewards require an active event. Trails never appear in milestone loot.

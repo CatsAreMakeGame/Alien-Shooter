@@ -326,7 +326,6 @@
         pool.snowCrystal = [.1, amount, amount];
         pool.stocking = [.1, amount, amount];
         // One roll per run, including repeat runs by players who already own the trail.
-        if (mode !== 'endless' || wave === 50) pool.christmasTrail = [.0005, 1, 1];
       }
       if (finale || (christmas && wave === 50)) {
         const chance = livePayouts(mode)?.gift ?? (mode === 'easy' ? .05 : AG.CHRISTMAS_DROPS.jollyGiftBag.milestone * amount);
@@ -402,6 +401,7 @@
     }
 
     milestoneItemAvailable(id) {
+      if (Object.hasOwn(AG.TRAILS, id)) return false;
       if (!AG.cosmeticsLive(this.now())) return true;
       const event = this.milestoneEvent(id);
       if (event === 'winter') return AG.snowSeason(this.now());
