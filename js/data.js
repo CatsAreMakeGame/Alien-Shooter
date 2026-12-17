@@ -40,7 +40,7 @@ window.AG = (() => {
     enemyShooter: ['Shooter', 130, 475, .21, 2, 2, 'enemyShooter', '#c99dff', 'rare', null],
     enemyDiver: ['Diver', 135, 625, .19, 3, 2, 'enemyDiver', '#ff927c', 'epic', null],
     enemyTank: ['Tank', 220, 410, .26, 4.5, 3, 'enemyTank', '#fbd575', 'epic', null],
-    enemyBlinker: ['Blinker', 205, 600, .185, 5, 3, 'enemyBlinker', '#ff8a23', 'legendary', null],
+    enemyBlinker: ['Blinker', 205, 600, .185, 5, 3, 'enemyBlinker', '#ff8a23', 'mythical', null],
     enemySmokeNinja: ['Smoke Ninja', 195, 590, .185, 4.5, 3, 'enemySmokeNinja', '#cbb4e5', 'legendary', null],
     santa: ['Santa', 193.5, 544.5, .185, 4.5, 3, 'santa', '#e95f61', 'mythical', null],
     snowman: ['Snowman', 220, 610, .185, 5.5, 3, 'snowman', '#d9f7ff', 'godly', null],
@@ -95,7 +95,7 @@ window.AG = (() => {
     smokeNinja: { name: 'Smoke Ninja', hp: 24, size: 24, unlock: 30, speed: .67, color: '#cbb4e5', score: 170 },
     ...BOSSES
   };
-  const releaseSchedule = {"revision":"2026-12-18-cosmetics-2","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z","itemIcons":"2026-12-15T13:00:00+11:00","trailIcons":"2026-12-16T17:00:00+11:00","blinker":"2026-12-17T15:00:00+11:00","cosmetics":"2026-12-18T15:00:00+11:00"};
+  const releaseSchedule = {"revision":"2026-12-18-blinker-rarity-1","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z","itemIcons":"2026-12-15T13:00:00+11:00","trailIcons":"2026-12-16T17:00:00+11:00","blinker":"2026-12-17T15:00:00+11:00","cosmetics":"2026-12-18T15:00:00+11:00"};
   let christmasOverride;
   function applyChristmasTime(schedule) {
     christmasOverride = schedule;
@@ -383,7 +383,7 @@ window.AG = (() => {
       if (blinkerLive(now)) {
         const weights = [34, 24, 17, 13, 7];
         const outcomes = crate.outcomes.map((tier, i) => ({ ...tier, weight: weights[i] }));
-        outcomes.push({ rarity: 'legendary', weight: 5, items: ['enemyBlinker'] });
+        outcomes.push({ rarity: 'mythical', weight: 5, items: ['enemyBlinker'] });
         return { ...crate, outcomes };
       }
       const weights = [36, 26, 18, 13, 7];
@@ -659,6 +659,7 @@ window.AG = (() => {
       { rarity: ship.donorRarity ?? 'mythical' });
     if (ship.name === 'UFO') return 300;
     if (ship.sleigh) return ship.sleigh.energyCap;
+    if (ship.frame === 'enemyBlinker') return 100;
     if (ship.name === 'Snowman') return 115;
     if (ship.name === 'Supernova') return 120;
     return { common: 40, rare: 60, epic: 80, legendary: 100, mythical: 115, godly: 120 }[ship.rarity] ?? 40;

@@ -24,7 +24,7 @@ Speeds include the 20% base movement reduction. A dash in the price column means
 | Shooter | rare | 130 | 380 | 0.21 | 2 | 2 | 60% | — |
 | Diver | epic | 135 | 500 | 0.19 | 3 | 2 | 80% | — |
 | Tank | epic | 220 | 328 | 0.26 | 4.5 | 3 | 80% | — |
-| Blinker | legendary | 205 | 480 | 0.185 | 5 | 3 | 100% | — |
+| Blinker | mythical | 205 | 480 | 0.185 | 5 | 3 | 100% | — |
 | Smoke Ninja | legendary | 195 | 472 | 0.185 | 4.5 | 3 | 100% | — |
 | Supernova | godly | 245 | 508 | 0.165 | 6 | 3 | 120% | — |
 | UFO | godly | 185 | 440 | 0.25 | 4.5 | 3 | 300% | — |
