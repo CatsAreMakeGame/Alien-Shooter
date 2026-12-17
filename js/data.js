@@ -39,6 +39,7 @@ window.AG = (() => {
     enemyShooter: ['Shooter', 130, 475, .21, 2, 2, 'enemyShooter', '#c99dff', 'rare', null],
     enemyDiver: ['Diver', 135, 625, .19, 3, 2, 'enemyDiver', '#ff927c', 'epic', null],
     enemyTank: ['Tank', 220, 410, .26, 4.5, 3, 'enemyTank', '#fbd575', 'epic', null],
+    enemyBlinker: ['Blinker', 205, 600, .185, 5, 3, 'enemyBlinker', '#ff8a23', 'legendary', null],
     enemySmokeNinja: ['Smoke Ninja', 195, 590, .185, 4.5, 3, 'enemySmokeNinja', '#cbb4e5', 'legendary', null],
     santa: ['Santa', 193.5, 544.5, .185, 4.5, 3, 'santa', '#e95f61', 'mythical', null],
     snowman: ['Snowman', 220, 610, .185, 5.5, 3, 'snowman', '#d9f7ff', 'godly', null],
@@ -64,7 +65,7 @@ window.AG = (() => {
   SHIPS.santa.sleigh = { name: 'Sleigh Ride', energyCap: 150, thresholds: [50, 100], drainRate: 10, slowDuration: 5, duration: 8, targetDuration: 6, speed: 340, exitSpeed: 420, damage: 80, damageScale: 12 };
   SHIPS.singularity.barrage = { name: 'Singularity Barrage', energy: 100, shots: 960, duration: 8, sweepPasses: 6, arcDegrees: 120, damageScale: 1.35 };
   const aegisCapacity = ship => contentActive() ? ship.hull * 1.5 : ship.ability?.capacity ?? 0;
-  for (const id of ['enemyGrunt', 'enemyShooter', 'enemyDiver', 'enemyTank', 'enemySmokeNinja']) SHIPS[id].enemyFrame = true;
+  for (const id of ['enemyGrunt', 'enemyShooter', 'enemyDiver', 'enemyTank', 'enemySmokeNinja', 'enemyBlinker']) SHIPS[id].enemyFrame = true;
   const BOSSES = {
     boss: { name: 'Mothership', hp: 110, size: 49, color: '#ff7894', score: 600, tier: 0, shots: 5, spread: .18, cadence: 2.2 },
     prism: { name: 'Prism Carrier', hp: 190, size: 44, color: '#bf8cff', score: 850, tier: 1, shots: 3, spread: .15, cadence: 1.8 },
@@ -89,10 +90,11 @@ window.AG = (() => {
     shooter: { hp: 3, size: 21, unlock: 3, speed: 0.72, color: '#c99dff', score: 28 },
     diver: { hp: 2, size: 17, unlock: 5, speed: 1.55, color: '#ff927c', score: 18 },
     tank: { hp: 7, size: 27, unlock: 8, speed: 0.52, color: '#fbd575', score: 55 },
+    blinker: { name: 'Blinker', hp: 55, size: 27, unlock: 35, speed: .35, color: '#ff861c', score: 250 },
     smokeNinja: { name: 'Smoke Ninja', hp: 24, size: 24, unlock: 30, speed: .67, color: '#cbb4e5', score: 170 },
     ...BOSSES
   };
-  const releaseSchedule = {"revision":"2026-12-16-trails-icons-1","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z","itemIcons":"2026-12-15T13:00:00+11:00","trailIcons":"2026-12-16T17:00:00+11:00"};
+  const releaseSchedule = {"revision":"2026-12-17-blinker-1","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z","itemIcons":"2026-12-15T13:00:00+11:00","trailIcons":"2026-12-16T17:00:00+11:00","blinker":"2026-12-17T15:00:00+11:00"};
   let christmasOverride;
   function applyChristmasTime(schedule) {
     christmasOverride = schedule;
@@ -291,7 +293,7 @@ window.AG = (() => {
     return mounts;
   }
 
-  const SHIP_ORDER = ['supernova', 'snowman', 'singularity', 'santa', 'aurora', 'zenith', 'enemySmokeNinja', 'leviathan', 'enemyTank', 'eclipse', 'solaris', 'enemyDiver', 'tempest', 'bastion', 'enemyShooter', 'comet', 'wraith', 'falcon', 'enemyGrunt', 'scout'];
+  const SHIP_ORDER = ['supernova', 'snowman', 'singularity', 'santa', 'aurora', 'zenith', 'enemyBlinker', 'enemySmokeNinja', 'leviathan', 'enemyTank', 'eclipse', 'solaris', 'enemyDiver', 'tempest', 'bastion', 'enemyShooter', 'comet', 'wraith', 'falcon', 'enemyGrunt', 'scout'];
   const BOOST_LOCK = 'icons/game-icons/vector-icons/ui/admin.png';
   const CONTENT_START = Date.parse('2026-11-28T12:15:00+11:00');
   const BALANCE_START = Date.parse('2026-11-28T02:08:22.000Z');
@@ -356,9 +358,23 @@ window.AG = (() => {
   const showHints = profile => profile.showHints ?? (profile.bestPilotLevel < 5);
   const crateUnitPrice = (id, now = Date.now()) => gemBasePrice(id,
     id === 'shipCrate' && !contentActive(now) ? 3 : CRATES[id]?.price ?? 0, now);
+  // Shared by the flight renderer, enemy AI and the countdown preview.
+  const blinkerLive = (now = Date.now()) => now >= releaseAt('blinker');
+  function blinkerPhase(seconds) {
+    const ms = Math.floor(seconds * 1000 + 1e-6) % 8500;
+    if (ms < 5000) return 'visible';
+    if (ms >= 5500) return 'hidden';
+    return (ms - 5000) % 250 < 125 ? 'flash' : 'dim';
+  }
   function liveCrate(id, now = Date.now()) {
     const crate = CRATES[id];
     if (id === 'enemyCrate' && balanceActive(now)) {
+      if (blinkerLive(now)) {
+        const weights = [34, 24, 17, 13, 7];
+        const outcomes = crate.outcomes.map((tier, i) => ({ ...tier, weight: weights[i] }));
+        outcomes.push({ rarity: 'legendary', weight: 5, items: ['enemyBlinker'] });
+        return { ...crate, outcomes };
+      }
       const weights = [36, 26, 18, 13, 7];
       return { ...crate, outcomes: crate.outcomes.map((tier, i) => ({ ...tier, weight: weights[i] })) };
     }
@@ -374,6 +390,7 @@ window.AG = (() => {
   const isRelayBoost = id => Object.hasOwn(BOOSTS, id) && !BOOSTS[id].snowfall && !BOOSTS[id].coreWeapon;
   const newContent = new Set(['zenith', 'enemyCrate', 'enemyGrunt', 'enemyShooter', 'enemyDiver', 'enemyTank', 'enemySmokeNinja', 'boostCascade', 'boostOverdrive', 'twinCannon', 'tripleCannon', 'slimeCannon', 'radioactiveSmoke', 'slime', 'uranium', 'boostBundle', 'upgradeBundle']);
   function itemAvailable(id, now = Date.now()) {
+    if (id === 'enemyBlinker') return blinkerLive(now);
     if (id === 'alienCore') return siegeLive(now);
     if (['santa', 'snowball', 'stocking', 'hotChocolate'].includes(id)) return now >= SNOW_START;
     if (id === 'ufo' || id === 'alienEgg') return alienPassActive(now);
@@ -650,7 +667,7 @@ window.AG = (() => {
     return String(amount);
   }
 
-  return { testGame, christmasModeLive, enemyRevampLaunch, enemyRevampLive, orbitLaunch, orbitLive, featuredCrate, showHints, get ALIEN_PASS_START() { return releaseAt('battlePass'); }, releaseSchedule, releaseAt, applyChristmasTime, alienPassActive,
+  return { testGame, blinkerLive, blinkerPhase, christmasModeLive, enemyRevampLaunch, enemyRevampLive, orbitLaunch, orbitLive, featuredCrate, showHints, get ALIEN_PASS_START() { return releaseAt('battlePass'); }, releaseSchedule, releaseAt, applyChristmasTime, alienPassActive,
     qolActive, alienRevampActive, ufoUpdateActive, combatLive, rewardsLive, economyLive, hangarLive, siegeLive, hullText, REPAIR_DROP_MULTIPLIER, canAwardItem, isFlightItem, isRelayBoost, CHRISTMAS_DROPS, TRAILS, TRAILS_START, ALIEN_TOKEN_START, ALIEN_TOKEN_DURATION, ALIEN_TOKEN_ODDS, ALIEN_EGG_DROP_ODDS, WISP_TRAIL_ODDS, trailsActive, alienTokenActive, alienChestEvent, QUESTS_START, questsActive, SNOW_START, SNOW_END, snowSeason, BALANCE_START, balanceActive, aegisCapacity, crateUnitPrice, CONTENT_START, LAUNCH_DEALS_END, SHIP_CRATE_OFFER_PRICE, launchDealsActive, enemyCrateDealActive, boxingDaySaleActive, BOXING_DAY_END, PREMIUM_PURCHASE_COOLDOWN, updateGiftDay, nextDailyReset, timeRemaining, CURRENCIES, CRATE_BUY_AMOUNTS, VIP_VOUCHER_CLAIM_ENABLED, VIP_VOUCHER_LEVEL, VIP_GEM_DISCOUNT, SUPERNOVA_SHOP_LISTED, SHOP_ACCESS, gemBasePrice, creditShipPrice, UPDATE_GIFTS, contentActive, itemAvailable, liveCrate, merchantCatalog, formatCurrency, energyCapacity, sleighEnergyDescription, formatFireRate, itemName, slotAvailable, fitLoadout, SHIP_ORDER, MERCHANT, BOOST_LOCK, WIDTH, HEIGHT, LAST_WAVE, MAX_WAVE, TARGET_MODES, BOSSES, bossLineup, RARITIES, CRATES, ITEMS, SLOTS, SUPPLY_LEVEL, STACKED_TEST_PICKUP_MIN, MAX_TEST_PICKUP_COUNT, AUTO_SKIP_AT, ICONS, SHIPS, ENEMIES,
     BOOSTS, UPGRADES, SUPPLIES, clamp, difficultyFor, siegeDifficulty, xpForLevel, readProfile };
 })();

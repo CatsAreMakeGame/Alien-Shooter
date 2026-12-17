@@ -506,7 +506,7 @@
       }
 
       const combat = group(flightTools, 'Enemy testing');
-      const enemy = select(combat, 'Enemy type', Object.keys(AG.ENEMIES)
+      const enemy = select(combat, 'Enemy type', Object.keys(AG.ENEMIES).filter(id => id !== 'blinker' || AG.blinkerLive(game.now()))
         .map(id => [id, AG.BOSSES[id]?.name ?? (id[0].toUpperCase() + id.slice(1))]));
       if (AG.contentActive()) actions(combat, button('Summon asteroid field', () => {
         if (game.summonAsteroidField()) {

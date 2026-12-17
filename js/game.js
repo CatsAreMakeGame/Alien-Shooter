@@ -163,6 +163,7 @@
 
     isShipLocked(id) {
       const ship = SHIPS[id];
+      if (ship?.frame === 'enemyBlinker' && !AG.blinkerLive(this.now())) return true;
       return Boolean(AG.testGame && ship?.alien && ship.frame === 'ufo' && !this.isTestOwner?.());
     }
 
@@ -176,7 +177,7 @@
         player: { x: WIDTH / 2, y: FLIGHT_LANE, size: 13, hp: ship.hull, invulnerable: 0, regenDelay: 5, fireIn: 0.15 },
         enemies: [], carryWaves: [], shots: [], hostile: [], drops: [],
         missiles: [], missileIn: 0, barrage: null, sleighs: [], sleighDraining: false, sleighChargeCount: 0, sleighChargeSlow: 0,
-        targetMode: 'nearest', energy: 0, energyCap: AG.energyCapacity(ship), energyOverdrive: false, overdriveTick: 0, overdriveSuppressed: false,
+        blinkLeft: 0, blinkCooldown: 0, targetMode: 'nearest', energy: 0, energyCap: AG.energyCapacity(ship), energyOverdrive: false, overdriveTick: 0, overdriveSuppressed: false,
         ufo: ship.ufo && AG.ufoUpdateActive(this.now()) ? AG.createUfoState() : null,
         laser: { held: false, toggled: false, tick: 0, aim: null }
       };
@@ -192,13 +193,16 @@
       run.pending = AG.bossLineup(number, run.mode);
       const lead = AG.mainBoss(number, run.mode);
       if (lead) run.pending.unshift(...run.pending.splice(run.pending.indexOf(lead), 1));
-      const pool = Object.keys(ENEMIES).filter(type => type !== 'smokeNinja' && !BOSSES[type] && ENEMIES[type].unlock <= number);
+      const pool = Object.keys(ENEMIES).filter(type => type !== 'smokeNinja' && type !== 'blinker' && !BOSSES[type] && ENEMIES[type].unlock <= number);
       const count = diff.boss ? Math.ceil(diff.count * 0.42) : diff.count;
       for (let index = 0; index < count; index++) {
         run.pending.push(pool[Math.floor(this.random() * pool.length)]);
       }
       if (number >= 30 && !run.practice && this.random() < (AG.balanceActive(this.now()) ? .08 : run.mode === 'endless' ? .03 : .1)) {
         run.pending.splice(lead ? 1 : 0, 0, 'smokeNinja');
+      }
+      if (number >= ENEMIES.blinker.unlock && !run.practice && AG.blinkerLive(this.now()) && this.random() < .06) {
+        run.pending.splice(lead ? 1 : 0, 0, 'blinker');
       }
       run.total = run.pending.length;
       run.spawned = 0;
@@ -1619,7 +1623,7 @@
       const margin = spec.size + 24;
       const lane = source.spawned % 10;
       let x = boss ? WIDTH / 2 : clamp(90 + lane * 80 + (this.random() - 0.5) * 100, margin, WIDTH - margin);
-      const formation = boss || extra || run.practice || source.wave < 12 ? '' :
+      const formation = boss || type === 'blinker' || extra || run.practice || source.wave < 12 ? '' :
         source.wave >= 32 && source.spawned % 12 < 4 ? 'diagonal' :
         source.wave >= 22 && source.spawned % 10 < 4 ? 'cluster' :
         source.spawned % 8 < 2 ? 'pair' : '';
@@ -1633,7 +1637,7 @@
       if (type === 'krampus') hp *= 4;
       run.enemies.push({
         type, alienated, x, origin: x, y: -spec.size, size: spec.size, hp, maxHp: hp,
-        speed: source.diff.speed * scale * (formation ? .91 : spec.speed ?? 0), lane: (source.spawned + 2) % 5, fireIn: 1 + this.random() * source.diff.fire,
+        speed: source.diff.speed * scale * (formation ? .91 : spec.speed ?? 0), lane: (source.spawned + 2) % 5, fireIn: type === 'blinker' ? 0 : 1 + this.random() * source.diff.fire,
         fireDelay: source.diff.fire / scale, damageScale: source.diff.damage * scale, smokeIn: 0, age: 0, bornWave: source.wave, waveEnemyCount: source.total, flash: 0, volley: 0, formation,
         escort: Boolean(boss && (source.spawned !== 0 || extra))
       });
@@ -1644,6 +1648,23 @@
       run.deployed = (run.deployed ?? 0) + 1;
       if (extra) source.total++;
       source.spawned++;
+    }
+
+    activateBlinker() {
+      const run = this.run;
+      if (this.state !== 'playing' || run?.ship.frame !== 'enemyBlinker' || !AG.blinkerLive(this.now()) ||
+          run.player.hp <= 0 || run.blinkCooldown > 0 || run.blinkLeft > 0 ||
+          !(run.energyCap > 0 && run.energy + 1e-8 >= run.energyCap * .6)) return false;
+      run.blinkLeft = 3;
+      run.blinkCooldown = 15;
+      this.notify('upgrade', 'Stealth activated');
+      return true;
+    }
+
+    tickBlinker(dt) {
+      const run = this.run;
+      if (run.blinkLeft > 0) run.blinkLeft = run.blinkLeft <= dt + 1e-8 ? 0 : run.blinkLeft - dt;
+      if (run.blinkCooldown > 0) run.blinkCooldown = run.blinkCooldown <= dt + 1e-8 ? 0 : run.blinkCooldown - dt;
     }
 
     movePlayer(dt) {
@@ -1681,6 +1702,7 @@
       const run = this.run;
       const beamDt = dt;
       if (this.ultraSlowMotion()) dt *= .5;
+      this.tickBlinker(dt);
       this.updateSnowfall(dt);
       run.tridentCooldown = Math.max(0, (run.tridentCooldown ?? 0) - dt);
       if (run.coreBeam) run.coreBeam.life = Math.max(0, run.coreBeam.life - dt);
@@ -1848,6 +1870,7 @@
         enemy.slimeTime = Math.max(0, (enemy.slimeTime ?? 0) - dt);
         const travel = dt * enemySpeed * (enemy.slimeTime > 0 ? .5 : 1);
         enemy.age += enemy.allied ? dt : travel;
+        if (enemy.type === 'blinker' && !enemy.allied) enemy.blinkAge = (enemy.blinkAge ?? 0) + dt; // Independent of movement slows.
         enemy.flash -= dt;
         enemy.coreTime = Math.max(0, (enemy.coreTime ?? 0) - dt);
         enemy.ghostTime = Math.max(0, (enemy.ghostTime ?? 0) - dt);
@@ -1880,8 +1903,8 @@
           enemy.x = clamp(enemy.origin + Math.sin(enemy.age * (diver ? 4.2 : 1.5)) * (diver ? 73 : 17), enemy.size, WIDTH - enemy.size);
         }
 
-        const recognized = !AG.balanceActive(this.now()) || Math.hypot(enemy.x - player.x, enemy.y - player.y) <=
-          Math.hypot(WIDTH, HEIGHT) * (run.ship.enemyFrame ? .5 : 1);
+        const recognized = !(run.blinkLeft > 0) && (!AG.balanceActive(this.now()) || Math.hypot(enemy.x - player.x, enemy.y - player.y) <=
+          Math.hypot(WIDTH, HEIGHT) * (run.ship.enemyFrame ? .5 : 1));
         if (enemy.type === 'smokeNinja' && enemy.y > 45 && recognized) {
           enemy.smokeIn -= dt;
           if (enemy.smokeIn <= 0) { this.spreadEnemySmoke(enemy); enemy.smokeIn = 12; }
@@ -1890,9 +1913,17 @@
           this.removeEnemy(index, false, true);
           continue;
         }
-        if (touches(enemy, player)) {
+        const blinking = enemy.type === 'blinker' && AG.blinkerPhase(enemy.blinkAge) !== 'visible';
+        if (!(run.blinkLeft > 0) && !blinking && touches(enemy, player)) {
           this.hurt(Math.round((boss ? 24 : 16) * (enemy.damageScale ?? run.diff.damage)), (boss?.name ?? enemy.type) + ' collision');
           if (!boss) this.removeEnemy(index, false);
+          continue;
+        }
+        if (enemy.type === 'blinker') {
+          if (!blinking && recognized && enemy.y >= 45 && (enemy.fireIn -= dt) <= 0) {
+            this.fireAtPlayer(enemy, 3);
+            enemy.fireIn = 2;
+          }
           continue;
         }
         if (enemy.type === 'alienKing' && enemy.y >= 75 && this.updateAlienKing(enemy, dt)) continue;
@@ -1989,6 +2020,7 @@
     }
 
     fireAtPlayer(enemy, count) {
+      if (enemy.type === 'blinker' && AG.blinkerPhase(enemy.blinkAge ?? 0) !== 'visible') return;
       const { player, hostile, enemies } = this.run;
       const boss = BOSSES[enemy.type];
       const volley = enemy.volley++;
@@ -2019,6 +2051,7 @@
           hostile.push({ owner: enemy, x: enemy.x, y: enemy.y + 4, size: 6,
             vx: Math.cos(angle + deviation) * shotSpeed, vy: Math.sin(angle + deviation) * shotSpeed,
             damage: Math.round((boss ? 12 + boss.tier : 9) * (enemy.damageScale ?? this.run.diff.damage)),
+            blinkerLaser: enemy.type === 'blinker',
             color: ENEMIES[enemy.type].color, source: (boss?.name ?? enemy.type) + ' fire', creditStealer,
             splitIn: enemy.type === 'prism' && index % 2 === 0 ? .53 : null });
         }
@@ -2663,7 +2696,7 @@
           if ((run.enemies[ally].hp -= shot.damage) <= 0) this.removeEnemy(ally, false);
           return false;
         }
-        if (touches(shot, run.player)) {
+        if (!(run.blinkLeft > 0) && touches(shot, run.player)) {
           if (shot.creditStealer && run.krampus && shot.owner === run.krampus) {
             const boss = run.krampus;
             const multiplier = boss.hp <= boss.maxHp / 2 ? 10 : 1;
@@ -2702,7 +2735,7 @@
       protectHull = !damageOverTime && this.run.player.invulnerable > 0 } = {}) {
       const run = this.run;
       const { player, boosts } = run;
-      if (damage <= 0 || player.hp <= 0 ||
+      if ((run.blinkLeft > 0 && source !== 'An escaped enemy') || damage <= 0 || player.hp <= 0 ||
           (this.testing && (AG.qolActive(this.now()) ? this.testingInvulnerable : run.godMode))) return;
       player.regenDelay = 5;
       if (this.boostCount('hotChocolate')) damage *= .5;

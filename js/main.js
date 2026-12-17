@@ -535,6 +535,8 @@
     questDrawer.showModal();
   });
 
+  let blinkerPreviewStart;
+  let blinkerReleased = AG.blinkerLive();
   const releaseBanners = document.querySelectorAll('[data-release-banner]');
   const bannerSlides = new WeakMap();
 
@@ -590,6 +592,11 @@
       const launch = fixedLaunches[key] ?? AG.releaseAt(key);
       renderReleaseBanner(banner, banner.querySelector('time, #ufo-update-clock'), launch, now);
       if (key === 'itemIcons') cycleItemIcons(banner, now);
+      if (key === 'blinker' && !banner.hidden) {
+        blinkerPreviewStart ??= now;
+        const phase = AG.blinkerPhase(Math.max(0, now - blinkerPreviewStart) / 1000);
+        if (banner.dataset.phase !== phase) banner.dataset.phase = phase;
+      }
     }
     if (now >= AG.fleetLaunch) {
       for (const icon of document.querySelectorAll('img[data-fleet-sprite]')) {
@@ -600,6 +607,11 @@
   }
 
   function renderHUD(now) {
+    if (!blinkerReleased && AG.blinkerLive()) {
+      blinkerReleased = true;
+      pendingRelease ??= AG.releaseSchedule;
+      applyPendingRelease();
+    }
     if ((!AG.itemIconsActive && AG.applyItemIcons()) ||
         (!AG.trailIconsActive && AG.applyTrailIcons())) {
       pendingRelease ??= AG.releaseSchedule;
@@ -698,7 +710,7 @@
     const compactUfo = active && run.ufo && hideTopMenu && AG.orbitLive();
     if (compactUfo && ability.parentNode !== $('hud')) $('hud').append(ability);
     else if (!compactUfo && ability.parentNode === $('hud')) $('boosts').after(ability);
-    $('ship-ability').hidden = !active || !(run.ufo || run.ship.ability || run.ship.sleigh || run.ship.alien || ((game.testing || AG.contentActive()) && run.ship.barrage));
+    $('ship-ability').hidden = !active || !(run.ship.frame === 'enemyBlinker' || run.ufo || run.ship.ability || run.ship.sleigh || run.ship.alien || ((game.testing || AG.contentActive()) && run.ship.barrage));
     if (!active) return;
     if (run.ufo) {
       const { ufo } = run;
@@ -739,6 +751,13 @@
       setText($('ship-ability'), spec.name + ' · ' + state);
     }
     if (run.ship.alien) setText($('ship-ability'), run.tendrils.length + ' tendrils' + (run.ship.mindControl ? ' · Mind control ' + (run.mindCooldown > 0 ? Math.ceil(run.mindCooldown) + 's' : 'ready') : ''));
+    if (run.ship.frame === 'enemyBlinker') {
+      const status = run.blinkLeft > 0 ? 'Active ' + run.blinkLeft.toFixed(1) + 's' :
+        run.blinkCooldown > 0 ? Math.ceil(run.blinkCooldown) + 's cooldown' :
+        run.energy + 1e-8 < run.energyCap * .6 ? 'Needs ' + Number((run.energyCap * .6).toFixed(2)) + '% energy' : 'Right-click';
+      setText(ability, (run.ship.alien ? ability.textContent + ' · ' : '') + 'Stealth · ' + status);
+      ability.title = 'Right-click for 3s of stealth. Requires 60% of max energy. Cooldown 15s.';
+    }
     if (now >= rewardUntil && now < creditUntil) setText(alert, '+' + AG.formatCurrency(creditBatch) + ' credits');
     if (boss) {
       setText($('boss-name'), AG.BOSSES[boss.type].name);
@@ -1909,6 +1928,7 @@
         limits.push('Requires an empty Ultimate slot and at least half of the wave remaining. Lost on alienation.');
       }
       if (ship.frame === 'snowman') abilities.push('Every 20th homing shot is a Snow Crystal with 2× damage. Each enemy can be frozen once, for 5s on the current main boss and 8s otherwise. Snowfall boosts combat stats by 1.4×.');
+      if (ship.frame === 'enemyBlinker') abilities.push('Right-click for 3 seconds of stealth. Enemy fire and collisions pass through you. Requires 60% of maximum energy without spending it. Cooldown 15 seconds.');
       if (ship.enemyFrame) abilities.push('Enemy-style rounds (460 speed) and reduced enemy detection range.' + (ship.frame === 'enemySmokeNinja' ? ' Leaves passive smoke.' : ''));
       if (id === 'ufo') {
         abilities.push('Regenerates 2.5% energy per second up to 300%.');
@@ -2474,7 +2494,10 @@
     return point;
   }
   canvas.addEventListener('contextmenu', event => {
-    if (!panelKind && ['playing', 'intermission'].includes(game.state) && (game.run.ufo || game.upgradeEffects().laser)) event.preventDefault();
+    if (!panelKind && ['playing', 'intermission'].includes(game.state) && (game.run.ufo || game.run.ship.frame === 'enemyBlinker' || game.upgradeEffects().laser)) {
+      event.preventDefault();
+      if (game.run.ship.frame === 'enemyBlinker' && event.button === 2) game.activateBlinker();
+    }
   });
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0 || pointerId !== null || panelKind || !['playing', 'intermission'].includes(game.state)) return;
@@ -2489,6 +2512,7 @@
   canvas.addEventListener('pointerdown', event => {
     if (event.button !== 2 || panelKind) return;
     trackAim(event);
+    if (game.run?.ship.frame === 'enemyBlinker') return;
     if (!game.run?.ufo) game.laserInput('toggle');
     else if (!AG.orbitLive()) game.toggleUfoShield();
   });
@@ -2504,6 +2528,10 @@
         (plasmaTap?.run !== game.run || performance.now() > plasmaTap.until)) rememberPlasmaTap(false);
   });
   canvas.addEventListener('mousedown', event => {
+    if (event.button === 2 && !panelKind && game.run?.ship.frame === 'enemyBlinker') {
+      game.activateBlinker();
+      return;
+    }
     if (event.button === 2 && AG.orbitLive() && !panelKind && game.canUseUfo()) {
       plasmaTap = null;
       shieldPress = { run: game.run, used: false };

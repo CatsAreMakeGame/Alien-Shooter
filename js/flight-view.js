@@ -33,7 +33,7 @@
   const snowmanEngines = nozzles([[168, 435], [256, 435], [344, 435]], 28, 33, 43);
   function shipArt(name, emitters, flame, core) {
     return {
-      get file() { return AG.itemIconsActive && !name.startsWith('Alienated')
+      get file() { return name !== 'Blinker' && AG.itemIconsActive && !name.startsWith('Alienated')
         ? revamped + 'spaceships/in-game/' + name + '.svg'
         : shipDirectory + 'in-game/' + name + '.svg' + artRevision; },
       viewBox: [0, 0, 512, 512], emitters, flame, core
@@ -46,7 +46,9 @@
       [id + 'Alien']: shipArt('Alienated' + name, engines, '#8ae86c', '#cef5c1')
     };
   }
+  const blinkerArt = shipArt('Blinker', nozzles([[256, 418]], 30, 36, 48), '#ff7719', '#fff4a8');
   const exhaustProfiles = {
+    enemyBlinker: blinkerArt, enemyBlinkerAlien: blinkerArt,
     ...pairedArt('scout', 'Scout', [[256, 444]], '#d5fa74', '#edfdc5'),
     ...pairedArt('falcon', 'Falcon', [[218, 404], [295, 404]], '#7ed6fb', '#c9eefd'),
     ...pairedArt('bastion', 'Bastion', [[213, 406], [299, 406]], '#ffd080', '#ffebca'),
@@ -84,6 +86,7 @@
     "shooter": "Shooter",
     "diver": "Diver",
     "tank": "Tank",
+    "blinker": "Blinker",
     "smokeNinja": "SmokeNinja",
     "boss": "Mothership",
     "prism": "PrismCarrier",
@@ -93,10 +96,11 @@
     "alienKing": "AlienKing",
     "krampus": "Krampus"
   };
-  const enemyRevampPath = name => AG.itemIconsActive && ['Grunt', 'Shooter', 'Diver', 'Tank', 'SmokeNinja'].includes(name)
+  const enemyRevampPath = name => name === 'Blinker' ? blinkerArt.file : AG.itemIconsActive && ['Grunt', 'Shooter', 'Diver', 'Tank', 'SmokeNinja'].includes(name)
     ? revamped + 'enemies/' + name + '.svg' : shipDirectory + 'enemies/revamp/' + name + '.svg';
-  const enemyPath = type => shipDirectory + 'enemies/' + assetName(type) + '.svg';
+  const enemyPath = type => type === 'blinker' ? blinkerArt.file : shipDirectory + 'enemies/' + assetName(type) + '.svg';
   function shipPath(id, ship = AG.SHIPS[id]) {
+    if (ship.frame === 'enemyBlinker') return blinkerArt.file;
     if (ship.enemyFrame && !ship.alien) return enemyPath(ship.frame[5].toLowerCase() + ship.frame.slice(6));
     const base = ship.alien ? shipByFrame[ship.frame] : id;
     const original = AG.BASE_SHIPS[base];
@@ -887,6 +891,23 @@
         disc(ctx, shot.x + 1, shot.y - 2, 2, '#c4ff8e');
       }
       for (const shot of run.hostile) {
+        if (shot.blinkerLaser) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.shadowColor = '#ff6100';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(shot.x - shot.vx * .23, shot.y - shot.vy * .23);
+          ctx.lineTo(shot.x, shot.y);
+          ctx.strokeStyle = '#ff6900';
+          ctx.lineWidth = 8;
+          ctx.stroke();
+          ctx.strokeStyle = '#fff1a8';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
         if (run.mode === 'christmas') {
           const radius = shot.size;
           if (shot.creditStealer) {
@@ -1084,6 +1105,8 @@
         ctx.restore();
       }
       for (const enemy of run.enemies) {
+        const blink = enemy.type === 'blinker' && !enemy.allied ? AG.blinkerPhase(enemy.blinkAge ?? 0) : 'visible';
+        if (blink === 'hidden') continue;
         if (enemy.kingLaser) {
           const { angle, charge } = enemy.kingLaser;
           const reach = Math.hypot(WIDTH, HEIGHT);
@@ -1113,7 +1136,15 @@
           }
           ctx.restore();
         }
+        ctx.save();
+        if (blink === 'dim') ctx.globalAlpha = .08;
+        if (blink === 'flash') {
+          ctx.filter = 'brightness(1.6) saturate(2)';
+          ctx.shadowColor = '#ff7100';
+          ctx.shadowBlur = 20;
+        }
         this.enemy(enemy, run.mode === 'christmas');
+        ctx.restore();
         if (enemy.tendrilCharge) {
           const target = enemy.tendrilCharge;
           ctx.save();
@@ -1341,12 +1372,15 @@
         ctx.restore();
       }
       for (const sleigh of run.sleighs) this.drawSantaSleigh(sleigh);
+      ctx.save();
+      if (run.blinkLeft > 0) ctx.globalAlpha = .22;
       this.drawTrail(run, AG.trailsActive(game.now()) ? game.profile.trail : '', dt);
       const exhaust = this.flightExhaust(run.shipId);
       if (fleetLive()) this.drawExhaustTrail(run, exhaust, .84, dt, game.overdriveStacks() > 0);
       if (player.hp > 0 && (player.invulnerable <= 0 || Math.floor(player.invulnerable * 12) % 2 === 0)) {
         this.ship(player.x, player.y, run.ship.color, .84, run.shipId, exhaust);
       }
+      ctx.restore();
       this.effects = this.effects.filter(particle => {
         particle.life -= dt;
         particle.x += particle.vx * dt;

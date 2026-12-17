@@ -24,6 +24,7 @@ Speeds include the 20% base movement reduction. A dash in the price column means
 | Shooter | rare | 130 | 380 | 0.21 | 2 | 2 | 60% | — |
 | Diver | epic | 135 | 500 | 0.19 | 3 | 2 | 80% | — |
 | Tank | epic | 220 | 328 | 0.26 | 4.5 | 3 | 80% | — |
+| Blinker | legendary | 205 | 480 | 0.185 | 5 | 3 | 100% | — |
 | Smoke Ninja | legendary | 195 | 472 | 0.185 | 4.5 | 3 | 100% | — |
 | Supernova | godly | 245 | 508 | 0.165 | 6 | 3 | 120% | — |
 | UFO | godly | 185 | 440 | 0.25 | 4.5 | 3 | 300% | — |
@@ -104,7 +105,7 @@ Rates are for a single opening. Within each tier, the named results are equally 
 | Crate | Rarity | Regular price | Results and per-item odds |
 | --- | --- | --- | --- |
 | Spaceship Crate | epic | 8 Star Gems | Comet 60%, Eclipse 27%, Zenith 12%, Singularity 1% |
-| Enemy Crate | epic | 6 Star Gems | Grunt 36%, Shooter 26%, Diver 18%, Tank 13%, Smoke Ninja 7% |
+| Enemy Crate | epic | 6 Star Gems | Grunt 34%, Shooter 24%, Diver 17%, Tank 13%, Smoke Ninja 7%, Blinker 5% from 17 Dec 2026 at 15:00 AEDT. Previously 36/26/18/13/7% respectively without Blinker. |
 | Upgrade Crate | rare | 6 Star Gems | Auxiliary Booster 13%, Swift Wings 13%, Pulse Cannon 13%, Blast Missile 13%, Rail Lance 11.25%, Fusion Drive 11.25%, Carbon Wing 11.25%, Boost Cycle 11.25%, Nova Emitter 1.5%, Lightning Beacon 1.5% |
 
 | Bundle | Rarity | Items per opening | Pool |
@@ -231,6 +232,8 @@ The Trails Update starts 28 November 2026 at 10:53 p.m. AEDT. Trails are cosmeti
 Credits are 500 times the recipe’s Star Gem cost.
 
 - **Passive regeneration:** After five seconds without taking a hit, player ships recover 1% of maximum hull per second and mind-controlled enemies recover 2% of their maximum hull per second. Mind control clears freeze, slime and poison effects.
+- **Blinker** launches on 17 December 2026 at 15:00 AEDT. Each eligible wave from Wave 35 rolls once at 6%. It has 55 base HP and fires three orange laser bolts in a spread every two seconds while visible. After five visible seconds it flickers orange for half a second, then disappears for three seconds. It cannot fire during warning or stealth and remains vulnerable throughout.
+- **Playable Blinker** uses right-click for three seconds of stealth. Requires at least 60% of current energy capacity and spends no energy. Cooldown is 15 seconds from activation. Stealth avoids incoming fire, credit theft, collisions and combat damage. Escaped enemies still cost hull. The laser key remains available for laser upgrades.
 - **Smoke Ninja enemy attack:** Deals 2 damage every half second for four seconds. Defeating the Ninja ends its smoke attack.
 - **Boost Overdrive:** Immediately refills each expired supported boost from its own stocked reserves, including between waves.
 - **Alien Ship recipe:** Uses a Godly recipe outline. The crafted ship retains its original spaceship’s rarity.
