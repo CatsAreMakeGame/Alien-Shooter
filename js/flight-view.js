@@ -48,7 +48,8 @@
   }
   const blinkerArt = shipArt('Blinker', nozzles([[256, 418]], 30, 36, 48), '#ff7719', '#fff4a8');
   const exhaustProfiles = {
-    enemyBlinker: blinkerArt, enemyBlinkerAlien: blinkerArt,
+    enemyBlinker: blinkerArt,
+    enemyBlinkerAlien: shipArt('AlienatedBlinker', blinkerArt.emitters, '#8ae86c', '#cef5c1'),
     ...pairedArt('scout', 'Scout', [[256, 444]], '#d5fa74', '#edfdc5'),
     ...pairedArt('falcon', 'Falcon', [[218, 404], [295, 404]], '#7ed6fb', '#c9eefd'),
     ...pairedArt('bastion', 'Bastion', [[213, 406], [299, 406]], '#ffd080', '#ffebca'),
@@ -100,7 +101,7 @@
     ? revamped + 'enemies/' + name + '.svg' : shipDirectory + 'enemies/revamp/' + name + '.svg';
   const enemyPath = type => type === 'blinker' ? blinkerArt.file : shipDirectory + 'enemies/' + assetName(type) + '.svg';
   function shipPath(id, ship = AG.SHIPS[id]) {
-    if (ship.frame === 'enemyBlinker') return blinkerArt.file;
+    if (ship.frame === 'enemyBlinker') return exhaustProfiles[ship.alien ? 'enemyBlinkerAlien' : 'enemyBlinker'].file;
     if (ship.enemyFrame && !ship.alien) return enemyPath(ship.frame[5].toLowerCase() + ship.frame.slice(6));
     const base = ship.alien ? shipByFrame[ship.frame] : id;
     const original = AG.BASE_SHIPS[base];

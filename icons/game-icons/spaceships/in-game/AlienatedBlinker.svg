@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Alienated Blinker</title>
+<defs><linearGradient id="armor" x1="0%" y1="0%" x2="55%" y2="100%"><stop offset="0" stop-color="#cef5c1"/><stop offset="0.5" stop-color="#8ae86c"/><stop offset="1" stop-color="#569867"/></linearGradient>
+<linearGradient id="lime" x1="0%" y1="0%" x2="55%" y2="100%"><stop offset="0" stop-color="#efffb5"/><stop offset="0.5" stop-color="#a0fa53"/><stop offset="1" stop-color="#2cbd61"/></linearGradient>
+<linearGradient id="metal" x1="0%" y1="0%" x2="55%" y2="100%"><stop offset="0" stop-color="#8492ad"/><stop offset="0.5" stop-color="#39435c"/><stop offset="1" stop-color="#191c31"/></linearGradient></defs>
+<path d="M230 349H282L275 418H237Z" fill="url(#metal)" stroke="#101d38" stroke-width="5" stroke-linejoin="round"/>
+<path d="M239 406H273V418H239Z" fill="#cef5c1"/>
+<path d="M256 98L328 168L440 119L408 246L464 363L333 330L256 390L179 330L48 363L104 246L72 119L184 168Z" fill="url(#metal)" stroke="#101d38" stroke-width="7" stroke-linejoin="round"/>
+<path d="M256 123L326 187L418 147L388 246L437 339L325 309L256 366L187 309L75 339L124 246L94 147L186 187Z" fill="url(#armor)" stroke="#101d38" stroke-width="3" stroke-linejoin="round"/>
+<path d="M95 148L176 187L144 245L121 215Z M417 148L336 187L368 245L391 215Z" fill="url(#lime)"/>
+<path d="M98 152L166 186L154 196Z M414 152L346 186L358 196Z" fill="#edffc8"/>
+<path d="M80 335L169 203L198 186L183 299Z M432 335L343 203L314 186L329 299Z" fill="#236347"/>
+<path d="M78 334L140 243L167 235L146 284Z M434 334L372 243L345 235L366 284Z" fill="url(#lime)"/>
+<path d="M159 314L173 235L205 181L226 310L203 345Z M353 314L339 235L307 181L286 310L309 345Z" fill="url(#metal)" stroke="#101d38" stroke-width="5" stroke-linejoin="round"/>
+<path d="M177 292L185 240L196 223L188 286Z M335 292L327 240L316 223L324 286Z" fill="#a9ff69"/>
+<path d="M256 67L319 204L304 333L256 387L208 333L193 204Z" fill="url(#metal)" stroke="#101d38" stroke-width="6" stroke-linejoin="round"/>
+<path d="M256 80L298 176L256 154L214 176Z" fill="#bfd8f2"/>
+<path d="M256 80L256 154L214 176Z" fill="#f2fbff"/>
+<path d="M215 279L256 306L297 279L290 327L256 366L222 327Z" fill="url(#armor)" stroke="#101d38" stroke-width="4" stroke-linejoin="round"/>
+<path d="M226 301L256 319L286 301L256 340Z" fill="#183e36"/>
+<path d="M201 232a55 55 0 1 0 110 0a55 55 0 1 0 -110 0Z" fill="#10172b"/>
+<path d="M212 232a44 44 0 1 0 88 0a44 44 0 1 0 -88 0Z" fill="#2cc953"/>
+<path d="M220 232a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z" fill="url(#lime)"/>
+<path d="M234 232a22 22 0 1 0 44 0a22 22 0 1 0 -44 0Z" fill="#f0ffbd"/>
+<path d="M236 231Q239 211 257 212L250 223Z" fill="#ffffff"/>
+</svg>
