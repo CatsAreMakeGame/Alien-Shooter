@@ -166,7 +166,7 @@ From the Alien Event Revamp, use **Alien Event → Alien Crafter** for Alien Shi
 
 ### Alien Egg
 
-An Epic crate earned through the Alien Battle Pass. From the Alien Event Revamp, a defeated enemy hit by an Alienated player's weapon has a 1.5% base chance to drop one Alien Egg. Open it from Inventory → Crates. Each egg contains 3–5 Alien Cells, with an independent 40% chance for an Alien Mind and an independent 10% chance for an Alien Mind Serum. Each missed bonus roll awards 60 Pilot XP, up to the pilot level cap.
+An Epic crate earned through the Alien Battle Pass. From the Alien Event Revamp, a defeated enemy hit by an Alienated player's weapon has a 0.15% base chance to drop one Alien Egg in all modes. Open it from Inventory → Crates. Each egg contains 3–5 Alien Cells, with an independent 40% chance for an Alien Mind and an independent 10% chance for an Alien Mind Serum. Each missed bonus roll awards 60 Pilot XP, up to the pilot level cap.
 
 ### Jolly Gift Bag
 
