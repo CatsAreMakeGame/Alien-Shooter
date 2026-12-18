@@ -95,7 +95,7 @@ window.AG = (() => {
     smokeNinja: { name: 'Smoke Ninja', hp: 24, size: 24, unlock: 30, speed: .67, color: '#cbb4e5', score: 170 },
     ...BOSSES
   };
-  const releaseSchedule = {"revision":"2026-12-18-hat-reset-2","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z","itemIcons":"2026-12-15T13:00:00+11:00","trailIcons":"2026-12-16T17:00:00+11:00","blinker":"2026-12-17T15:00:00+11:00","cosmetics":"2026-12-18T15:00:00+11:00"};
+  const releaseSchedule = {"revision":"2026-12-18-hat-reset-3","christmas":"2026-12-14T23:00:00+11:00","qualityOfLife":"2026-11-29T18:50:00+11:00","alienEventRevamp":"2026-11-29T18:55:00+11:00","battlePass":"2026-11-29T17:00:00+11:00","computer":null,"refreshOpenTabs":true,"combatBalance":"2026-11-30T00:17:00+11:00","rewardsRefresh":"2026-11-30T00:20:00+11:00","pilotEconomy":"2026-11-30T00:23:00+11:00","hangarRefresh":"2026-11-30T00:26:00+11:00","alienSiege":"2026-11-30T00:30:00+11:00","ufoUpdate":"2026-12-09T11:30:00+11:00","fixesUpdate":"2026-12-10T13:13:59.000Z","itemIcons":"2026-12-15T13:00:00+11:00","trailIcons":"2026-12-16T17:00:00+11:00","blinker":"2026-12-17T15:00:00+11:00","cosmetics":"2026-12-18T15:00:00+11:00"};
   let christmasOverride;
   function applyChristmasTime(schedule) {
     christmasOverride = schedule;
@@ -466,7 +466,7 @@ window.AG = (() => {
         if (value && typeof value === 'object' && !Array.isArray(value)) { saved = value; break; }
       } catch {}
     }
-    const hatsReset = saved?.hatInventoryVersion === 2;
+    const hatsReset = saved?.hatInventoryVersion === 3;
     const alienShips = Object.fromEntries(Object.entries(saved?.alienShips ?? {}).filter(([id, ship]) =>
       /^alien-[1-9]\d*$/.test(id) && ship?.alien === true && typeof ship.name === 'string' &&
       Object.values(shipRows).some(row => row[6] === ship.frame) && Number.isFinite(ship.damage) &&
@@ -594,7 +594,7 @@ window.AG = (() => {
       }))],
       shipCopy: Number.isSafeInteger(saved?.shipCopy) && saved.shipCopy > 0 &&
         saved.shipCopy <= (shipCopies[saved?.ship] ?? 1) ? saved.shipCopy : 1,
-      hatInventoryVersion: 2,
+      hatInventoryVersion: 3,
       hats: hatsReset ? counts('hats', HATS) : {},
       hat: hatsReset && Object.hasOwn(HATS, saved?.hat) && saved?.hats?.[saved.hat] > 0 ? saved.hat : '',
       materials, trails, trail: trails[saved?.trail] ? saved.trail : '',
