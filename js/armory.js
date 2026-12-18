@@ -1837,10 +1837,11 @@
         if (AG.cosmeticsLive(game.now()) && state.cosmeticCategory === 'Hats') {
           for (const [id, hat] of Object.entries(AG.HATS)) {
             const count = game.itemCount(id);
+            if (!count) continue;
             const equipped = profile.hat === id;
-            const action = count ? button(equipped ? 'Unequip hat' : 'Equip hat', () => {
+            const action = button(equipped ? 'Unequip hat' : 'Equip hat', () => {
               if (game.selectHat(equipped ? '' : id)) refresh();
-            }, { disabled: !base }) : button('Locked', () => {}, { disabled: true });
+            }, { disabled: !base });
             card(id, hat.description, action, count);
           }
         } else
@@ -2015,7 +2016,7 @@
           scroll.scrollTop = positions[tab] ?? 0;
           scroll.addEventListener('scroll', () => { positions[tab] = scroll.scrollTop; });
         } else {
-          shell.append(element('p', 'No ' + tab + ' collected yet.', 'panel-note'));
+          shell.append(element('p', 'No ' + (tab === 'trails' && AG.cosmeticsLive(game.now()) && state.cosmeticCategory === 'Hats' ? 'hats' : tab) + ' collected yet.', 'panel-note'));
           body.append(shell);
         }
       }
