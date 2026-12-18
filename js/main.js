@@ -2855,11 +2855,10 @@
     const result = element('output');
     const describe = element('p', 'Preview progress is temporary. Choose a scenario or launch a normal run to test the natural drop rates.');
     const scenario = (mode, hat, roll, wave, enemy) => {
-      if (hat) game.profile.hats[hat] = 1;
-      game.profile.hat = hat;
       game.profile.materials.slime = 20;
       game.profile.boostSlots[0] = 'slime';
       game.start(mode, 'scout', false);
+      game.run.previewHat = hat;
       game.run.previewDrop = roll;
       game.beginWave(wave);
       if (enemy) {

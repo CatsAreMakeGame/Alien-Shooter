@@ -1415,6 +1415,7 @@
     }
 
     equippedHat() {
+      if (AG.cosmeticsPreview && this.testing && this.run?.previewHat) return this.run.previewHat;
       return AG.cosmeticsLive(this.now()) && this.profile.hats[this.profile.hat] ? this.profile.hat : '';
     }
 
