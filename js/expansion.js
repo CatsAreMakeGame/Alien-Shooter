@@ -386,7 +386,7 @@
       !Object.values(profile?.alienShips ?? {}).some(alien => alien.donor === ship.name));
     const tiers = Object.entries(rates).flatMap(([rarity, rate]) => {
       const items = Object.entries(ITEMS)
-        .filter(([id, item]) => !['energyOverdrive', 'coreRegen', 'fieldChest', 'alienPermit', 'vipPassVoucher', 'stocking', 'jollyGiftBag', 'hotChocolate'].includes(id) &&
+        .filter(([id, item]) => !Object.hasOwn(AG.HATS, id) && !['energyOverdrive', 'coreRegen', 'fieldChest', 'alienPermit', 'vipPassVoucher', 'stocking', 'jollyGiftBag', 'hotChocolate'].includes(id) &&
           AG.itemAvailable(id, now) && AG.canAwardItem(profile, id) && (item.rarity ?? 'common') === rarity)
         .map(([id]) => id);
       for (const [id, ship] of newAliens) if (ship.rarity === rarity) items.push('giftAlien:' + id);

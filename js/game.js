@@ -105,6 +105,15 @@
       } catch {}
     }
 
+    persistHatReset() {
+      if (!this.profile.hatInventoryVersion || this.testing) return;
+      try {
+        const key = 'alien-shooter.profile.v1';
+        const saved = JSON.parse(this.storage.getItem(key) ?? this.storage.getItem(key + '.backup'));
+        if (saved && saved.hatInventoryVersion !== this.profile.hatInventoryVersion) this.save();
+      } catch {}
+    }
+
     reloadProfile() {
       if (this.testing) this.leaveTesting();
       this.profile = AG.readProfile(this.storage);
@@ -112,6 +121,7 @@
       this.run = null;
       this.state = 'home';
       this.releaseInput();
+      this.persistHatReset();
     }
 
     enterTesting() {
@@ -401,7 +411,7 @@
     }
 
     milestoneItemAvailable(id) {
-      if (Object.hasOwn(AG.TRAILS, id)) return false;
+      if (Object.hasOwn(AG.TRAILS, id) || Object.hasOwn(AG.HATS, id)) return false;
       if (!AG.cosmeticsLive(this.now())) return true;
       const event = this.milestoneEvent(id);
       if (event === 'winter') return AG.snowSeason(this.now());

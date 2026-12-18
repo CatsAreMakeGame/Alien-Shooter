@@ -717,7 +717,7 @@
         : AG.CLOUD_API_BASE
           ? createHttpApiProvider(AG.CLOUD_API_BASE)
           : createBrowserStoreProvider());
-    const isConfigured = options.provider ? () => true : () => Boolean(AG.cloudConfigured?.());
+    const isConfigured = () => !options.disabled && Boolean(options.provider || AG.cloudConfigured?.());
     let provider = null;
     const listeners = new Set();
     const remoteListeners = new Set();

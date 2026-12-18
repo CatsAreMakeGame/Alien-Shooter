@@ -164,7 +164,7 @@
     setItem() {},
     flush: async () => true
   } : await AG.openSaveStorage();
-  const cloudAuth = AG.createCloudAuth(storage, { canReceiveGrants: () => AG.game?.canVisitBase() && !AG.game.testing });
+  const cloudAuth = AG.createCloudAuth(storage, { disabled: testGame, canReceiveGrants: () => AG.game?.canVisitBase() && !AG.game.testing });
   loadingStatus.textContent = testGame ? 'Starting a fresh test game…' : 'Loading saved progress…';
   await cloudAuth.init();
   const game = new AG.Game(storage, notify);
@@ -2826,6 +2826,7 @@
     if (panelKind && panelKind !== 'account') drawPanel(true);
   });
   syncAccountButton();
+  if (!testGame) game.persistHatReset();
   game.syncAlienCrafterPermits();
   if (AG.contentActive(game.now())) game.updateGiftProgress();
   $('brand-ship').append(AG.shipGraphic('scout'));
@@ -2854,6 +2855,7 @@
     const result = element('output');
     const describe = element('p', 'Preview progress is temporary. Choose a scenario or launch a normal run to test the natural drop rates.');
     const scenario = (mode, hat, roll, wave, enemy) => {
+      if (hat) game.profile.hats[hat] = 1;
       game.profile.hat = hat;
       game.profile.materials.slime = 20;
       game.profile.boostSlots[0] = 'slime';
@@ -2918,7 +2920,6 @@
         } finally { game.now = now; }
       })
     );
-    game.profile.hats = { santaHat: 1, slimeBuddy: 1, rubberDuck: 1 };
     game.profile.materials.slime = 20;
     game.profile.boostSlots[0] = 'slime';
     $('home').append(describe, controls, result);
